@@ -419,7 +419,7 @@ table.gl td:first-child{font-weight:700;white-space:nowrap;width:1%}
 .cimgth{position:relative;height:150px;background:#111;display:flex;align-items:center;justify-content:center;cursor:zoom-in}.cimgth .cimgt{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#ccc}.cimgth img,.cimgth canvas{max-width:100%;max-height:150px;object-fit:contain}
 .cimged{position:absolute;right:6px;top:4px;background:#1f6fb5;color:#fff;border-radius:10px;padding:0 6px;font-size:11px}.cimgm{display:flex;gap:6px;align-items:center;padding:5px 6px}.cimgm input{flex:1;min-width:0;font-size:12px}.cimgdh{font-weight:700;margin:10px 0 5px;color:#1f4f88}
 .cimgc.drop{outline:3px dashed #1f6fb5;outline-offset:-4px}
-.modal.sxpanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none !important;margin:0;border-radius:10px;display:flex;flex-direction:column}.modal.sxpanel .sxpb{zoom:2}.sxbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 6px}.sxbar .hint{font-size:11px}.sxmkl{background:#fff6b3;border-radius:4px;padding:2px 6px;margin:2px 0}.sxlbl{font-weight:700;font-size:11.5px;color:#1f4f88;margin-top:4px}.sxfull{font-size:11.5px;margin-left:auto}.sxtab.sxtx{background:#fff4e5;border-color:#f0c080}.sxpi.kimg{border-left:4px solid #f0a040}.modal.sxpanel .mh .st{font-size:22px}.modal.sxpanel .mh .tt{font-size:16px}.modal.sxpanel .mf .btn{font-size:18px;padding:6px 16px}
+.modal.sxpanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none !important;margin:0;border-radius:10px;display:flex;flex-direction:column}.modal.sxpanel .sxpb{zoom:2}.sxbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 6px}.sxbar .hint{font-size:11px}.sxmkl{border-left:3px solid #f0c040;padding:1px 6px;margin:3px 0}.sxmkl>*{display:inline}.sxrich mark{background:#fff3a0}.sxtxt.sxrich{white-space:pre-wrap}.sxtxt.sxrich div,.sxtxt.sxrich p{margin:0}.sxlbl{font-weight:700;font-size:11.5px;color:#1f4f88;margin-top:4px}.sxfull{font-size:11.5px;margin-left:auto}.sxtab.sxtx{background:#fff4e5;border-color:#f0c080}.sxpi.kimg{border-left:4px solid #f0a040}.modal.sxpanel .mh .st{font-size:22px}.modal.sxpanel .mh .tt{font-size:16px}.modal.sxpanel .mf .btn{font-size:18px;padding:6px 16px}
 .modal.sxpanel .sxpb{flex:1;overflow:auto}
 .sxtabs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 6px}.sxtl{font-size:11px;font-weight:700;color:#5a6577;min-width:92px}
 .sxtab{border:1px solid #c9d3e0;background:#f4f7fb;border-radius:14px;padding:3px 10px;font-size:12.5px;cursor:pointer}.sxtab.on{background:#1f5fa8;color:#fff;border-color:#1f5fa8}.sxtab small{opacity:.75}
@@ -706,8 +706,10 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '14.4';
+const VER = '14.6';
 const VERSIONS = [
+  ['14.6', '10.12.2026', ['Görüntüleme / konsültasyon penceresi: renklendirilen ve vurgulanan (fosforlu, renkli, kalın) kısımlar hem kısa hem tam görünümde kendi renkleriyle gösterilir; kısa görünümde işaretli kısımlar renkleriyle listelenir']],
+  ['14.5', '10.12.2026', ['Düzeltme: bugüne ait GKS (E, M, V) girilmiş hastalar için GKS artık sorulmaz; günlük kontrol yalnız bugün GKS’si eksik hastaları listeler']],
   ['14.4', '10.12.2026', ['“Nucleus orderı” metin kutusu açılır / kapanır (varsayılan kapalı; PDF yükleme düğmesi her zaman görünür)', 'Günlük GKS: yeni gün için önceki GKS değerleri atanır — “✓ Onayla” ya da değiştirip kaydet; birden çok hastada “tümünü onayla”. Bugün GKS girilmiş hastalar (günlük kontrol, muayene akışı ya da GKS alanları elle değiştirilmiş) yeniden sorulmaz; yalnız eksik hastalar listelenir']],
   ['14.3', '10.12.2026', ['Sol kolon (yataklar, arşiv, kısayollar) ekranın en altına kadar uzar — yükseklik ekrana göre hesaplanır', 'TİT: bugün idrar tetkiki yoksa son 1 hafta içindeki sonuç kutularda pasif (gri, kesikli) gösterilir — kaydedilmez', 'Tüm IV elektrolitler (KCl, Mg, Ca, %3 NaCl, NaHCO₃, IV fosfat) “IV infüzyon” olarak yazılır; şablonda sulandırma ve süre bilgisi; IV fosfat (potasyum fosfat) eklendi', 'IV mayiler saatlik infüzyon: hız kutusuna sayı yazılınca “… ml/saat” olarak order’a eklenir']],
   ['14.2', '10.12.2026', ['e-Dosya PDF: görüntüleme ve konsültasyonlar artık sayfa düzenine göre (sol sütun saat / hekim, sağ sütun başlık + içerik) okunur — BT / USG / MR / EKO raporları kendi radyoloji kayıtlarından alınır (konsültasyon notundaki “bt:” alıntısı rapor sayılmaz), sayfa sonunda bölünen konsültasyon cevapları kesilmeden okunur, hasta kimlik satırları rapora alınmaz; aynı PDF yeniden yüklenince eski hatalı otomatik kayıtlar düzeltilir', 'Görüntüleme / konsültasyon penceresi: “🩻 Radyoloji” sekmesinde tüm görüntülemeler; konsültasyon notlarında geçen görüntüleme bilgileri ayrı “📝 Kons. notlarında geçen görüntüleme” sekmesinde; varsayılan olarak yalnız işaretli (vurgulu / kalın) kısımlar, işaret yoksa yalnız cevap / kalıp cümleleri ayıklanmış rapor — “Tamamını göster” ile tam metin', 'Son güne ait eksik biyokimya, hemogram ve koagülasyon (INR) değerleri dünkü değerle geçici olarak açık mavi tonda gösterilir (kaydedilmez)', 'Order: “💉 Vazopressör / inotrop” şablonu (noradrenalin, adrenalin, vazopressin, terlipressin, fenilefrin, dopamin, efedrin, midodrin, dobutamin, milrinon, levosimendan, izoproterenol); “⚡ Mayi / elektrolit” düğmesi (SF, dekstroz, Laktatlı Ringer, İzolayt…)', 'Tahlil grafiği: Tip A (yatay eksen günler) / Tip B (yatay eksen tetkik sayısı) seçimi, seçim hatırlanır', 'Fizik muayene: normal seçimler soluk yeşil, patolojik seçimler açık kırmızı', 'Anemi ve hormon paneli: kutular son çıkan sonucu gösterir (günlük takip gerekmez)', 'Sol kolon sayfa kaydırılsa da ekranın altına kadar sabit kalır']],
@@ -3554,6 +3556,19 @@ function konsImgSnips(k){
   return out;
 }
 function htmlText(x){ return String(x || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(?:p|div|li)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').trim(); }
+/* biçimli (renk / vurgu / kalın) metni güvenli biçimde göster: yalnız biçim etiketleri ve renk stilleri kalır */
+function safeRich(html){
+  const src = String(html || ''); const d = document.createElement('div');
+  if(!/<[a-z][^>]*>/i.test(src)){ d.textContent = src; return d; }
+  d.innerHTML = src; const OK = new Set(['B','STRONG','I','EM','U','S','MARK','SPAN','FONT','BR','DIV','P','UL','OL','LI','SUB','SUP']);
+  const walk = n => { for(const c of [...n.childNodes]){ if(c.nodeType === 1){
+      if(!OK.has(c.tagName)){ if(/^(?:SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META)$/.test(c.tagName)){ c.remove(); continue; } c.replaceWith(...c.childNodes); continue; }
+      const bg = c.style ? c.style.backgroundColor : '', col = c.style ? c.style.color : '', fc = c.getAttribute('color'), fw = c.style ? c.style.fontWeight : '';
+      for(const a of [...c.attributes]) c.removeAttribute(a.name);
+      if(bg) c.style.backgroundColor = bg; if(col) c.style.color = col; if(fc && !col) c.style.color = fc; if(fw) c.style.fontWeight = fw;
+      walk(c); } } };
+  walk(d); return d;
+}
 /* işaretli (fosforlu kalemle vurgulanmış / kalın) kısımlar */
 function markedParts(html){
   const s = String(html || ''); if(!/<(?:span|mark|b|strong|font)\b/i.test(s)) return [];
@@ -3563,6 +3578,10 @@ function markedParts(html){
     if(isMark && !out.some(o => o.contains(el))) out.push(el); });
   return out.map(el => el.textContent.trim()).filter(Boolean);
 }
+function markedHtml(html){ const s = String(html || ''); if(!/<(?:span|mark|b|strong|font)\b/i.test(s)) return []; const d = safeRich(s), out = [];
+  d.querySelectorAll('mark,span,font,b,strong').forEach(el => { const bg = el.style.backgroundColor || ''; const isMark = el.tagName === 'MARK' || (bg && !/transparent|rgba\(0,\s*0,\s*0,\s*0\)|rgb\(255,\s*255,\s*255\)/i.test(bg)) || ((el.tagName === 'B' || el.tagName === 'STRONG' || /bold|[6-9]00/.test(el.style.fontWeight || '')) && el.textContent.trim().length > 2) || (el.style.color && !/rgb\(0,\s*0,\s*0\)|black/i.test(el.style.color) && el.textContent.trim().length > 2);
+    if(isMark && !out.some(o => o.contains(el))) out.push(el); });
+  return out.filter(el => el.textContent.trim()); }
 /* görüntüleme raporu özeti: kalıp cümleler ve imza satırları atılır */
 const GOR_BOILER = /^(?:Olguya ait patolojiler|Not[;:]?\s*İnceleme acil|NOT:\s*Detaylı klinik bilgi|olmayacaktır|Klinik bulgular ve Radyolojik|yapılacaktır|Hastaya ait Radyolojik bulgular|Değerlendirme acil şartlarda|doğrultusunda yapılmıştır|değerlendirilmesi, uyumsuzluk|Acil niteliği taşımayan|olacaktır|laboratuvar verileri ile birlikte)/i;
 function gorSummary(t){ const L = htmlText(t).split(/\n+/).map(x => x.trim()).filter(x => x && !GOR_BOILER.test(x) && !SIGN_RE.test(x)); return L.join('\n'); }
@@ -10420,7 +10439,7 @@ function openSxPanel(ctx, sel0){
         allG.length ? tab('r:', '🩻 Radyoloji (tüm görüntülemeler)', allG) : null, ...kL.filter(([l]) => !/^radyoloji$/i.test(l)).map(([l, L]) => tab('k:'+l, l, L)),
         kImg.length ? h('button', {type:'button', class:'sxtab sxtx'+(sel === 'x:' ? ' on' : ''), title:'Konsültasyon notlarının içinde geçen görüntüleme bilgileri — radyoloji raporu değildir', onclick:() => { sel = 'x:'; draw(); }}, '📝 Kons. notlarında geçen görüntüleme', h('small', {text:' ×'+kImg.length})) : null));
       if(!kL.length && !gL.length){ body.append(h('div', {class:'hint', text:'Kayıtlı görüntüleme ya da konsültasyon yok.'})); return; }
-      body.append(h('div', {class:'sxbar'}, h('span', {class:'hint', text:allFull ? 'Tam metin gösteriliyor.' : 'Varsayılan: yalnız işaretli (🖍 vurgulu / kalın) kısımlar; işaret yoksa konsültasyonda yalnız cevap, görüntülemede kalıp cümleleri ayıklanmış rapor.'}),
+      body.append(h('div', {class:'sxbar'}, h('span', {class:'hint', text:allFull ? 'Tam metin gösteriliyor.' : 'Varsayılan: yalnız işaretli (fosforlu / renkli / kalın) kısımlar, kendi renkleriyle; işaret yoksa konsültasyonda yalnız cevap, görüntülemede kalıp cümleleri ayıklanmış rapor.'}),
         h('button', {type:'button', class:'btn sm', text:allFull ? '▴ Kısa göster' : '▾ Tamamını göster', onclick:() => { allFull = !allFull; full.clear(); draw(); }})));
       if(sel === 'x:'){ const list = h('div', {class:'sxpl'}, h('div', {class:'sxmis', text:'Aşağıdakiler konsültasyon notlarından süzülmüştür; resmi radyoloji raporu değildir. Raporlar “Radyoloji” sekmesindedir.'}));
         for(const e of kImg) list.append(h('div', {class:'sxpi kimg'}, h('div', {class:'sxh'}, h('b', {text:trDate(e.date)+(e.saat ? ' '+e.saat : '')}), h('span', {class:'sxt', text:e.lbl}), h('span', {text:(e.sn.part === 'istek' ? 'istek notunda' : 'cevapta')})), h('div', {class:'sxtxt', text:e.sn.t})));
@@ -10434,11 +10453,13 @@ function openSxPanel(ctx, sel0){
         const c2 = {date:e.rec.date, p, rec:e.rec, changed(){ touchD(e.rec); }, rerender(){}};
         const F = isG ? [{k:'tur', t:'tx', l:'Tetkik', w:'l'}, {k:'klinik', t:'ta', l:'Klinik bilgi', rows:1}, {k:'rapor', t:'ta', l:'Rapor', rows:4}] : [{k:'brans', t:'tx', l:'Branş', w:'m'}, {k:'istek', t:'ta', l:'İstek', rows:2}, {k:'cevap', t:'ta', l:'Cevap', rows:4}];
         const txt = isG ? o.rapor : o.cevap, mis = !isG ? konsMis(o) : '', isFull = allFull || full.has(id);
-        const mk = markedParts(isG ? o.rapor : o.cevap).concat(isG ? [] : markedParts(o.istek));
-        const short = mk.length ? h('div', {class:'sxtxt sxmk'}, ...mk.map(t => h('div', {class:'sxmkl', text:'🖍 '+t})))
-          : h('div', {class:'sxtxt', text:isG ? (gorSummary(txt) || 'rapor bekleniyor') : (hasData(txt) ? htmlText(txt) : 'cevap bekleniyor')});
-        const long = isG ? h('div', {class:'sxtxt', text:hasData(txt) ? htmlText(txt) : 'rapor bekleniyor'})
-          : h('div', {class:'sxtxt'}, hasData(o.istek) ? [h('div', {class:'sxlbl', text:'İstek notu'}), htmlText(o.istek), '\n'] : null, h('div', {class:'sxlbl', text:'Cevap'}), hasData(txt) ? htmlText(txt) : 'cevap bekleniyor');
+        const mk = markedHtml(isG ? o.rapor : o.cevap).concat(isG ? [] : markedHtml(o.istek));
+        const rich = (x, empty) => hasData(x) ? safeRich(x) : document.createTextNode(empty);
+        const short = mk.length ? h('div', {class:'sxtxt sxmk'}, ...mk.map(el => h('div', {class:'sxmkl'}, el)))
+          : isG ? (/<[a-z][^>]*>/i.test(String(txt || '')) ? h('div', {class:'sxtxt sxrich'}, rich(txt, 'rapor bekleniyor')) : h('div', {class:'sxtxt', text:gorSummary(txt) || 'rapor bekleniyor'}))
+          : h('div', {class:'sxtxt sxrich'}, rich(txt, 'cevap bekleniyor'));
+        const long = isG ? h('div', {class:'sxtxt sxrich'}, rich(txt, 'rapor bekleniyor'))
+          : h('div', {class:'sxtxt sxrich'}, hasData(o.istek) ? [h('div', {class:'sxlbl', text:'İstek notu'}), rich(o.istek, '')] : null, h('div', {class:'sxlbl', text:'Cevap'}), rich(txt, 'cevap bekleniyor'));
         const tgl = h('button', {type:'button', class:'linkbtn sxfull', text:isFull ? '▴ kısalt' : '▾ tamamını göster', onclick:() => { full.has(id) ? full.delete(id) : full.add(id); draw(); }});
         list.append(h('div', {class:'sxpi'+(mis ? ' mis' : '')},
           h('div', {class:'sxh'}, h('b', {text:trDate(e.date)+(e.saat ? ' '+e.saat : '')}), h('span', {class:'sxt', text:e.lbl}), isG ? h('span', {text:String(o.tur || '').replace(/\s*\(\d{1,2}:\d{2}\)/, '')}) : h('span', {text:[o.kim, o.brans].filter(hasData).join(' → ')}),
@@ -10622,8 +10643,8 @@ window.addEventListener('resize', () => requestAnimationFrame(crsFit));
 window.addEventListener('pagehide', crsSave);
 /* ---------- günlük kontrol: GKS (her hasta, her gün) + boy / kilo zorunlu (eksikse günde 2 kez) ---------- */
 function dailyActiveP(){ return S.patients.filter(p => p.aktif !== false && !p.eks); }
-function gksDone(r){ if(!r) return false; const d = r.data || {}, fm = d.fm || {}, a = fm.a || {}; if(!gksOf(a)) return false;
-  if(d.gksOk || (fm.done && fm.done.a)) return true; const M = d._fmdv || {}; return !(M['a.e'] && M['a.m'] && M['a.v']); }
+/* o güne ait kayıtta E, M ve V'nin üçü de doluysa GKS girilmiş sayılır — yeniden sorulmaz */
+function gksDone(r){ if(!r) return false; const fm = (r.data || {}).fm || {}; return !!gksOf(fm.a || {}); }
 function dailyMissing(){
   const d = today(), gks = [], bk = [];
   for(const p of dailyActiveP()){
