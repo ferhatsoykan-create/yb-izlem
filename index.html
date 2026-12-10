@@ -387,6 +387,7 @@ table.gl td:first-child{font-weight:700;white-space:nowrap;width:1%}
 .recs .rec.ok{border-color:#9fd3b2;background:var(--okbg)} .recs .rec.warn{border-color:#f2d09b;background:var(--warnbg)} .recs .rec.bad{border-color:#f0b7b2;background:var(--badbg)}
 .recs .rec:hover{border-color:var(--teal)}
 #idx a.cur{background:var(--navy);color:#fff}
+#idx a[data-tab]{background:var(--tb,transparent);box-shadow:inset 3px 0 0 var(--tbb,transparent);margin:1px 0}#idx a[data-tab]:hover{filter:brightness(.96)}#idx a[data-tab].cur{background:var(--navy)!important;color:#fff;box-shadow:inset 3px 0 0 var(--tbb)}#idx a.sub[data-sec]{background:var(--tb,transparent);opacity:.9;margin-left:8px}
 #idx a.cur i{border-color:#fff}
 #idx a.sub{padding-left:20px;font-size:12px;color:var(--mut)}
 .btn.on{border-color:var(--teal);background:var(--tealbg)}
@@ -589,7 +590,7 @@ input.prevt::placeholder{color:#9aa3ad;font-style:italic}input.prevt{background:
 .gfam-S{border-color:#1f8a70;background:#f4fbf8}.gfam-S .gfamh{color:#14664f}.gfam-S .fv0{background:#e3f4ed}.gfam-S .fv1{background:#ecf8f3}.gfam-S .fv2{background:#dff0e8}.gfam-S .fv3{background:#f0faf6}
 .gfam-E{border-color:#d0821c;background:#fffaf2}.gfam-E .gfamh{color:#9a5a07}.gfam-E .fv0{background:#fdf0dc}.gfam-E .fv1{background:#fff5e6}
 .gfam-O{border-color:#2f6fb5;background:#f5f9ff}.gfam-O .gfamh{color:#1f4f88}.gfam-O .fv0{background:#e8f1fd}
-.gall{float:right;margin-left:8px}.nuctg{display:block;width:100%;text-align:left;border:1px dashed #b8c4d4;background:#f6f8fb;border-radius:6px;padding:6px 10px;font-weight:600;color:#1f4f88;cursor:pointer;margin-bottom:4px}.nuctg.on{border-style:solid;background:#eef3fa}.nuctg small{font-weight:400;color:#6b7a8c}.replgrid .kanr{grid-template-columns:minmax(250px,1.2fr) 290px 150px 2fr}.replg{grid-column:1/-1;font-weight:800;font-size:12px;color:#5e3591;border-bottom:1px solid #e2d6f1;margin-top:6px}.repln{color:#2e7d32;font-size:11.5px;font-weight:600}.pcrsum{margin:2px 0 6px;padding:5px 9px;border-radius:6px;background:#eef6ee;border:1px solid #cfe5cf;font-size:12.5px;line-height:1.35}.pcrsum.pos{background:#fdecec;border-color:#f2c4c4;color:#8a1c1c}.t-calc.full .calc{white-space:normal;display:block}
+.gall{float:right;margin-left:8px}.yakula button.on.ok{background:#dcf2df;border-color:#7cc285;color:#1b5e20;font-weight:700}.yakula button.on.no{background:#ffe0e0;border-color:#ef9a9a;color:#b71c1c;font-weight:700}.yakula{margin-right:6px}.btn.yakno{border-color:#ef9a9a;color:#b71c1c}.nuctg{display:block;width:100%;text-align:left;border:1px dashed #b8c4d4;background:#f6f8fb;border-radius:6px;padding:6px 10px;font-weight:600;color:#1f4f88;cursor:pointer;margin-bottom:4px}.nuctg.on{border-style:solid;background:#eef3fa}.nuctg small{font-weight:400;color:#6b7a8c}.replgrid .kanr{grid-template-columns:minmax(250px,1.2fr) 290px 150px 2fr}.replg{grid-column:1/-1;font-weight:800;font-size:12px;color:#5e3591;border-bottom:1px solid #e2d6f1;margin-top:6px}.repln{color:#2e7d32;font-size:11.5px;font-weight:600}.pcrsum{margin:2px 0 6px;padding:5px 9px;border-radius:6px;background:#eef6ee;border:1px solid #cfe5cf;font-size:12.5px;line-height:1.35}.pcrsum.pos{background:#fdecec;border-color:#f2c4c4;color:#8a1c1c}.t-calc.full .calc{white-space:normal;display:block}
 .gcols5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:start}.gcols5 .gseg>.fields{display:flex;flex-direction:column;gap:4px}.gcols5 .gseg .f{width:auto!important;margin:0}.gcols5 .gseg .f input{width:100%}
 @media(max-width:1250px){.gcols5{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:800px){.gcols5{grid-template-columns:1fr}}
 .g-tlab,.g-pcrp,.g-hormp,.g-titp{background:#fbfcfd}.g-pcrp{background:#f7f5fd}.g-titp{background:#fbf7ef}
@@ -706,8 +707,11 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '14.6';
+const VER = '14.9';
 const VERSIONS = [
+  ['14.9', '10.12.2026', ['Sağ “Sekmeler” listesinde her sekme kendi açık renk tonunda (sol kenarda renkli şerit); seçili sekme lacivert']],
+  ['14.8', '10.12.2026', ['Hasta yakını bilgilendirme: her yakın için “✅ Ulaşıldı” / “❌ Ulaşılamadı” düğmeleri (saatiyle kaydedilir, bilgilendirme notuna yazılır); “❌ Hasta yakınına ulaşılamadı” ile görüşme notuna “… saat …’de arandı, ulaşılamadı” eklenir']],
+  ['14.7', '10.12.2026', ['Vitamin / hormon replasmanı şablonuna insülinler eklendi — IV: kristalize insülin infüzyonu ve bolus; SC: regüler, hızlı etkili analog (aspart / lispro / glulisin), NPH, bazal (glarjin / detemir / degludek), premiks; doz notları ve son glukoz / HbA1c değeri']],
   ['14.6', '10.12.2026', ['Görüntüleme / konsültasyon penceresi: renklendirilen ve vurgulanan (fosforlu, renkli, kalın) kısımlar hem kısa hem tam görünümde kendi renkleriyle gösterilir; kısa görünümde işaretli kısımlar renkleriyle listelenir']],
   ['14.5', '10.12.2026', ['Düzeltme: bugüne ait GKS (E, M, V) girilmiş hastalar için GKS artık sorulmaz; günlük kontrol yalnız bugün GKS’si eksik hastaları listeler']],
   ['14.4', '10.12.2026', ['“Nucleus orderı” metin kutusu açılır / kapanır (varsayılan kapalı; PDF yükleme düğmesi her zaman görünür)', 'Günlük GKS: yeni gün için önceki GKS değerleri atanır — “✓ Onayla” ya da değiştirip kaydet; birden çok hastada “tümünü onayla”. Bugün GKS girilmiş hastalar (günlük kontrol, muayene akışı ya da GKS alanları elle değiştirilmiş) yeniden sorulmaz; yalnız eksik hastalar listelenir']],
@@ -5202,10 +5206,12 @@ function setStatus(t, err){ const s = $('#status'); s.textContent = t; s.classNa
 function sched(){ setStatus('Kaydediliyor…'); clearTimeout(saveT); saveT = setTimeout(flush, 350); }
 function touchP(p){ dirty.p.add(p.id); sched(); }
 function yakNote(o, c){
-  const p = c && c.p; if(!p || !o) return ''; const B = o.bil || {}, L = (Array.isArray(p.yakin) ? p.yakin : []).filter(y => B[y.id] && hasData(y.ad)); if(!L.length) return '';
+  const p = c && c.p; if(!p || !o) return ''; const B = o.bil || {}, L = (Array.isArray(p.yakin) ? p.yakin : []).filter(y => B[y.id] && hasData(y.ad)); if(!L.length) return yakNo(o, c).trim();
   const gun = !c.date || c.date === today() ? 'Bugün' : trDate(c.date)+' tarihinde';
-  return gun+' '+L.map(y => 'hasta yakını '+String(y.ad).trim()+(hasData(y.yk) ? ' ('+String(y.yk).trim()+')' : '')+(hasData(y.tel) ? ', tel. '+String(y.tel).trim()+',' : '')+' '+(B[y.id] === 'Yüz yüze ziyarette' ? 'hasta ziyareti saatinde' : 'aranarak')+' bilgilendirildi').join('; ')+'.';
+  return gun+' '+L.map(y => 'hasta yakını '+String(y.ad).trim()+(hasData(y.yk) ? ' ('+String(y.yk).trim()+')' : '')+(hasData(y.tel) ? ', tel. '+String(y.tel).trim()+',' : '')+' '+(B[y.id] === 'Yüz yüze ziyarette' ? 'hasta ziyareti saatinde' : 'aranarak')+(((o.ula || {})[y.id] || {}).s === 'ok' ? ' (ulaşıldı'+(o.ula[y.id].t ? ', '+o.ula[y.id].t : '')+')' : '')+' bilgilendirildi').join('; ')+'.'+yakNo(o, c);
 }
+function yakNo(o, c){ const p = c && c.p, U = (o && o.ula) || {}; if(!p) return ''; const L = (Array.isArray(p.yakin) ? p.yakin : []).filter(y => U[y.id] && U[y.id].s === 'no' && hasData(y.ad)); if(!L.length) return '';
+  return ' '+L.map(y => 'Hasta yakını '+String(y.ad).trim()+(hasData(y.yk) ? ' ('+String(y.yk).trim()+')' : '')+(hasData(y.tel) ? ', tel. '+String(y.tel).trim() : '')+' '+(U[y.id].t ? 'saat '+U[y.id].t+'’de ' : '')+'arandı, ulaşılamadı').join('; ')+'.'; }
 function touchD(rec){ try{ ordTrack(rec); }catch(e){} dirty.d.add(rec.key); sched(); }
 async function flush(manual){
   clearTimeout(saveT);
@@ -6775,7 +6781,14 @@ function renderField(f, obj, ctx){
         cb.addEventListener('change', () => { if(cb.checked) B()[y.id] = 'Telefonla'; else delete B()[y.id]; ctx.changed(); drawSeg(); upNote(); });
         const mk = (k, cls, ph) => { const i = h('input', {type:k === 'tel' ? 'tel' : 'text', class:cls, placeholder:ph, value:y[k] || ''}); i.addEventListener('input', () => { y[k] = i.value; touchP(p); upNote(); }); return i; };
         drawSeg();
-        box.append(h('div', {class:'yakrow'}, cb, mk('ad', 'ya', 'Adı soyadı'), mk('yk', 'yy', 'Yakınlığı'), mk('tel', 'yt', 'Telefonu'), seg,
+        const U = () => obj.ula || (obj.ula = {}), us = () => (obj.ula || {})[y.id] || null;
+        const useg = h('span', {class:'seg yakula'}), drawU = () => { useg.innerHTML = ''; const c = us();
+          for(const [k, t] of [['ok', '✅ Ulaşıldı'], ['no', '❌ Ulaşılamadı']]) useg.append(h('button', {type:'button', class:(c && c.s === k ? 'on '+k : ''), title:c && c.s === k ? (k === 'ok' ? 'Ulaşıldı' : 'Ulaşılamadı')+' — '+c.t+' (tekrar basınca kaldırılır)' : (k === 'ok' ? 'Hasta yakınına ulaşıldı' : 'Aranadı, ulaşılamadı'), text:t+(c && c.s === k && c.t ? ' '+c.t : ''),
+            onclick:() => { const cur0 = us(); if(cur0 && cur0.s === k) delete U()[y.id]; else { U()[y.id] = {s:k, t:new Date().toTimeString().slice(0, 5)};
+                if(k === 'ok'){ if(!B()[y.id]) B()[y.id] = 'Telefonla'; cb.checked = true; } else { delete B()[y.id]; cb.checked = false; } }
+              ctx.changed(); drawU(); drawSeg(); upNote(); }})); };
+        drawU();
+        box.append(h('div', {class:'yakrow'}, cb, mk('ad', 'ya', 'Adı soyadı'), mk('yk', 'yy', 'Yakınlığı'), mk('tel', 'yt', 'Telefonu'), useg, seg,
           h('button', {type:'button', class:'linkbtn dng', text:'sil', onclick:() => { if(!delOK('Hasta yakını silinecek: '+(y.ad || ''))) return; const i = Y().indexOf(y); if(i >= 0) Y().splice(i, 1); if(obj.bil) delete obj.bil[y.id]; touchP(p); ctx.changed(); ctx.rerender(); }})));
       }
       upNote();
@@ -6788,7 +6801,14 @@ function renderField(f, obj, ctx){
           ctx.changed(); ctx.rerender(); bedToast('Not eklendi: '+t); };
         box.append(h('div', {class:'yakbtns'}, h('span', {class:'hint', text:'Görüşme notuna ekle (işaretli yakın):'}),
           h('button', {type:'button', class:'btn', text:'📞 Hasta yakını … aranarak bilgilendirildi', onclick:() => ins('Telefonla')}),
-          h('button', {type:'button', class:'btn', text:'🏥 Hasta yakını … hasta ziyareti saatinde bilgilendirildi', onclick:() => ins('Yüz yüze ziyarette')}))); }
+          h('button', {type:'button', class:'btn', text:'🏥 Hasta yakını … hasta ziyareti saatinde bilgilendirildi', onclick:() => ins('Yüz yüze ziyarette')}),
+          h('button', {type:'button', class:'btn yakno', text:'❌ Hasta yakınına ulaşılamadı', title:'“Ulaşılamadı” işaretli yakınlar — yoksa “Ulaşıldı” işaretlenmemiş tüm yakınlar — için “arandı, ulaşılamadı” notu ekler', onclick:() => {
+            const U0 = obj.ula || {}; let L = Y().filter(y => hasData(y.ad) && (U0[y.id] || {}).s === 'no'); if(!L.length) L = Y().filter(y => hasData(y.ad) && (U0[y.id] || {}).s !== 'ok'); if(!L.length){ bedToast('Ulaşılamayan hasta yakını yok (tümü “Ulaşıldı” işaretli)'); return; }
+            const tm = new Date().toTimeString().slice(0, 5), U = obj.ula || (obj.ula = {});
+            for(const y of L){ U[y.id] = {s:'no', t:tm}; if(obj.bil) delete obj.bil[y.id]; }
+            const t = 'Hasta yakını '+L.map(y => String(y.ad).trim()+(hasData(y.yk) ? ' ('+String(y.yk).trim()+')' : '')+(hasData(y.tel) ? ' — tel. '+String(y.tel).trim() : '')).join(', ')+' saat '+tm+'’de arandı, ulaşılamadı.';
+            obj.m = (hasData(obj.m) ? String(obj.m).replace(/\s+$/, '')+(/<\/?(?:div|p|br)/i.test(obj.m) ? '<br>' : '\n') : '')+t;
+            ctx.changed(); ctx.rerender(); bedToast('Not eklendi: '+t); }}))); }
       box.append(h('div', {class:'fl', style:'margin-top:10px', text:'Bilgilendirme notu'}), noteEl,
         h('div', null, h('button', {type:'button', class:'btn sm', text:'Notu kopyala', onclick:async () => { const t = yakNote(obj, ctx); if(!t){ msg.textContent = ' Kopyalanacak not yok.'; return; } msg.textContent = (await copyText(t)) ? ' Panoya kopyalandı.' : ' Kopyalanamadı.'; }}), msg));
       return box;
@@ -7232,7 +7252,7 @@ function renderField(f, obj, ctx){
         h('button', {type:'button', class:'btn', text:'⚡ Mayi / elektrolit', title:'IV mayiler (SF, Laktatlı Ringer, İzolayt, dekstroz, %0,45 NaCl, mannitol, albümin) + KCl, %3 NaCl, Mg, Ca, fosfor, NaHCO₃, Normoasidoz, Potex, Pot-K, anti-fosfat, furosemid, Aldactone, Aldactazide — günde kaç kez; varsa dozu revize eder', onclick:() => openPick(ctx, arr, 'ele')}),
         h('button', {type:'button', class:'btn', text:'🧮 Tedavi matrisi', title:'Tüm yatış boyunca verilen tedaviler — ilaç × gün tablosu', onclick:() => ctx.p && openTxMatrix(ctx.p)}),
         h('button', {type:'button', class:'btn', text:'🩸 Kan ürünü', title:'ES, TDP, trombosit (random / aferez), kriyopresipitat, tam kan — ünite, cross-match, ışınlanmış / filtreli; transfüzyon ya da hazırlık (rezerv)', onclick:() => openKan(ctx, arr)}),
-        h('button', {type:'button', class:'btn', text:'💊 Vitamin / hormon replasmanı', title:'D vitamini, B12, folat, tiamin, K vitamini, demir, steroidler (hidrokortizon, metilprednizolon, deksametazon, fludrokortizon), levotiroksin, desmopressin', onclick:() => openRepl(ctx, arr)}),
+        h('button', {type:'button', class:'btn', text:'💊 Vitamin / hormon replasmanı', title:'D vitamini, B12, folat, tiamin, K vitamini, demir, steroidler (hidrokortizon, metilprednizolon, deksametazon, fludrokortizon), levotiroksin, desmopressin, insülinler (IV infüzyon / bolus, SC regüler, hızlı etkili, NPH, bazal, premiks)', onclick:() => openRepl(ctx, arr)}),
         h('button', {type:'button', class:'btn', text:'📝 Direktif ekle', title:'Yoğun bakım direktifleri listesi — tıklanan direktif o güne order olarak eklenir', onclick:() => openDir(ctx, arr)}),
         h('button', {type:'button', class:'btn', text:'📋 Şablon ekle', title:ORD_TPL.map(t => t.ad+' '+t.doz+' '+t.yol).join('\n'), onclick:() => {
           const low = x => String(x||'').trim().toLocaleLowerCase('tr-TR');
@@ -8518,11 +8538,12 @@ function renderIdx(){
   } else {
     el.append(h('h2', {text:'Sekmeler'}));
     const go = id => e => { e.preventDefault(); const t = document.getElementById('sec-'+id); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); };
-    for(const t of TABS){
-      el.append(h('a', {href:'#', 'data-tab':t.id, class:t.id===S.tab?'cur':null, onclick:e => { e.preventDefault(); setTab(t.id); }}, h('i'), t.n));
+    TABS.forEach((t, ti) => {
+      const hue = Math.round((ti * 137.5) % 360), st = '--tb:hsl('+hue+' 75% 94%);--tbb:hsl('+hue+' 55% 62%)';
+      el.append(h('a', {href:'#', 'data-tab':t.id, class:t.id===S.tab?'cur':null, style:st, onclick:e => { e.preventDefault(); setTab(t.id); }}, h('i'), t.n));
       if(t.id === S.tab && t.id !== 'all') for(const id of t.ids||[]){ const s = LAYOUT.find(x => x.id === id); if(!s) continue;
-        el.append(h('a', {href:'#sec-'+id, 'data-sec':id, class:'sub', onclick:go(id)}, h('i'), s.title.replace(/ — .*/,''))); }
-    }
+        el.append(h('a', {href:'#sec-'+id, 'data-sec':id, class:'sub', style:st, onclick:go(id)}, h('i'), s.title.replace(/ — .*/,''))); }
+    });
     el.append(h('button', {type:'button', class:'btn idxviz idxdev', text:'🌙 Nöbetçi doktor için devir önerileri', title:'Yatak 1–8: tüm yatakların nöbet devirleri arka arkaya; devir notu girilmemiş hastalar için akıllı devir notu; yazdırılabilir', onclick:openDevirAll}));
     el.append(h('button', {type:'button', class:'btn idxviz', text:'📋 Toplam vizit notları', title:'Tüm yataklar: düne göre değişimler (açıklamalarıyla), sekme “Not:” metinleri ve asistan için yapılacaklar (tahlil, kan ürünü, konsültasyon, order değişiklikleri)', onclick:openVizit}));
   }
@@ -10156,7 +10177,14 @@ const REPP = [
   {g:'Steroid', id:'dx', ad:'Dekort (deksametazon) 8 mg ampul', doz:'1×1', yol:'IV', ip:'serebral ödem, COVID-19 / pnömoni (6 mg/gün), antiemetik', lab:'Kortizol', key:'kort', src:'lab'},
   {g:'Steroid', id:'fc', ad:'Fludrokortizon (Astonin-H) 0,1 mg tablet', doz:'1×1', yol:'PO', ip:'primer adrenal yetmezlik; septik şokta hidrokortizona ek (50 µg)'},
   {g:'Hormon', id:'lt4', ad:'Levotiron (levotiroksin) 50 µg tablet', doz:'1×1 (sabah aç karnına)', yol:'PO', ip:'hipotiroidi — yaşlı / KAH’ta 25 µg ile başla', lab:'TSH', key:'tsh', src:'lab'},
-  {g:'Hormon', id:'ddavp', ad:'Desmopressin (Minirin) 4 µg/mL ampul', doz:'1–2 µg', yol:'IV', ip:'santral diabetes insipidus — idrar çıkışı ve Na takibiyle', lab:'Na', key:'na', src:'lab'}
+  {g:'Hormon', id:'ddavp', ad:'Desmopressin (Minirin) 4 µg/mL ampul', doz:'1–2 µg', yol:'IV', ip:'santral diabetes insipidus — idrar çıkışı ve Na takibiyle', lab:'Na', key:'na', src:'lab'},
+  {g:'İnsülin — IV', id:'insiv', ad:'Kristalize insülin (Actrapid / Humulin R) — IV infüzyon', doz:'… Ü/saat', yol:'IV infüzyon', ip:'50 Ü / 50 ml SF (1 Ü/ml); DKA / HHS 0,1 Ü/kg/saat (glukoz < 250’de %5 dekstroz ekle, K ≥ 3,3 olmalı); YB hedef glukoz 140–180 mg/dL; 1–2 saatte bir kan şekeri', lab:'Glukoz', key:'glu', src:'lab'},
+  {g:'İnsülin — IV', id:'insivb', ad:'Kristalize insülin (Actrapid / Humulin R) — IV bolus', doz:'0,1 Ü/kg', yol:'IV', ip:'DKA başlangıç bolusu (isteğe bağlı); hiperkalemide 10 Ü + %50 dekstroz 50 ml (ya da %20 dekstroz 125 ml)', lab:'Glukoz', key:'glu', src:'lab'},
+  {g:'İnsülin — SC', id:'insreg', ad:'Regüler insülin (Actrapid / Humulin R) — SC', doz:'kan şekerine göre (skala)', yol:'SC', ip:'kayan ölçek / öğün öncesi; etki 30 dk, süre 6–8 saat', lab:'Glukoz', key:'glu', src:'lab'},
+  {g:'İnsülin — SC', id:'insasp', ad:'Hızlı etkili analog — aspart (NovoRapid) / lispro (Humalog) / glulisin (Apidra)', doz:'öğün öncesi … Ü', yol:'SC', ip:'bolus / düzeltme dozu; etki 10–15 dk, süre 3–5 saat; enteral beslenme kesilirse dozu yeniden değerlendir', lab:'Glukoz', key:'glu', src:'lab'},
+  {g:'İnsülin — SC', id:'insnph', ad:'NPH insülin (Humulin N / Insulatard)', doz:'2×… Ü', yol:'SC', ip:'orta etkili; sürekli enteral beslenme / steroid kaynaklı hiperglisemide', lab:'Glukoz', key:'glu', src:'lab'},
+  {g:'İnsülin — SC', id:'insgla', ad:'Bazal insülin — glarjin (Lantus / Toujeo) / detemir (Levemir) / degludek (Tresiba)', doz:'1×… Ü (aynı saatte)', yol:'SC', ip:'bazal; başlangıç ~0,1–0,2 Ü/kg/gün (YB’de düşük başla); IV infüzyondan geçişte kesmeden 2 saat önce SC bazal yap', lab:'HbA1c', key:'hba1c', src:'lab'},
+  {g:'İnsülin — SC', id:'insmix', ad:'Premiks insülin (NovoMix 30 / Humalog Mix 25)', doz:'2×… Ü', yol:'SC', ip:'oral beslenen, düzenli öğünü olan hastada; YB’de sınırlı kullanım', lab:'Glukoz', key:'glu', src:'lab'}
 ];
 function openRepl(ctx, arr){
   const rec = ctx.rec, st = {sel:new Map()};
@@ -10179,7 +10207,7 @@ function openRepl(ctx, arr){
       for(const [id, v] of st.sel){ const it = REPP.find(x => x.id === id), e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1);
         arr.push({ad:it.ad, doz:v.doz, yol:v.yol, bas:ctx.date, durum:'Aktif', grp:'Diğer ilaç', acik:[lv(it), it.ip].filter(Boolean).join(' · ')}); n++; }
       touchD(rec); api.close(); ctx.changed(); ctx.rerender(); bedToast('💊 '+n+' replasman order’a eklendi'); }});
-    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'💊 Vitamin / hormon replasmanı'}), h('div', {class:'tt', text:'D vitamini, B12, folat, tiamin, K vitamini, demir, steroidler, levotiroksin, desmopressin — '+trDate(ctx.date)})), body,
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'💊 Vitamin / hormon replasmanı'}), h('div', {class:'tt', text:'D vitamini, B12, folat, tiamin, K vitamini, demir, steroidler, levotiroksin, desmopressin, insülinler (IV / SC) — '+trDate(ctx.date)})), body,
       h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn', text:'Vazgeç', onclick:() => api.close()}), addB));
     draw();
   });
