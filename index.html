@@ -29,10 +29,10 @@ input,textarea,select{font:inherit;color:inherit}
 #tabs{display:flex;gap:4px;margin-left:8px}
 #tabs button.cur{background:#fff;color:var(--navy);font-weight:700}
 #topBtns{display:flex;flex-wrap:wrap;gap:6px}#topBtns .updbtn{margin-left:auto;font-weight:700;background:#ffd54a !important;border-color:#ffd54a !important;color:#1d2a38 !important}
-body.crsmode #app{display:none}#crsView{padding:0 8px 8px}#crsView iframe{display:block;width:100%;height:calc(100vh - 80px);border:1px solid #cfd8d6;border-radius:8px;background:#edf1f0}
+body.crsmode #app{display:none}#crsView{padding:0}#crsView iframe{display:block;width:100%;height:calc(100vh - 80px);border:0;border-top:1px solid #cfd8d6;background:#edf1f0}
 #app{display:grid;grid-template-columns:210px minmax(0,1fr) 152px;gap:14px;padding:14px;align-items:start}
 #beds,#idx{position:sticky;top:54px;max-height:calc(100vh - 68px);overflow:auto}
-#beds{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
+#beds{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;position:sticky;top:54px;height:calc(100vh / .75 - 72px);max-height:none!important;overflow:auto;box-sizing:border-box}
 #beds h2,#idx h2{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:4px 6px 8px}
 .bed{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px;margin-bottom:2px}
 .bed:hover{background:var(--soft)}
@@ -219,7 +219,13 @@ textarea{resize:vertical;min-height:34px;display:block}
 .ordr.cat-kan{box-shadow:inset 4px 0 0 #ff1744;background:#fff3f5}.ordr.cat-kan .oa b{color:#ff1744}.ordgh.cat-kan{color:#ff1744}.ordgh.cat-kan .ogc{background:#ff1744}
 .ordr.cat-ele{box-shadow:inset 4px 0 0 #9c6ad6}.ordr.cat-ele .oa b{color:#8a4fd0}.ordgh.cat-ele{color:#8a4fd0}.ordgh.cat-ele .ogc{background:#b48ae6}
 .ordr.cat-pro{box-shadow:inset 4px 0 0 #1e63c6}.ordr.cat-pro .oa b{color:#1e63c6}.ordgh.cat-pro{color:#1e63c6}.ordgh.cat-pro .ogc{background:#1e63c6}
-.ordr.cat-dir{box-shadow:inset 4px 0 0 #78909c}.ordgh.cat-dir .ogc{background:#78909c}
+.ordr.cat-dir{box-shadow:inset 4px 0 0 #78909c}
+.ordr.cat-abx{background:#fff4f4}.ordr.cat-kan{background:#fff0f4}.ordr.cat-ele{background:#f7f1fe}.ordr.cat-pro{background:#eff5fe}.ordr.cat-dig{background:#f1f9f2;box-shadow:inset 4px 0 0 #43a047}.ordr.cat-dig .oa b{color:#2e7d32}.ordr.cat-dir{background:#f3f5f7}
+.ordr.cat-abx:hover{background:#ffe9e9}.ordr.cat-kan:hover{background:#ffe3ea}.ordr.cat-ele:hover{background:#efe4fc}.ordr.cat-pro:hover{background:#e3edfc}.ordr.cat-dig:hover{background:#e4f3e6}.ordr.cat-dir:hover{background:#e9edf1}
+.ordgh.cat-abx{background:#ffe7e7}.ordgh.cat-kan{background:#ffe3ea}.ordgh.cat-ele{background:#efe4fc}.ordgh.cat-pro{background:#e2ecfc}.ordgh.cat-dig{background:#dff1e1;color:#2e7d32}.ordgh.cat-dig .ogc{background:#43a047}.ordgh.cat-dir{background:#e9edf1}.ordgh{border-radius:6px 6px 0 0;margin-top:6px}
+.ordr.sel{background:#fff7d6!important}
+.pickh{font-weight:800;font-size:12.5px;color:#5e3591;border-bottom:2px solid #e2d6f1;margin:10px 0 4px;padding-bottom:2px}
+.dchk h4{margin:10px 0 6px}.dchkr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin-bottom:5px}.dchkr select{width:auto!important;flex:0 0 auto;min-width:150px}.dchkr input{width:80px!important;flex:0 0 auto}.dchkr label{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}.dchkr.ok{border-color:#7cc285;box-shadow:inset 0 0 0 1px #7cc285}.dchkr.ok .dchkn::after{content:' ✓';color:#2e7d32}.dchkn{min-width:210px;font-weight:600}.dgks{min-width:80px;color:#1f4f88}.dok{color:#2e7d32;font-weight:700}.ordgh.cat-dir .ogc{background:#78909c}
 .ordr.yeni .oa b,.ordr.yeni .od,.ordr.dzch .oa b,.ordr.dzch .od{font-weight:800}
 .otag{display:inline-block;margin-left:5px;font-style:normal;font-size:10px;font-weight:700;border-radius:8px;padding:0 6px;white-space:nowrap;vertical-align:1px}.otag.yn{background:#e7f6ec;color:#146c43;border:1px solid #a9d8bd}.otag.dz{background:#fff4e0;color:#8a5a00;border:1px solid #f0c76b}.otag.ax{background:#eef2ff;color:#3949ab;border:1px solid #c5cae9}
 table.pastt{border-collapse:collapse;width:100%;font-size:12.5px}table.pastt th,table.pastt td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}table.pastt tr.cat-abx b{color:#c62828}table.pastt tr.cat-ele b{color:#8a4fd0}table.pastt tr.cat-pro b{color:#1e63c6}table.pastt tr.cat-kan b{color:#ff1744}
@@ -282,7 +288,7 @@ input.lastv.lvabn::placeholder{color:var(--bad,#b3261e);font-weight:800;opacity:
 .fmtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .fmlist{display:flex;flex-direction:column;gap:4px}
 .fmrow{display:grid;grid-template-columns:28px 220px minmax(0,1fr) 18px;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 8px}
-.fmrow:hover{border-color:var(--teal)}
+.fmrow:hover{border-color:var(--teal)}.fmrow.fnrm{background:#f1faf2;border-color:#bfe3c4}.fmrow.fpat{background:#fff1f1;border-color:#f3b9b9}.fmrow.fpat .fms{color:#a12020}
 .fmn{width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px}
 .fmt{font-weight:600}
 .fms{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -413,7 +419,7 @@ table.gl td:first-child{font-weight:700;white-space:nowrap;width:1%}
 .cimgth{position:relative;height:150px;background:#111;display:flex;align-items:center;justify-content:center;cursor:zoom-in}.cimgth .cimgt{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#ccc}.cimgth img,.cimgth canvas{max-width:100%;max-height:150px;object-fit:contain}
 .cimged{position:absolute;right:6px;top:4px;background:#1f6fb5;color:#fff;border-radius:10px;padding:0 6px;font-size:11px}.cimgm{display:flex;gap:6px;align-items:center;padding:5px 6px}.cimgm input{flex:1;min-width:0;font-size:12px}.cimgdh{font-weight:700;margin:10px 0 5px;color:#1f4f88}
 .cimgc.drop{outline:3px dashed #1f6fb5;outline-offset:-4px}
-.modal.sxpanel{position:fixed;right:0;top:0;bottom:0;width:40vw !important;min-width:420px;max-width:none !important;max-height:100vh;margin:0;border-radius:10px 0 0 10px;display:flex;flex-direction:column}
+.modal.sxpanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none !important;margin:0;border-radius:10px;display:flex;flex-direction:column}.modal.sxpanel .sxpb{zoom:2}.sxbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 6px}.sxbar .hint{font-size:11px}.sxmkl{background:#fff6b3;border-radius:4px;padding:2px 6px;margin:2px 0}.sxlbl{font-weight:700;font-size:11.5px;color:#1f4f88;margin-top:4px}.sxfull{font-size:11.5px;margin-left:auto}.sxtab.sxtx{background:#fff4e5;border-color:#f0c080}.sxpi.kimg{border-left:4px solid #f0a040}.modal.sxpanel .mh .st{font-size:22px}.modal.sxpanel .mh .tt{font-size:16px}.modal.sxpanel .mf .btn{font-size:18px;padding:6px 16px}
 .modal.sxpanel .sxpb{flex:1;overflow:auto}
 .sxtabs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 6px}.sxtl{font-size:11px;font-weight:700;color:#5a6577;min-width:92px}
 .sxtab{border:1px solid #c9d3e0;background:#f4f7fb;border-radius:14px;padding:3px 10px;font-size:12.5px;cursor:pointer}.sxtab.on{background:#1f5fa8;color:#fff;border-color:#1f5fa8}.sxtab small{opacity:.75}
@@ -558,7 +564,8 @@ h3.tgl{cursor:pointer;user-select:none}h3.tgl:hover{color:var(--teal)}h3.tgl .ca
 .ordr.labrow{align-items:start;padding-top:5px;padding-bottom:5px}.ordr.labrow .oa{grid-column:2 / span 3;white-space:normal!important;overflow:visible!important;line-height:1.45}.ordr.labrow .oa small{white-space:normal!important;font-size:12.5px;color:#333}
 .ordr.labrow>.od,.ordr.labrow>span:nth-child(4){display:none}.ordr.labrow .oi{white-space:normal}
 @media(max-width:900px){.ordr.labrow .oa{grid-column:2}}
-.seg button.on.pat{background:#c62828;border-color:#c62828;color:#fff}
+.seg button.on.pat{background:#ffd9d9;border-color:#ef9a9a;color:#b71c1c;font-weight:700}.seg button.on.nrm{background:#dcf2df;border-color:#a5d6a7;color:#1b5e20}.f.fpat{background:#fff3f3;border-radius:6px;box-shadow:inset 3px 0 0 #ef9a9a}.f.fnrm{background:#f3fbf4;border-radius:6px;box-shadow:inset 3px 0 0 #a5d6a7}
+input.prevb::placeholder{color:#5b9bd5;opacity:.75;font-style:italic}input.prevb{background:#f1f7ff}
 .subsec{border-radius:8px;padding:8px 12px 10px;margin:8px 0}.subsec>.subh:first-child{margin-top:0;padding-top:0;border-top:0}
 .body.cols2>.pcol.subsec{padding:8px 12px 10px!important;border-top:0!important;margin:5px 0}.body.cols2{gap:0 14px}
 .sb0{background:#f1f7ff}.sb1{background:#f2faf3}.sb2{background:#fff8ea}.sb3{background:#faf3fb}.sb4{background:#eefafa}.sb5{background:#fff3ef}.sb6{background:#f4f4fd}.sb7{background:#f8f8ea}
@@ -576,6 +583,7 @@ h3.tgl{cursor:pointer;user-select:none}h3.tgl:hover{color:var(--teal)}h3.tgl .ca
 .gsegs{display:grid;gap:6px}.gseg{border-radius:7px;padding:6px 9px 8px}.gseg>.fields>.fbrk:first-child{border-top:0;padding-top:0;margin-top:0}
 .gmas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:start}.gmcol{display:flex;flex-direction:column;gap:6px;min-width:0}.gmas .gseg>.fields{display:flex;flex-direction:column;gap:4px}.gmas .gseg .f{width:auto!important;margin:0}.gmas .gseg .f input{width:100%}.gmas .gseg{border-left:4px solid}.gmas .gfamh{font-size:10.5px}
 @media(max-width:1300px){.gmas{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.gmas{grid-template-columns:1fr}}
+.tmode{margin:0 0 8px}.tchart .refl{stroke:#9ccfa3;stroke-dasharray:4 3}.tchart .ax.sm{font-size:9px}
 .gfams{display:flex;flex-direction:column;gap:8px}.gfam{border-radius:8px;padding:5px 6px 6px;border-left:4px solid}.gfamh{font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;margin:0 0 4px 2px}
 .gfam-I{border-color:#7b4fb3;background:#faf6fe}.gfam-I .gfamh{color:#5e3591}.gfam-I .fv0{background:#f1e8fb}.gfam-I .fv1{background:#f6effd}.gfam-I .fv2{background:#ede3f8}.gfam-I .fv3{background:#f8f3fd}
 .gfam-S{border-color:#1f8a70;background:#f4fbf8}.gfam-S .gfamh{color:#14664f}.gfam-S .fv0{background:#e3f4ed}.gfam-S .fv1{background:#ecf8f3}.gfam-S .fv2{background:#dff0e8}.gfam-S .fv3{background:#f0faf6}
@@ -698,8 +706,11 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '13.9';
+const VER = '14.2';
 const VERSIONS = [
+  ['14.2', '10.12.2026', ['e-Dosya PDF: görüntüleme ve konsültasyonlar artık sayfa düzenine göre (sol sütun saat / hekim, sağ sütun başlık + içerik) okunur — BT / USG / MR / EKO raporları kendi radyoloji kayıtlarından alınır (konsültasyon notundaki “bt:” alıntısı rapor sayılmaz), sayfa sonunda bölünen konsültasyon cevapları kesilmeden okunur, hasta kimlik satırları rapora alınmaz; aynı PDF yeniden yüklenince eski hatalı otomatik kayıtlar düzeltilir', 'Görüntüleme / konsültasyon penceresi: “🩻 Radyoloji” sekmesinde tüm görüntülemeler; konsültasyon notlarında geçen görüntüleme bilgileri ayrı “📝 Kons. notlarında geçen görüntüleme” sekmesinde; varsayılan olarak yalnız işaretli (vurgulu / kalın) kısımlar, işaret yoksa yalnız cevap / kalıp cümleleri ayıklanmış rapor — “Tamamını göster” ile tam metin', 'Son güne ait eksik biyokimya, hemogram ve koagülasyon (INR) değerleri dünkü değerle geçici olarak açık mavi tonda gösterilir (kaydedilmez)', 'Order: “💉 Vazopressör / inotrop” şablonu (noradrenalin, adrenalin, vazopressin, terlipressin, fenilefrin, dopamin, efedrin, midodrin, dobutamin, milrinon, levosimendan, izoproterenol); “⚡ Mayi / elektrolit” düğmesi (SF, dekstroz, Laktatlı Ringer, İzolayt…)', 'Tahlil grafiği: Tip A (yatay eksen günler) / Tip B (yatay eksen tetkik sayısı) seçimi, seçim hatırlanır', 'Fizik muayene: normal seçimler soluk yeşil, patolojik seçimler açık kırmızı', 'Anemi ve hormon paneli: kutular son çıkan sonucu gösterir (günlük takip gerekmez)', 'Sol kolon sayfa kaydırılsa da ekranın altına kadar sabit kalır']],
+  ['14.1', '09.12.2026', ['Günlük kontrol penceresi: her hasta kendi açık renk tonunda (sol kenarda renkli şerit); aynı hasta GKS ve boy / kilo bölümlerinde aynı renkte']],
+  ['14.0', '09.12.2026', ['Sol kolon (yataklar / kısayollar) ekranın altına kadar uzar', 'Order grupları açık tonlu arka planla renklendirildi (antibiyotik, kan ürünü, sıvı / elektrolit, profilaksi, diğer ilaçlar, direktifler)', 'Günlük kontrol penceresi: her hasta için bugünkü GKS sorulur (E / M / V seçip kaydet; son değer gösterilir); boy ve kilo zorunlu — eksik hastalar günde 2 kez (öğleden önce / sonra) hatırlatılır', 'Görüntüleme / konsültasyon penceresi ekran ortasında 1500 × 800 piksel, yazılar 2 kat büyük', 'IV mayi ve elektrolit şablonu: SF (1000 / 500 / 100 ml), Laktatlı Ringer, İzolayt S, %5 / %10 / %20 dekstroz, %5 dekstroz + %0,45 NaCl, %0,45 NaCl, mannitol, albümin eklendi', 'Çarşaf ekrana tam oturur (Full HD’de 1:1, kenar boşlukları kaldırıldı)', 'Üst sekmelere “İstatistik” ve “Çalışmalar” eklendi (şimdilik boş)']],
   ['13.9', '09.12.2026', ['Programın adı “Merkür Otomasyon” oldu (sekme başlığı, üst başlık, giriş ekranı, epikriz). Kayıtlı veriler ve JSON dosyaları aynen geçerli']],
   ['13.8', '09.12.2026', ['“Çarşaf-2” sekmesi yenilendi: resim yükleme (çoklu seçim, sürükle-bırak, panodan Ctrl+V), her resme açıklama, tüm günlerin resimleri; resme tıklayınca ekranın %90’ı kadar görüntüleyici — büyüt / küçült / sığdır / 1:1 (fare tekerleği), sola-sağa döndür, yatay-dikey çevir, renkli kalem (6 renk, 4 kalınlık), geri al, kaydet (orijinali saklanır, “Orijinale dön”), indir, önceki / sonraki resim', 'Görüntüleme / konsültasyon penceresi artık gerçekten ekranın %40’ı genişliğinde', 'Kısayollara ÖBS (obs.saglik.gov.tr) ve Medula onay (medula.sgk.gov.tr) eklendi']],
   ['13.7', '09.12.2026', ['Hasta sekmelerindeki “Çarşaf” sekmesinin adı “Çarşaf-2” oldu (üstteki “📋 Çarşaf” ile karışmasın diye)']],
@@ -1092,7 +1103,7 @@ function boResult(b){
   return {lvl:'info', text:'Derin koma; spontan solunum ve/veya beyin sapı refleksleri korunmuş. Yakın nörolojik izlem ve etiyolojiye yönelik değerlendirme.'};
 }
 function boLine(b){ return BOQ.map(q => q.l.replace(/ (alıyor mu|var mı)\?$/,'')+': '+(q.k==='sed' && b && b.sed ? (boSed(b) ? 'var' : 'yok') : ((b&&b[q.k])||'yanıtlanmadı'))).join('; '); }
-const gksHook = (o, ctx) => { const g = gksOf(o); if(g && g.total < 6 && !boComplete(o.bo)) setTimeout(() => openBO(o, ctx, () => ctx.rerender()), 0); };
+const gksHook = (o, ctx) => { const g = gksOf(o); try{ if(ctx && ctx.rec && g){ ctx.rec.data.gksOk = 1; touchD(ctx.rec); } }catch(e){} if(g && g.total < 6 && !boComplete(o.bo)) setTimeout(() => openBO(o, ctx, () => ctx.rerender()), 0); };
 
 /* ============================================================
    SKALALAR
@@ -2770,6 +2781,7 @@ function seriesOf(rec, src, k, days){
   return out;
 }
 function openTrend(rec, src, k, title, unit, band){
+  const ctx_p = () => S.patients.find(x => x.id === rec.pid) || null;
   const D = 14, S1 = seriesOf(rec, src, k, D);
   let B = band ? [seriesOf(rec, src, band[0], D), seriesOf(rec, src, band[1], D)] : null, multi = false;
   if(!B){ const st = addDays(rec.date, -(D-1)), lo = [], hi = [];
@@ -2779,7 +2791,13 @@ function openTrend(rec, src, k, title, unit, band){
     const start = addDays(rec.date, -(D-1));
     const all = S1.map(p => p.v).concat(B ? B[0].map(p=>p.v).concat(B[1].map(p=>p.v)) : []);
     const head = h('div', {class:'mh'}, h('div', {class:'st', text:'Son 14 gün · '+trDate(start)+' – '+trDate(rec.date)}), h('div', {class:'tt', text:title+(unit?' ('+unit+')':'')}));
-    const body = h('div', {class:'mb'});
+    const body = h('div', {class:'mb'}), chartBox = h('div');
+    let mode = 'A'; try{ mode = localStorage.getItem('yb_trend_mode') === 'B' ? 'B' : 'A'; }catch(e){}
+    const msel = h('div', {class:'seg tmode'});
+    const drawMode = () => { msel.innerHTML = '';
+      for(const [m, t, ti] of [['A', 'Tip A — yatay eksen: günler', 'Takvim günleri eşit aralıklı; gün içi birden çok ölçüm aralık çubuğu ile'], ['B', 'Tip B — yatay eksen: tetkik sayısı', 'Her tetkik (ölçüm) eşit aralıklı bir nokta; gün içi tekrarlar ayrı nokta']])
+        msel.append(h('button', {type:'button', class:mode === m ? 'on' : '', text:t, title:ti, onclick:() => { mode = m; try{ localStorage.setItem('yb_trend_mode', m); }catch(e){} drawMode(); drawChart(); }})); };
+    const drawA = () => { const body = chartBox;
     if(!all.length){ body.append(h('p', {class:'hint', text:'Son 14 günde bu parametre için kayıtlı değer yok.'})); }
     else {
       const C = (B ? S1.concat(B[0], B[1]) : S1);
@@ -2818,6 +2836,33 @@ function openTrend(rec, src, k, title, unit, band){
         tb.append(h('tr', null, h('td', {text:trDate(d)}), h('td', {text:v===undefined?'—':fx2(v)}), B ? [h('td', {text:vOf(B[0],d)===undefined?'—':fx2(vOf(B[0],d))}), h('td', {text:vOf(B[1],d)===undefined?'—':fx2(vOf(B[1],d))})] : null, h('td', {text:dl}))); }
       body.append(tb);
     }
+    };
+    const drawB = () => { const body = chartBox, st = addDays(rec.date, -(D-1)), P = [];
+      for(const r of daysOf(rec.pid)) if(r.date >= st && r.date <= rec.date){ const a = (((r.data.lab||{})._multi)||{})[src+'.'+k], v = num(getAt(r, src, k));
+        if(a && a.length > 1) a.forEach((x, j) => P.push({d:r.date, v:+x, j:j+1, n:a.length})); else if(!isNaN(v)) P.push({d:r.date, v, j:1, n:1}); }
+      if(!P.length){ body.append(h('p', {class:'hint', text:'Son 14 günde bu parametre için kayıtlı değer yok.'})); return; }
+      const W = 680, H = 280, pl = 52, pr = 18, pt = 18, pb = 46;
+      let lo = Math.min(...P.map(p => p.v)), hi = Math.max(...P.map(p => p.v)); if(lo === hi){ lo -= 1; hi += 1; } const pad = (hi-lo)*0.12; lo -= pad; hi += pad;
+      const X = i => P.length === 1 ? (pl + W - pr)/2 : pl + i/(P.length-1)*(W-pl-pr), Y = v => pt + (1-(v-lo)/(hi-lo))*(H-pt-pb);
+      const NS = 'http://www.w3.org/2000/svg', el = (t, a, txt) => { const e = document.createElementNS(NS, t); for(const q in a) e.setAttribute(q, a[q]); if(txt!==undefined) e.textContent = txt; return e; };
+      const svg = el('svg', {viewBox:'0 0 '+W+' '+H, class:'tchart', role:'img', 'aria-label':title+' tetkik sırasına göre'});
+      for(let i=0;i<=4;i++){ const v = lo+(hi-lo)*i/4, y = Y(v); svg.append(el('line', {x1:pl, x2:W-pr, y1:y, y2:y, class:'gl'}), el('text', {x:pl-6, y:y+4, 'text-anchor':'end', class:'ax'}, fx2(+v.toPrecision(3)))); }
+      const every = Math.max(1, Math.ceil(P.length / 14));
+      P.forEach((p, i) => { const x = X(i); svg.append(el('line', {x1:x, x2:x, y1:H-pb, y2:H-pb+4, class:'tk'}));
+        if(i % every === 0 || i === P.length-1){ svg.append(el('text', {x, y:H-pb+15, 'text-anchor':'middle', class:'ax'}, String(i+1))); svg.append(el('text', {x, y:H-pb+27, 'text-anchor':'middle', class:'ax sm'}, trDate(p.d).slice(0,5))); } });
+      if(P.length > 1) svg.append(el('polyline', {points:P.map((p, i) => X(i)+','+Y(p.v)).join(' '), class:'ln'}));
+      P.forEach((p, i) => { const c = el('circle', {cx:X(i), cy:Y(p.v), r:4, class:'pt'}); c.append(el('title', {}, (i+1)+'. tetkik — '+trDate(p.d)+(p.n > 1 ? ' ('+p.j+'/'+p.n+')' : '')+': '+fx2(p.v))); svg.append(c); });
+      const ref = refOf(k, ctx_p()); if(ref) for(const rv of ref) if(rv > lo && rv < hi) svg.append(el('line', {x1:pl, x2:W-pr, y1:Y(rv), y2:Y(rv), class:'refl'}));
+      const last = P[P.length-1], mn = P.reduce((a, b) => b.v < a.v ? b : a), mx = P.reduce((a, b) => b.v > a.v ? b : a);
+      body.append(h('div', {class:'tstats'}, h('div', {class:'ts last'}, h('small', {text:'Son tetkik'}), h('b', {text:fx2(last.v)}), h('span', {text:trDate(last.d)})),
+        h('div', {class:'ts mn'}, h('small', {text:'Minimum'}), h('b', {text:fx2(mn.v)}), h('span', {text:trDate(mn.d)})), h('div', {class:'ts mx'}, h('small', {text:'Maksimum'}), h('b', {text:fx2(mx.v)}), h('span', {text:trDate(mx.d)})),
+        h('div', {class:'ts'}, h('small', {text:'Tetkik sayısı'}), h('b', {text:String(P.length)}), h('span', {text:new Set(P.map(p => p.d)).size+' gün'}))), svg,
+        h('div', {class:'hint', text:'Yatay eksen: tetkik sırası (1, 2, 3…) ve tarihi. Aynı gün içindeki tekrar ölçümler ayrı noktalar olarak gösterilir.'}));
+      const tb = h('table', {class:'ttab'}, h('tr', null, h('th', {text:'#'}), h('th', {text:'Tarih'}), h('th', {text:'Değer'}), h('th', {text:'Değişim'})));
+      P.slice().reverse().forEach((p, ri) => { const i = P.length-1-ri, pv = i > 0 ? P[i-1].v : undefined; tb.append(h('tr', null, h('td', {text:String(i+1)}), h('td', {text:trDate(p.d)+(p.n > 1 ? ' ('+p.j+'/'+p.n+')' : '')}), h('td', {text:fx2(p.v)}), h('td', {text:pv === undefined ? '' : (p.v>pv?'↑ ':p.v<pv?'↓ ':'→ ')+(p.v-pv>0?'+':'')+fx2(p.v-pv)}))); });
+      body.append(tb); };
+    const drawChart = () => { chartBox.innerHTML = ''; mode === 'B' ? drawB() : drawA(); };
+    body.append(msel, chartBox); drawMode(); drawChart();
     api.box.append(head, body, h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn pri', text:'Kapat', onclick:() => api.close()})));
   }, 'wide');
 }
@@ -3448,8 +3493,82 @@ function parseGor(txt){
   }
   return res;
 }
+/* ---------- e-Dosya PDF: sayfa düzenine göre blok okuma (sol sütun: saat / hekim; sağ sütun: başlık + içerik) ---------- */
+const PDF_LAY = [];   /* {text, blocks} — son okunan PDF’ler */
+const LAB_SEC_RE = /^\s*(?:Hemogram|Biyokimya|Kan Gaz[ıi]|Koagülasyon|İdrar Tetkik|Kültür|Hormon|ELİSA Serum|HbA1c|Kan Grubu|Kan Gruplama|Troponin[^:]*|Acil Testler(?:\s*\([^)]*\))?|Hasta Order Bilgileri|Tam İdrar|Seroloji|İmmünoloji|Mikrobiyoloji)\s*$/i;
+function pdfBlocks(items){
+  /* items: {p, x, y(üstten), s, ph(sayfa yüksekliği)} */
+  const pages = {}; for(const it of items){ if(!it.s || !it.s.trim()) continue; if(it.y > it.ph - 26) continue; (pages[it.p] = pages[it.p] || []).push(it); }
+  const lines = [];
+  for(const p of Object.keys(pages).map(Number).sort((a, b) => a - b)){
+    const A = pages[p].sort((a, b) => a.y - b.y || a.x - b.x); let cur = null;
+    for(const it of A){ if(!cur || Math.abs(it.y - cur.y) > 3){ cur = {p, y:it.y, L:[], R:[]}; lines.push(cur); } (it.x < 150 ? cur.L : cur.R).push(it); }
+  }
+  const txt = a => a.sort((x, y) => x.x - y.x).reduce((s, it, i, arr) => s + (i && it.x - (arr[i-1].x + arr[i-1].w) > 2 && !/\s$/.test(s) ? ' ' : '') + it.s, '').replace(/\s+/g, ' ').trim();
+  const blocks = []; let date = null, B = null;
+  const open = (title, time) => { B = {date, saat:time || '', title:title || '', docs:[], lines:[]}; blocks.push(B); };
+  for(const ln of lines){
+    const L = txt(ln.L), R = txt(ln.R), d = dateOfLine(R) || dateOfLine(L);
+    if(d && !/:/.test(R.replace(/^\s*\d{1,2}:\d{2}/, ''))){ date = d; B = null; continue; }
+    const tm = (L.match(/^(\d{1,2}:\d{2})\b/) || [])[1];
+    if(tm){ open(R, tm.padStart(5, '0')); const rest = L.slice(tm.length).trim(); if(rest) B.docs.push(rest); continue; }
+    if(R && (LAB_SEC_RE.test(R) || IMG_HEAD(R))){ open(R, ''); if(L) B.docs.push(L); continue; }
+    if(!B) open('', '');
+    if(L) B.docs.push(L);
+    if(R) B.lines.push(R);
+  }
+  return blocks;
+}
+const IMG_HEAD = r => r.length <= 60 && /[a-zçğıöşü]/.test(r) && !/[.:;]\s*$/.test(r) && !/:/.test(r) && (/^(?:BT|MR|MRG|USG|US|Doppler|PET)\b\s*,/i.test(r) || /\s(?:US|USG|BT|MR|MRG|grafi(?:si)?|Doppler|ekokardiyografi|anjiyografi|sintigrafi|mamografi)$/i.test(r));
+const IMG_TIT = /(?:^|[\s,(])(?:US|USG|BT|MR|MRG|MRI|Doppler|grafi(?:si)?|Röntgen|ekokardiyografi|EKO|anjiyo\w*|sintigrafi|PET|skopi|mamografi|tomografi|ultrason\w*)(?:$|[\s,)])/i;
+const SIGN_RE = /^\s*(?:Saygılarımla|Rad\.?\s*Dr|Uzm\.?\s*Dr|Op\.?\s*Dr|Doç\.|Prof\.|Dr\.?\s|Dr\.[A-ZÇĞİÖŞÜ]\.|Diploma\s*No|Tescil\s*No|Değerlendirme\s*:?\s*\d*\s*$|\.{3,}\s*$|[A-ZÇĞİÖŞÜ]\.[A-ZÇĞİÖŞÜ]\.?\s*$)/i;
+function gorFromBlocks(blocks){
+  const out = [];
+  for(const b of blocks){ if(!b.title || KONS_IST.test(b.title) || LAB_SEC_RE.test(b.title) || !IMG_TIT.test(' '+b.title+' ')) continue;
+    const L = b.lines.filter(l => !SIGN_RE.test(l) && !/^\s*(?:T\.?\s*C\.?\s+SAĞLIK BAKANLIĞI|Ad\s*Soyad\s*:|Yaş\s*:|Cinsiyet\s*:|Protokol\s*No\s*:|Hasta\s*(?:Adı|No)\s*:|TC\s*Kimlik)/i.test(l)); if(!L.length) continue;
+    out.push({date:b.date, saat:b.saat, tur:b.title.replace(/\s+/g, ' ').trim(), rapor:L.join('\n').trim(), hekim:b.docs.join(', ')}); }
+  return out;
+}
+function konsFromBlocks(blocks){
+  const out = [];
+  for(const b of blocks){ const m = (b.title || '').match(KONS_IST); if(!m) continue;
+    const L = b.lines; let i1 = L.findIndex(l => KONS_REQ.test(l)), i2 = L.findIndex(l => KONS_ACC.test(l));
+    const part = (a, z) => L.slice(a, z).map((l, i) => i === 0 ? l.replace(KONS_REQ, '').replace(KONS_ACC, '') : l).join('\n').trim();
+    const istek = i1 >= 0 ? part(i1, i2 > i1 ? i2 : L.length) : (i2 > 0 ? part(0, i2) : '');
+    const cevap = i2 >= 0 ? part(i2, L.length) : '';
+    out.push({date:b.date, saat:b.saat, kim:m[1].trim(), brans:m[2].trim(), istek, cevap, hekim:b.docs.join(', ')}); }
+  return out;
+}
+function layFor(txt){ const t = String(txt || ''), B = []; for(const e of PDF_LAY) if(e.text && t.includes(e.text.slice(0, 4000)) ) B.push(...e.blocks); return B.length ? B : null; }
+/* konsültasyon notlarının içinde geçen görüntüleme bilgisi (ayrı pencerede gösterilir, rapor yerine geçmez) */
+const KIMG_RE = /(?:^|[\s.;,])((?:bt|bbt|ct|usg|us|mr|mrg|mri|grafi|akc\s*grafi|pa\s*akc|röntgen|eko|ekokardiyografi|doppler|anjiyo\w*)\s*[:\-–]\s*)/i;
+function konsImgSnips(k){
+  const out = [];
+  for(const [part, t] of [['istek', k.istek], ['cevap', k.cevap]]){ const s = htmlText(t); if(!s) continue;
+    const re = new RegExp(KIMG_RE.source, 'gi'); let m;
+    while((m = re.exec(s))){ const st = m.index + m[0].indexOf(m[1]); let en = s.length; const nx = s.slice(st + m[1].length).search(/\n\s*\n|(?:^|\s)(?:öneri(?:ler)?|karşılama|istek notu)\s*:/i); if(nx >= 0) en = st + m[1].length + nx; out.push({part, t:s.slice(st, Math.min(en, st + 1500)).trim()}); }
+  }
+  return out;
+}
+function htmlText(x){ return String(x || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(?:p|div|li)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\n{3,}/g, '\n\n').trim(); }
+/* işaretli (fosforlu kalemle vurgulanmış / kalın) kısımlar */
+function markedParts(html){
+  const s = String(html || ''); if(!/<(?:span|mark|b|strong|font)\b/i.test(s)) return [];
+  const d = document.createElement('div'); d.innerHTML = s; const out = [];
+  d.querySelectorAll('mark,span,font,b,strong').forEach(el => { const bg = (el.style && (el.style.backgroundColor || el.style.background)) || el.getAttribute('bgcolor') || '';
+    const isMark = el.tagName === 'MARK' || (bg && !/transparent|rgba\(0,\s*0,\s*0,\s*0\)|^white$|#fff(?:fff)?$|rgb\(255,\s*255,\s*255\)/i.test(bg)) || ((el.tagName === 'B' || el.tagName === 'STRONG') && el.textContent.trim().length > 2);
+    if(isMark && !out.some(o => o.contains(el))) out.push(el); });
+  return out.map(el => el.textContent.trim()).filter(Boolean);
+}
+/* görüntüleme raporu özeti: kalıp cümleler ve imza satırları atılır */
+const GOR_BOILER = /^(?:Olguya ait patolojiler|Not[;:]?\s*İnceleme acil|NOT:\s*Detaylı klinik bilgi|olmayacaktır|Klinik bulgular ve Radyolojik|yapılacaktır|Hastaya ait Radyolojik bulgular|Değerlendirme acil şartlarda|doğrultusunda yapılmıştır|değerlendirilmesi, uyumsuzluk|Acil niteliği taşımayan|olacaktır|laboratuvar verileri ile birlikte)/i;
+function gorSummary(t){ const L = htmlText(t).split(/\n+/).map(x => x.trim()).filter(x => x && !GOR_BOILER.test(x) && !SIGN_RE.test(x)); return L.join('\n'); }
 function importGor(rec, txt){
-  const G = parseGor(txt); if(!G.length) return 0;
+  const LB = layFor(txt), G = LB ? gorFromBlocks(LB) : parseGor(txt); if(!G.length) return 0;
+  if(LB){ /* düzen tabanlı okumada eski (hatalı) otomatik görüntüleme kayıtları yenileriyle değiştirilir */
+    const ds = new Set(G.map(g => g.date || rec.date));
+    for(const d of ds){ const tr = S.days.get(dkey(rec.pid, d)); const L = tr && tr.data.gor && tr.data.gor.list; if(!Array.isArray(L)) continue;
+      const keep = L.filter(x => !x.gkey || x.ed); if(keep.length !== L.length){ tr.data.gor.list = keep; touchD(tr); } } }
   let n = 0;
   for(const g of G){
     const date = g.date || rec.date;
@@ -3459,13 +3578,13 @@ function importGor(rec, txt){
     const key = [date, g.saat, g.tur, g.rapor.slice(0, 40)].join('|');
     if(arr.some(x => x.gkey === key)) continue;
     const e = arr.findIndex(x => !hasData(x.tur) && !hasData(x.rapor) && !hasData(x.klinik)); if(e >= 0) arr.splice(e, 1);
-    arr.push({tur:g.tur+(g.saat ? ' ('+g.saat+')' : ''), rapor:g.rapor, gkey:key}); touchD(tr); n++;
+    arr.push({tur:g.tur+(g.saat ? ' ('+g.saat+')' : ''), rapor:g.rapor, gkey:key, hekim:g.hekim || '', src:LB ? 'lay' : 'txt'}); touchD(tr); n++;
   }
   if(n) setTimeout(() => bedToast('🩻 '+n+' görüntüleme raporu eklendi ('+[...new Set(G.map(g => g.tur))].join(', ')+')'), 2800);
   return n;
 }
 function importKons(rec, txt){
-  const K = parseKons(txt); if(!K.length) return 0;
+  const LB = layFor(txt), K = LB ? konsFromBlocks(LB) : parseKons(txt); if(!K.length) return 0;
   let n = 0;
   for(const k of K){
     const date = k.date || rec.date;
@@ -3474,7 +3593,7 @@ function importKons(rec, txt){
     const kon = tr.data.kon || (tr.data.kon = {}), arr = Array.isArray(kon.list) ? kon.list : (kon.list = []);
     const key = [date, k.saat, k.kim, k.brans].join('|');
     const ex = arr.find(x => x.kkey === key);
-    if(ex){ if(!hasData(ex.cevap) && k.cevap){ ex.cevap = k.cevap; touchD(tr); } continue; }
+    if(ex){ let ch = 0; if(k.cevap && (!hasData(ex.cevap) || (!ex.ed && htmlText(ex.cevap).length < k.cevap.length))){ ex.cevap = k.cevap; ch = 1; } if(k.istek && !ex.ed && htmlText(ex.istek).length < k.istek.length){ ex.istek = k.istek; ch = 1; } if(ch) touchD(tr); continue; }
     const e = arr.findIndex(x => !hasData(x.brans) && !hasData(x.istek) && !hasData(x.cevap)); if(e >= 0) arr.splice(e, 1);
     arr.push({tar:date, saat:k.saat, kim:k.kim, brans:k.brans, istek:k.istek, cevap:k.cevap, kkey:key});
     touchD(tr); n++;
@@ -5322,16 +5441,19 @@ function loadPdfJs(){
     document.head.append(sc); });
 }
 async function pdfText(file){
-  const lib = await loadPdfJs(), doc = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, out = [];
+  const lib = await loadPdfJs(), doc = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, out = [], LI = [];
   for(let i = 1; i <= doc.numPages; i++){
-    const tc = await (await doc.getPage(i)).getTextContent(); let line = '', py = null;
+    const pg = await doc.getPage(i), vp = pg.getViewport({scale:1}), tc = await pg.getTextContent(); let line = '', py = null;
     for(const it of tc.items){ if(!('str' in it)) continue; const y = it.transform ? it.transform[5] : null;
+      if(it.transform && it.str) LI.push({p:i, x:it.transform[4], y:vp.height - it.transform[5], w:it.width || 0, s:it.str, ph:vp.height});
       if(py !== null && y !== null && Math.abs(y - py) > 3 && line.trim()){ out.push(line.replace(/\s+$/,'')); line = ''; }
       line += it.str; if(y !== null) py = y;
       if(it.hasEOL){ out.push(line.replace(/\s+$/,'')); line = ''; py = null; } }
     if(line.trim()) out.push(line.replace(/\s+$/,''));
   }
-  return out.join('\n');
+  const text = out.join('\n');
+  try{ const blocks = pdfBlocks(LI); if(blocks.length){ PDF_LAY.push({text, blocks}); while(PDF_LAY.length > 30) PDF_LAY.shift(); } }catch(e){ console.warn('pdf düzeni okunamadı', e); }
+  return text;
 }
 function pickEdos(){
   const inp = h('input', {type:'file', accept:'.pdf,.txt,application/pdf,text/plain', multiple:true, hidden:true});
@@ -5687,7 +5809,38 @@ const PICK_TPL = {
     {ad:'Ketamin IV infüzyon', doz:'', yol:'IV infüzyon', acik:'genellikle 0,1–0,5 mg/kg/saat (analjezik) – 1–2 mg/kg/saat (sedatif)'},
     {ad:'Fentanil IV infüzyon', doz:'', yol:'IV infüzyon', acik:'genellikle 0,7–10 µg/kg/saat; CPOT / BPS hedefli'},
     {ad:'Remifentanil IV infüzyon', doz:'', yol:'IV infüzyon', acik:'genellikle 0,05–0,25 µg/kg/dk; kesilince hızlı etki kaybı'}]},
-  ele:{t:'⚡ Elektrolit tedavi şablonu', L:[
+  vaso:{t:'💉 Vazopressör / inotrop şablonu', L:[
+    {hd:'Vazopressörler'},
+    {flu:1, ad:'Noradrenalin (Cardenor) 4 mg/4 ml amp', re:/noradrenalin|norepinefrin|cardenor|levophed/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon (santral)', acik:'ilk seçenek (septik şok); 0,05–0,5 mcg/kg/dk (dirençte ≤1); örn. 8 mg / 100 ml SF-D5 = 80 mcg/ml; OAB hedefi ≥65'},
+    {flu:1, ad:'Adrenalin 1 mg/1 ml amp', re:/adrenalin|epinefrin/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon (santral)', acik:'noradrenaline ek / anafilaksi / düşük debi; 0,01–0,5 mcg/kg/dk; laktat ve taşikardiyi artırabilir'},
+    {flu:1, ad:'Vazopressin 20 IU/ml amp', re:/vazopressin|vasopressin|pitressin/i, doz:'', u:'U/dk', yol:'IV infüzyon (santral)', acik:'0,03 U/dk sabit (0,01–0,04); noradrenalin ≥0,25 mcg/kg/dk ise ek; titre edilmez'},
+    {flu:1, ad:'Terlipressin (Glypressin) 1 mg flakon', re:/terlipressin|glypressin/i, doz:'', u:'mg', yol:'IV bolus / infüzyon', acik:'HRS: 1 mg 4–6 saatte bir veya 2–12 mg/gün infüzyon; varis kanaması 2 mg 4 saatte bir; iskemi açısından izle'},
+    {flu:1, ad:'Fenilefrin 10 mg/1 ml amp', re:/fenilefrin|phenylephrine/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon / bolus', acik:'saf alfa-1; taşiaritmide alternatif; 0,5–6 mcg/kg/dk; bolus 50–200 mcg'},
+    {flu:1, ad:'Dopamin 200 mg/5 ml amp', re:/dopamin|dopamine/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon', acik:'2–20 mcg/kg/dk; bradikardik hipotansiyonda; aritmi riski nedeniyle septik şokta tercih edilmez'},
+    {flu:1, ad:'Efedrin 50 mg/1 ml amp', re:/efedrin|ephedrine/i, doz:'', u:'mg', yol:'IV bolus', acik:'5–10 mg bolus; geçici (anestezi / sedasyon ilişkili) hipotansiyon'},
+    {flu:1, ad:'Midodrin (Gutron) 2,5 mg tb', re:/midodrin|gutron/i, doz:'', u:'mg', yol:'PO / NG', acik:'vazopressör azaltma döneminde 3×5–10 mg (en fazla 3×20 mg); ortostatik / HRS'},
+    {hd:'İnotroplar / inodilatörler'},
+    {flu:1, ad:'Dobutamin 250 mg/20 ml flakon', re:/dobutamin|dobutrex|dobuject/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon', acik:'2–20 mcg/kg/dk; düşük kalp debisi / kardiyojenik şok; hipotansiyon ve taşikardi yapabilir'},
+    {flu:1, ad:'Milrinon (Corotrope) 10 mg/10 ml amp', re:/milrinon|corotrope|primacor/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon', acik:'0,375–0,75 mcg/kg/dk (yükleme 50 mcg/kg isteğe bağlı, hipotansiyonda yapma); böbrek yetmezliğinde doz azalt'},
+    {flu:1, ad:'Levosimendan (Simdax) 12,5 mg/5 ml flakon', re:/levosimendan|simdax/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon (24 saat)', acik:'0,05–0,2 mcg/kg/dk, 24 saat; yükleme genelde yapılmaz; hipotansiyon / hipokalemi izle'},
+    {flu:1, ad:'İzoproterenol (izoprenalin) 0,2 mg/1 ml amp', re:/izoproterenol|izoprenalin|isuprel/i, doz:'', u:'mcg/dk', yol:'IV infüzyon', acik:'1–10 mcg/dk; atropine dirençli bradikardi, torsades (pace hazırlanana kadar)'}
+  ]},
+  ele:{t:'⚡ IV mayi ve elektrolit tedavi şablonu', L:[
+    {hd:'IV mayiler (sıvılar)'},
+    {flu:1, re:/(?!)/, ad:'%0,9 NaCl (SF) 1000 ml', doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'izotonik kristaloid; hiperkloremik asidoz riski — ml/saat yazın'},
+    {flu:1, re:/(?!)/, ad:'%0,9 NaCl (SF) 500 ml', doz:'', u:'500 ml', yol:'IV infüzyon'},
+    {flu:1, re:/(?!)/, ad:'%0,9 NaCl (SF) 100 ml', doz:'', u:'100 ml', yol:'IV infüzyon', acik:'ilaç sulandırma / taşıyıcı'},
+    {flu:1, ad:'Laktatlı Ringer 1000 ml', re:/ringer/i, doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'dengeli kristaloid; sepsis, pankreatit, DKA sonrası'},
+    {flu:1, ad:'İzolayt S 1000 ml', re:/[iİ]zolayt/i, doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'dengeli kristaloid (Plasma-Lyte benzeri)'},
+    {flu:1, re:/(?!)/, ad:'%5 Dekstroz 1000 ml', doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'serbest su; hipernatremi, idame'},
+    {flu:1, re:/(?!)/, ad:'%5 Dekstroz 500 ml', doz:'', u:'500 ml', yol:'IV infüzyon'},
+    {flu:1, re:/(?!)/, ad:'%10 Dekstroz 500 ml', doz:'', u:'500 ml', yol:'IV infüzyon', acik:'hipoglisemi, insülin infüzyonu eşliği'},
+    {flu:1, re:/(?!)/, ad:'%20 Dekstroz 500 ml', doz:'', u:'500 ml', yol:'IV infüzyon (santral)', acik:'hipoglisemi; hiperkalemide insülin ile — santral yol tercih'},
+    {flu:1, re:/(?!)/, ad:'%5 Dekstroz + %0,45 NaCl 1000 ml', doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'idame sıvısı; Na takibi'},
+    {flu:1, re:/(?!)/, ad:'%0,45 NaCl 1000 ml', doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'hipotonik — hipernatremi; serebral ödem riskinde kullanma'},
+    {flu:1, ad:'Mannitol %20 500 ml', re:/mannitol/i, doz:'', u:'100 ml', yol:'IV infüzyon', acik:'0,25–1 g/kg; osmolalite / Na takibi'},
+    {flu:1, ad:'İnsan albümini %20 100 ml', re:/alb[üu]min/i, doz:'', u:'100 ml', yol:'IV infüzyon', acik:'parasentez, SBP, HRS, hipoalbüminemi'},
+    {hd:'Elektrolit ve anti-elektrolit tedavileri'},
     {ad:'KCl %7,5 amp', re:KCL_RE, doz:'', u:'1 amp', yol:'IV infüzyon', acik:'periferden ≤ 10 mmol/saat, santralden ≤ 20 mmol/saat; kontrol K'},
     {ad:'%3 NaCl 150 ml', re:NA3_RE, doz:'', u:'150 ml', yol:'IV infüzyon', acik:'Na düzeltme hızı ≤ 8–10 mmol/L / 24 saat; 2–4 saatte bir Na'},
     {ad:'Magnezyum sülfat %15 amp', re:MG_RE, doz:'', u:'1 amp', yol:'IV infüzyon', acik:'kontrol Mg'},
@@ -5711,29 +5864,30 @@ function openPick(ctx, arr, key){
   openModal(api => {
     api.box.classList.add('xwide');
     const body = h('div', {class:'mb'}), info = h('span', {class:'hint'});
-    const dozOf = t => { const q = String(FQ.get(t) || '').trim(); return q ? (/^\d+$/.test(q) ? q+'×'+(t.u || '1') : q) : t.doz; };
+    const RATE = key === 'vaso';
+    const dozOf = t => { const q = String(FQ.get(t) || '').trim(); return q ? (RATE && /^\d+(?:[.,]\d+)?$/.test(q) ? q+' '+(t.u || '') : /^\d+$/.test(q) ? q+'×'+(t.u || '1') : q) : t.doz; };
     const add = t => { const doz = dozOf(t), ex = findIt(t);
       if(ex){ if(!hasData(doz) || (ex.doz||'') === doz){ bedToast('Zaten listede: '+ex.ad+(ex.doz ? ' '+ex.doz : '')); return false; }
         const old = ex.doz || '—'; ex.doz = doz; if(ex.durum === 'Pasif') ex.durum = 'Aktif'; ex.acik = ['Doz revize '+trDate(ctx.date).slice(0,5)+': '+old+' → '+doz, String(ex.acik||'').replace(/^Doz revize [^·]*·?\s*/,'')].filter(hasData).join(' · ');
         rv++; bedToast('✎ '+ex.ad+': doz '+old+' → '+doz); return true; }
       const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1);
-      const it = Object.assign({bas:ctx.date, durum:'Aktif'}, t, {doz}); delete it.u; delete it.re; arr.push(it); n++; return true; };
+      const it = Object.assign({bas:ctx.date, durum:'Aktif'}, t, {doz}); delete it.u; delete it.re; delete it.flu; arr.push(it); n++; return true; };
     const msg = () => { info.textContent = ' '+n+' eklendi'+(rv ? ', '+rv+' doz revize edildi' : ''); };
     const draw = () => { body.innerHTML = '';
       const tb = h('div', {class:'pickl'});
-      for(const t of T.L){ const ex = findIt(t);
-        const q = h('input', {type:'text', inputmode:'numeric', placeholder:'günde ×', title:'Günde kaç kez (sayı) — veya doğrudan doz yazın', value:FQ.get(t) || '', style:'width:74px;text-align:center'});
+      for(const t of T.L){ if(t.hd){ tb.append(h('div', {class:'pickh', text:t.hd})); continue; } const ex = findIt(t);
+        const q = h('input', {type:'text', inputmode:RATE ? 'decimal' : 'numeric', placeholder:RATE ? 'doz' : 'günde ×', title:RATE ? 'Başlangıç dozu / hız (sayı yazılırsa birim eklenir: örn. 0,1 → 0,1 '+(t.u || '')+')' : 'Günde kaç kez (sayı) — veya doğrudan doz yazın', value:FQ.get(t) || '', style:'width:74px;text-align:center'});
         q.addEventListener('input', () => FQ.set(t, q.value)); q.addEventListener('keydown', e => { if(e.key === 'Enter'){ if(add(t)){ ctx.changed(); msg(); draw(); } } });
         tb.append(h('div', {class:'pickr'+(ex ? ' on' : '')},
           h('div', {class:'pn'}, h('b', {text:(ex ? '✓ ' : '')+t.ad}), h('small', {text:' '+[t.yol, t.u ? 'birim: '+t.u : '', t.acik].filter(Boolean).join(' · ')}), ex ? h('div', {class:'hint', text:'Order’da: '+(ex.doz || 'doz yok')+(ex.durum === 'Pasif' ? ' (pasif)' : '')}) : null),
-          h('label', {class:'pq'}, q, h('span', {class:'hint', text:' kez / gün'})),
+          h('label', {class:'pq'}, q, h('span', {class:'hint', text:RATE ? ' '+(t.u || '') : ' kez / gün'})),
           h('button', {type:'button', class:'btn sm'+(ex ? '' : ' pri'), text:ex ? '✎ Dozu revize et' : '+ Ekle', onclick:() => { if(add(t)){ ctx.changed(); msg(); draw(); } }})));
       }
       body.append(tb, h('div', {class:'hint', text:'“Günde kaç kez” kutusuna sayı yazılırsa doz “sayı × birim” olarak yazılır (örn. 3 → 3×1 amp). İlaç order’da zaten varsa yeni eklenmez, dozu yeni değerle revize edilir. Açıklamadaki doz aralıkları erişkin genel önerilerdir.'})); };
     api.onclose = () => ctx.rerender();
     api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:T.t}), h('div', {class:'tt', text:trDate(ctx.date)+' order listesine eklenir / revize edilir'})), body,
       h('div', {class:'mf'}, info, h('span', {class:'sp'}),
-        h('button', {type:'button', class:'btn', text:'Tümünü ekle', title:'Listede olmayanları ekler; günde kaç kez yazılmış olanların dozunu revize eder', onclick:() => { for(const t of T.L){ if(!findIt(t) || hasData(FQ.get(t))) add(t); } ctx.changed(); msg(); draw(); }}),
+        h('button', {type:'button', class:'btn', text:'Tümünü ekle', title:'Listede olmayanları ekler (IV mayiler yalnızca miktar / hız yazılmışsa); günde kaç kez yazılmış olanların dozunu revize eder', onclick:() => { for(const t of T.L){ if(t.hd || (t.flu && !hasData(FQ.get(t)))) continue; if(!findIt(t) || hasData(FQ.get(t))) add(t); } ctx.changed(); msg(); draw(); }}),
         h('button', {type:'button', class:'btn pri', text:'Kapat', onclick:() => api.close()})));
     draw();
   });
@@ -6449,6 +6603,12 @@ function renderField(f, obj, ctx){
       const up = () => { if(inp.value === last) return; last = inp.value; obj[f.k] = inp.value; if(pk){ for(const x of LIVE[pk]) if(x !== inp && x.isConnected && x.value !== inp.value){ x.value = inp.value; if(x.refUpd) x.refUpd(); } for(const t of LIVE[pk+'#tr']||[]) if(t.isConnected) t.upd(inp.value); } ctx.changed(); };
       inp.addEventListener('input', up); inp.addEventListener('change', up);
       let tdt = null;
+      if(!f.last && f.t === 'num' && ctx.rec && (src === 'lab' || src === 'afr') && PREVB.has(f.k) && ctx.p && isLatest(ctx.rec, ctx.p)){
+        const pv = prevVal(ctx.rec, src, f.k), yest = addDays(ctx.rec.date, -1);
+        if(pv && pv.date === yest){ const pb = () => { const has = hasData(inp.value) || inp.classList.contains('multi'); inp.classList.toggle('prevb', !has); inp.placeholder = has ? (f.ph || '') : fx2(pv.v);
+            if(!has) inp.title = 'Bugün çalışılmadı — dünkü değer ('+trDate(pv.date)+'): '+fx2(pv.v)+(f.u ? ' '+f.u : '')+' (geçici gösterim, kaydedilmez)'; };
+          pb(); inp.addEventListener('input', pb); }
+      }
       if(f.last && ctx.rec && src){
         tdt = h('div', {class:'tdt'});
         const ul = () => {
@@ -6743,23 +6903,24 @@ function renderField(f, obj, ctx){
     case 'seg': {
       const g = h('div', {class:'seg'+(f.col?' col':'')});
       const curA = () => { const v = obj[f.k]; return Array.isArray(v) ? v : v ? [v] : []; };
-      for(const o of f.o) g.append(h('button', {type:'button', class:(curA().includes(o)?'on':'')+(f.dv !== undefined && curA().includes(o) && ![].concat(f.dv).includes(o) ? ' pat' : '')+(f.colors && f.colors[o] ? ' c-'+f.colors[o] : ''), text:o, onclick:() => {
+      for(const o of f.o) g.append(h('button', {type:'button', class:(curA().includes(o)?'on':'')+(f.dv !== undefined && curA().includes(o) && ![].concat(f.dv).includes(o) ? ' pat' : '')+(f.dv !== undefined && curA().includes(o) && [].concat(f.dv).includes(o) ? ' nrm' : '')+(f.colors && f.colors[o] ? ' c-'+f.colors[o] : ''), text:o, onclick:() => {
         let c = curA();
         if(f.multi && f.multi.includes(o) && c.every(x => f.multi.includes(x))) c = c.includes(o) ? c.filter(x => x !== o) : c.concat(o);
         else c = (c.length === 1 && c[0] === o) ? [] : [o];
         if(f.multi) c.sort((a, b) => f.o.indexOf(a) - f.o.indexOf(b));
         obj[f.k] = c.length > 1 ? c : (c[0] || ''); if(f.on) f.on(obj, ctx); ctx.changed(); ctx.rerender(); }}));
-      return wrap(f, g);
+      const wsg = wrap(f, g); if(f.dv !== undefined && curA().length){ const D = [].concat(f.dv); wsg.classList.add(curA().some(x => !D.includes(x)) ? 'fpat' : 'fnrm'); }
+      return wsg;
     }
     case 'multi': {
       const g = h('div', {class:'seg'+(f.col?' col':'')});
       const arr = Array.isArray(obj[f.k]) ? obj[f.k] : [];
-      for(const o of f.o) g.append(h('button', {type:'button', class:(arr.includes(o)?'on':'')+(f.dv !== undefined && arr.includes(o) && ![].concat(f.dv).includes(o) ? ' pat' : ''), text:(f.col?(arr.includes(o)?'☑ ':'☐ '):'')+o, onclick:() => {
+      for(const o of f.o) g.append(h('button', {type:'button', class:(arr.includes(o)?'on':'')+(f.dv !== undefined && arr.includes(o) && ![].concat(f.dv).includes(o) ? ' pat' : '')+(f.dv !== undefined && arr.includes(o) && [].concat(f.dv).includes(o) ? ' nrm' : ''), text:(f.col?(arr.includes(o)?'☑ ':'☐ '):'')+o, onclick:() => {
         const a = Array.isArray(obj[f.k]) ? obj[f.k] : (obj[f.k] = []);
         const i = a.indexOf(o); if(i>=0) a.splice(i,1); else { if(f.dv !== undefined){ const D = [].concat(f.dv); if(D.includes(o)) a.length = 0; else for(const x of D){ const j = a.indexOf(x); if(j >= 0) a.splice(j, 1); } } a.push(o); }
         a.sort((x,y) => f.o.indexOf(x)-f.o.indexOf(y));
         ctx.changed(); ctx.rerender(); }}));
-      const el = wrap(f, g); if(f.col) el.classList.add('full'); return el;
+      const el = wrap(f, g); if(f.col) el.classList.add('full'); if(f.dv !== undefined && arr.length){ const D = [].concat(f.dv); el.classList.add(arr.some(x => !D.includes(x)) ? 'fpat' : 'fnrm'); } return el;
     }
     case 'yn': {
       const L = f.lab || ['Yok','Var'], v = !!obj[f.k];
@@ -7034,7 +7195,8 @@ function renderField(f, obj, ctx){
         h('button', {type:'button', class:'btn', text:'🧠 Antiepileptik', title:'Levetirasetam, fenitoin, valproat, lakozamid, fenobarbital, midazolam, diazepam, lorazepam — yükleme ve günlük eGFR’ye göre renal doz', onclick:() => openAbx(ctx, arr, RCFG.aed)}),
         h('button', {type:'button', class:'btn', text:'🫁 KOAH', title:'İprasal nebül 4×1, Cortair nebül 0,5 mg 2×1', onclick:() => openPick(ctx, arr, 'koah')}),
         h('button', {type:'button', class:'btn', text:'😴 Sedasyon', title:'Dormicum, propofol, Precedex, ketamin, fentanil, remifentanil IV infüzyon', onclick:() => openPick(ctx, arr, 'sed')}),
-        h('button', {type:'button', class:'btn', text:'⚡ Elektrolit', title:'KCl, %3 NaCl, Mg, Ca, fosfor, NaHCO₃, Normoasidoz, Potex, Pot-K, anti-fosfat, furosemid, Aldactone, Aldactazide — günde kaç kez; varsa dozu revize eder', onclick:() => openPick(ctx, arr, 'ele')}),
+        h('button', {type:'button', class:'btn', text:'💉 Vazopressör / inotrop', title:'Noradrenalin, adrenalin, vazopressin, terlipressin, fenilefrin, dopamin, efedrin, midodrin, dobutamin, milrinon, levosimendan, izoproterenol — doz aralıkları ile', onclick:() => openPick(ctx, arr, 'vaso')}),
+        h('button', {type:'button', class:'btn', text:'⚡ Mayi / elektrolit', title:'IV mayiler (SF, Laktatlı Ringer, İzolayt, dekstroz, %0,45 NaCl, mannitol, albümin) + KCl, %3 NaCl, Mg, Ca, fosfor, NaHCO₃, Normoasidoz, Potex, Pot-K, anti-fosfat, furosemid, Aldactone, Aldactazide — günde kaç kez; varsa dozu revize eder', onclick:() => openPick(ctx, arr, 'ele')}),
         h('button', {type:'button', class:'btn', text:'🧮 Tedavi matrisi', title:'Tüm yatış boyunca verilen tedaviler — ilaç × gün tablosu', onclick:() => ctx.p && openTxMatrix(ctx.p)}),
         h('button', {type:'button', class:'btn', text:'🩸 Kan ürünü', title:'ES, TDP, trombosit (random / aferez), kriyopresipitat, tam kan — ünite, cross-match, ışınlanmış / filtreli; transfüzyon ya da hazırlık (rezerv)', onclick:() => openKan(ctx, arr)}),
         h('button', {type:'button', class:'btn', text:'💊 Vitamin / hormon replasmanı', title:'D vitamini, B12, folat, tiamin, K vitamini, demir, steroidler (hidrokortizon, metilprednizolon, deksametazon, fludrokortizon), levotiroksin, desmopressin', onclick:() => openRepl(ctx, arr)}),
@@ -8076,7 +8238,7 @@ window.addEventListener('resize', setTopH);
 function renderTop(){
   const tabs = $('#tabs'); tabs.innerHTML = '';
   if(S.view === 'car') S.view = 'form';
-  for(const [v, t] of [['form','Günlük izlem'],['scl','Skalalar'],['arc','🗄 Arşiv'],['crs','📋 Çarşaf']])
+  for(const [v, t] of [['form','Günlük izlem'],['scl','Skalalar'],['arc','🗄 Arşiv'],['crs','📋 Çarşaf'],['ist','📊 İstatistik'],['cal','🔬 Çalışmalar']])
     tabs.append(h('button', {type:'button', class:S.view===v?'cur':'', text:t, onclick:() => { if(S.view !== v){ if(S.view === 'crs') crsSave(); S.view = v; renderAll(); window.scrollTo(0,0); } }}));
   crsShow(S.view === 'crs');
   const b = $('#topBtns'); b.innerHTML = '';
@@ -8310,7 +8472,7 @@ function openVizit(){
 }
 function renderIdx(){
   const el = $('#idx'); el.innerHTML = '';
-  if(S.view === 'arc') return;
+  if(S.view === 'arc' || S.view === 'ist' || S.view === 'cal') return;
   const rec = curRec();
   if(!rec) return;
   if(S.view === 'scl'){
@@ -8345,6 +8507,8 @@ function renderMain(){
   for(const k in SECR) delete SECR[k];
   if(S.view === 'car') S.view = 'form';
   if(S.view === 'arc'){ renderArchive(el); return; }
+  if(S.view === 'ist'){ renderEmptyView(el, 'İstatistik', '📊'); return; }
+  if(S.view === 'cal'){ renderEmptyView(el, 'Çalışmalar', '🔬'); return; }
   if(S.noStore) el.append(h('div', {class:'banner', text:'Bu pencerede kalıcı kayıt yapılamıyor (tarayıcı depolamayı engelliyor). Dosyayı bilgisayara indirip Chrome veya Edge ile açın; aksi halde pencere kapanınca veriler silinir.'}));
   const p = curP();
   if(!p){
@@ -8579,6 +8743,7 @@ const FDB = {
 };
 /* ---------- Çarşaf-2: resim yükleme + görüntüleyici (büyüt / küçült / döndür / çevir / kalem) ---------- */
 const htmlZoom = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+function fitPx(box, wpx, hpx){ const f = () => { const z = htmlZoom(); box.style.width = (Math.min(wpx, innerWidth - 16) / z)+'px'; box.style.height = (Math.min(hpx, innerHeight - 16) / z)+'px'; box.style.maxHeight = 'none'; box.style.maxWidth = 'none'; }; f(); const r = () => { if(!box.isConnected){ removeEventListener('resize', r); return; } f(); }; addEventListener('resize', r); }
 function fitPct(box, wp, hp){ const z = htmlZoom(), f = () => { if(wp) box.style.width = (innerWidth * wp / z)+'px'; if(hp){ box.style.height = (innerHeight * hp / z)+'px'; box.style.maxHeight = 'none'; } box.style.maxWidth = 'none'; }; f(); const r = () => { if(!box.isConnected){ removeEventListener('resize', r); return; } f(); }; addEventListener('resize', r); }
 const cimgL = rec => { const c = rec.data.cimg || (rec.data.cimg = {}); return Array.isArray(c.list) ? c.list : (c.list = []); };
 async function cimgAdd(rec, files){
@@ -10227,31 +10392,46 @@ function replMark(inp, k, ctx, date){
 function openSxPanel(ctx, sel0){
   const p = ctx.p; if(!p) return;
   openModal(api => {
-    api.box.classList.add('sxpanel'); fitPct(api.box, .4, 1);
-    let sel = sel0 || '', edit = new Set();
+    api.box.classList.add('sxpanel'); fitPx(api.box, 1500, 800);
+    let sel = sel0 || '', edit = new Set(), full = new Set(), allFull = false;
     const body = h('div', {class:'mb sxpb'});
     const draw = () => { body.innerHTML = ''; const A = sxArchive(p);
       const kL = [...A.K.entries()].sort((a, b) => b[1][0].date.localeCompare(a[1][0].date)), gO = ['BT','MR','USG','EKO','Röntgen','Anjiyografi','Nükleer','Diğer görüntüleme'], gL = [...A.G.entries()].sort((a, b) => gO.indexOf(a[0]) - gO.indexOf(b[0]));
       if(!sel) sel = gL.length ? 'g:'+gL[0][0] : kL.length ? 'k:'+kL[0][0] : '';
       const tab = (k, lbl, L) => h('button', {type:'button', class:'sxtab'+(sel === k ? ' on' : ''), onclick:() => { sel = k; draw(); }}, lbl, h('small', {text:' '+trDate(L[0].date).slice(0, 5)+(L.length > 1 ? ' ×'+L.length : '')}));
       if(gL.length) body.append(h('div', {class:'sxtabs'}, h('span', {class:'sxtl', text:'Görüntüleme'}), ...gL.map(([l, L]) => tab('g:'+l, l, L))));
-      if(kL.length) body.append(h('div', {class:'sxtabs'}, h('span', {class:'sxtl', text:'Konsültasyon'}), ...kL.map(([l, L]) => tab('k:'+l, l, L))));
+      const allG = [...A.G.values()].flat().sort((a, b) => (b.date+(b.saat||'')).localeCompare(a.date+(a.saat||'')));
+      const allK = [...A.K.values()].flat(), kImg = []; for(const e of allK) for(const sn of konsImgSnips(e.k)) kImg.push(Object.assign({sn}, e)); kImg.sort((a, b) => b.date.localeCompare(a.date));
+      if(kL.length || allG.length) body.append(h('div', {class:'sxtabs'}, h('span', {class:'sxtl', text:'Konsültasyon'}),
+        allG.length ? tab('r:', '🩻 Radyoloji (tüm görüntülemeler)', allG) : null, ...kL.filter(([l]) => !/^radyoloji$/i.test(l)).map(([l, L]) => tab('k:'+l, l, L)),
+        kImg.length ? h('button', {type:'button', class:'sxtab sxtx'+(sel === 'x:' ? ' on' : ''), title:'Konsültasyon notlarının içinde geçen görüntüleme bilgileri — radyoloji raporu değildir', onclick:() => { sel = 'x:'; draw(); }}, '📝 Kons. notlarında geçen görüntüleme', h('small', {text:' ×'+kImg.length})) : null));
       if(!kL.length && !gL.length){ body.append(h('div', {class:'hint', text:'Kayıtlı görüntüleme ya da konsültasyon yok.'})); return; }
-      const L = sel.startsWith('g:') ? A.G.get(sel.slice(2)) : sel.startsWith('k:') ? A.K.get(sel.slice(2)) : null; if(!L) return;
-      const isG = sel.startsWith('g:'), list = h('div', {class:'sxpl'});
+      body.append(h('div', {class:'sxbar'}, h('span', {class:'hint', text:allFull ? 'Tam metin gösteriliyor.' : 'Varsayılan: yalnız işaretli (🖍 vurgulu / kalın) kısımlar; işaret yoksa konsültasyonda yalnız cevap, görüntülemede kalıp cümleleri ayıklanmış rapor.'}),
+        h('button', {type:'button', class:'btn sm', text:allFull ? '▴ Kısa göster' : '▾ Tamamını göster', onclick:() => { allFull = !allFull; full.clear(); draw(); }})));
+      if(sel === 'x:'){ const list = h('div', {class:'sxpl'}, h('div', {class:'sxmis', text:'Aşağıdakiler konsültasyon notlarından süzülmüştür; resmi radyoloji raporu değildir. Raporlar “Radyoloji” sekmesindedir.'}));
+        for(const e of kImg) list.append(h('div', {class:'sxpi kimg'}, h('div', {class:'sxh'}, h('b', {text:trDate(e.date)+(e.saat ? ' '+e.saat : '')}), h('span', {class:'sxt', text:e.lbl}), h('span', {text:(e.sn.part === 'istek' ? 'istek notunda' : 'cevapta')})), h('div', {class:'sxtxt', text:e.sn.t})));
+        body.append(list); return; }
+      const L = sel === 'r:' ? allG : sel.startsWith('g:') ? A.G.get(sel.slice(2)) : sel.startsWith('k:') ? A.K.get(sel.slice(2)) : null; if(!L) return;
+      const isG = sel.startsWith('g:') || sel === 'r:', list = h('div', {class:'sxpl'});
       if(!isG && ctx.rec){ const lbl = sel.slice(2); list.append(h('div', {class:'sxph'}, h('b', {text:lbl+' konsültasyonları — yeniden eskiye'}), h('button', {type:'button', class:'btn sm', text:'+ Bugüne '+lbl+' konsültasyonu ekle', onclick:() => {
         const kon = ctx.rec.data.kon || (ctx.rec.data.kon = {}), arr = Array.isArray(kon.list) ? kon.list : (kon.list = []); const ei = arr.findIndex(x => !hasData(x.brans) && !hasData(x.istek) && !hasData(x.cevap)); if(ei >= 0) arr.splice(ei, 1);
         const o = {tar:ctx.date, saat:new Date().toTimeString().slice(0, 5), brans:lbl}; arr.push(o); touchD(ctx.rec); try{ ctx.changed(); }catch(e){} edit.add('k'+ctx.rec.key+'|'+(o.tar+o.saat+(o.istek || ''))); draw(); }}))); }
       for(const e of L){ const o = isG ? e.g : e.k, id = (isG ? 'g' : 'k')+e.rec.key+'|'+(isG ? (o.gkey || o.tur) : (o.tar+o.saat+(o.istek || ''))), ed = edit.has(id);
         const c2 = {date:e.rec.date, p, rec:e.rec, changed(){ touchD(e.rec); }, rerender(){}};
         const F = isG ? [{k:'tur', t:'tx', l:'Tetkik', w:'l'}, {k:'klinik', t:'ta', l:'Klinik bilgi', rows:1}, {k:'rapor', t:'ta', l:'Rapor', rows:4}] : [{k:'brans', t:'tx', l:'Branş', w:'m'}, {k:'istek', t:'ta', l:'İstek', rows:2}, {k:'cevap', t:'ta', l:'Cevap', rows:4}];
-        const txt = isG ? o.rapor : o.cevap, mis = !isG ? konsMis(o) : '';
+        const txt = isG ? o.rapor : o.cevap, mis = !isG ? konsMis(o) : '', isFull = allFull || full.has(id);
+        const mk = markedParts(isG ? o.rapor : o.cevap).concat(isG ? [] : markedParts(o.istek));
+        const short = mk.length ? h('div', {class:'sxtxt sxmk'}, ...mk.map(t => h('div', {class:'sxmkl', text:'🖍 '+t})))
+          : h('div', {class:'sxtxt', text:isG ? (gorSummary(txt) || 'rapor bekleniyor') : (hasData(txt) ? htmlText(txt) : 'cevap bekleniyor')});
+        const long = isG ? h('div', {class:'sxtxt', text:hasData(txt) ? htmlText(txt) : 'rapor bekleniyor'})
+          : h('div', {class:'sxtxt'}, hasData(o.istek) ? [h('div', {class:'sxlbl', text:'İstek notu'}), htmlText(o.istek), '\n'] : null, h('div', {class:'sxlbl', text:'Cevap'}), hasData(txt) ? htmlText(txt) : 'cevap bekleniyor');
+        const tgl = h('button', {type:'button', class:'linkbtn sxfull', text:isFull ? '▴ kısalt' : '▾ tamamını göster', onclick:() => { full.has(id) ? full.delete(id) : full.add(id); draw(); }});
         list.append(h('div', {class:'sxpi'+(mis ? ' mis' : '')},
           h('div', {class:'sxh'}, h('b', {text:trDate(e.date)+(e.saat ? ' '+e.saat : '')}), h('span', {class:'sxt', text:e.lbl}), isG ? h('span', {text:String(o.tur || '').replace(/\s*\(\d{1,2}:\d{2}\)/, '')}) : h('span', {text:[o.kim, o.brans].filter(hasData).join(' → ')}),
-            h('button', {type:'button', class:'ob sxpen'+(ed ? ' on' : ''), title:ed ? 'Düzenlemeyi bitir' : 'Düzenle', text:ed ? '✔' : '✎', onclick:() => { ed ? edit.delete(id) : edit.add(id); if(ed) renderMain(); draw(); }})),
+            allFull || ed ? null : tgl, h('button', {type:'button', class:'ob sxpen'+(ed ? ' on' : ''), title:ed ? 'Düzenlemeyi bitir' : 'Düzenle', text:ed ? '✔' : '✎', onclick:() => { ed ? edit.delete(id) : edit.add(id); if(ed) renderMain(); draw(); }})),
           mis ? h('div', {class:'sxmis'}, '⚠ Bu cevap '+mis+' konsültasyonuna benziyor — yanlış kutuya yapıştırılmış olabilir. ', h('button', {type:'button', class:'btn sm', text:'Kaydı '+mis+' branşına taşı', onclick:() => { o.brans = mis; touchD(e.rec); sel = 'k:'+mis; draw(); }})) : null,
           ed ? h('div', {class:'sxed'}, ...F.map(ff => wrap(ff, ff.t === 'ta' ? rteEl(ff, o, c2) : (() => { const i = h('input', {type:'text', value:o[ff.k] || ''}); i.addEventListener('input', () => { o[ff.k] = i.value; touchD(e.rec); }); return i; })())))
-             : h('div', {class:'sxtxt', text:hasData(txt) ? String(txt).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ') : (isG ? 'rapor bekleniyor' : 'cevap bekleniyor')}))); }
+             : (isFull ? long : short))); }
       body.append(list); };
     api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'🩻 Görüntüleme ve konsültasyonlar'}), h('div', {class:'tt', text:'Tüm yatış — sekmeler türe / branşa göre, en yeni üstte; ✎ ile düzenleyin'})), body,
       h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn pri', text:'Kapat', onclick:() => { api.close(); renderMain(); }})));
@@ -10394,8 +10574,11 @@ function renderFM(body, ctx){
   if(g && g.total < 6) body.append(boBanner(a, ctx, () => ctx.rerender()));
   const list = h('div', {class:'fmlist'});
   WZ.forEach((st, ix) => {
-    const l = linesOf(st.fields, fm[st.id] || {}, ctx);
-    list.append(h('button', {type:'button', class:'fmrow', onclick:() => openWizard(ctx, ix)},
+    const l = linesOf(st.fields, fm[st.id] || {}, ctx), o = fm[st.id] || {}; let np = 0, nn = 0, pl = [];
+    const walk = L => { for(const f of L || []){ if(f.fields){ walk(f.fields); continue; } if(f.dv === undefined || !f.k) continue; const v = o[f.k], A = Array.isArray(v) ? v : hasData(v) ? [v] : []; if(!A.length) continue; const D = [].concat(f.dv);
+      if(A.some(x => !D.includes(x))){ np++; pl.push((f.l || f.k).replace(/^GKS — /, '')+': '+A.join(', ')); } else nn++; } };
+    walk(st.fields);
+    list.append(h('button', {type:'button', class:'fmrow'+(np ? ' fpat' : nn ? ' fnrm' : ''), title:np ? 'Patolojik: '+pl.join(' · ') : nn ? 'Tümü normal' : '', onclick:() => openWizard(ctx, ix)},
       h('span', {class:'fmn', style:'background:'+st.col, text:st.n}),
       h('span', {class:'fmt', text:st.title}),
       h('span', {class:'fms', text:l.join(' · ') || '—'}),
@@ -10410,19 +10593,86 @@ function crsHtml(){ try{ const b = atob(CRS_B64), u = new Uint8Array(b.length); 
 function crsSave(){ try{ if(CRS_FR && CRS_FR.contentWindow && typeof CRS_FR.contentWindow.save === 'function') CRS_FR.contentWindow.save(); }catch(e){} }
 function crsShow(on){
   const box = document.getElementById('crsView'); if(!box) return;
-  document.body.classList.toggle('crsmode', !!on); box.hidden = !on;
+  document.body.classList.toggle('crsmode', !!on); box.hidden = !on; box.style.zoom = String(1 / htmlZoom());
   if(on && !CRS_FR){
     CRS_FR = document.createElement('iframe'); CRS_FR.title = 'YB İzlem Çarşafı';
     CRS_FR.addEventListener('load', () => { try{ const w = CRS_FR.contentWindow, act = () => { try{ window.dispatchEvent(new Event('pointermove')); }catch(e){} };
-      for(const ev of ['pointerdown','keydown','input','wheel']) w.document.addEventListener(ev, act, {passive:true, capture:true}); }catch(e){} });
+      for(const ev of ['pointerdown','keydown','input','wheel']) w.document.addEventListener(ev, act, {passive:true, capture:true});
+      const st = w.document.createElement('style'); st.textContent = '#sheet{max-width:none!important;padding:8px 12px 24px!important}table.g{min-width:0!important}@media print{#sheet{padding:0!important}}'; w.document.head.append(st); setTimeout(() => { try{ w.dispatchEvent(new Event('resize')); }catch(e){} }, 50); }catch(e){} });
     CRS_FR.srcdoc = crsHtml(); box.append(CRS_FR);
   }
   if(on) crsFit();
 }
-function crsFit(){ const box = document.getElementById('crsView'); if(!CRS_FR || !box || box.hidden) return; const t = box.getBoundingClientRect().top, z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1; CRS_FR.style.height = Math.max(400, (window.innerHeight - Math.max(0, t) - 8) / z)+'px'; }
+function crsFit(){ const box = document.getElementById('crsView'); if(!CRS_FR || !box || box.hidden) return; const t = box.getBoundingClientRect().top, z = htmlZoom() * (parseFloat(box.style.zoom) || 1); CRS_FR.style.height = Math.max(400, (window.innerHeight - Math.max(0, t) - 2) / z)+'px'; }
 window.addEventListener('resize', () => requestAnimationFrame(crsFit));
 window.addEventListener('pagehide', crsSave);
-function renderAll(){ renderTop(); renderBeds(); renderMain(); renderIdx(); saveUI(); try{ txPanel(); if(!S._txLast && txAll().some(t => !t.done)) txRemind(true); clearTimeout(S._sgT); S._sgT = setTimeout(() => { try{ rxCheck(); sugCheck(); bomCheck(); ddiCheck(); }catch(e){} }, 600); }catch(e){} }
+/* ---------- günlük kontrol: GKS (her hasta, her gün) + boy / kilo zorunlu (eksikse günde 2 kez) ---------- */
+function dailyActiveP(){ return S.patients.filter(p => p.aktif !== false && !p.eks); }
+function dailyMissing(){
+  const d = today(), gks = [], bk = [];
+  for(const p of dailyActiveP()){
+    const r = S.days.get(dkey(p.id, d)); const g = r && r.data.gksOk ? gksOf(fmA(r)) : null;
+    if(!g) gks.push(p);
+    if(!hasData(p.boy) || !hasData(p.kilo)) bk.push(p);
+  }
+  return {gks, bk};
+}
+function dailyCheck(force){
+  if(window.__noDaily && !force) return;
+  if(!force && (document.querySelector('.modal') || document.body.classList.contains('locked') || !S.patients.length)) return;
+  const d = today(), slot = new Date().getHours() < 13 ? 'am' : 'pm', KEY = 'yb_daily_chk';
+  let st = {}; try{ st = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){}
+  const M = dailyMissing(); if(!M.gks.length && !M.bk.length){ if(force) bedToast('✓ Tüm hastaların bugünkü GKS ve boy / kilo bilgileri tam'); return; }
+  const gDone = st.g === d, bDone = st.b === d+':'+slot;
+  const showG = force || (M.gks.length && !gDone && !(S._dailySnooze && Date.now() - S._dailySnooze < 30*60*1000)), showB = force || (M.bk.length && !bDone);
+  if(!showG && !showB) return;
+  const mark = () => { try{ const s2 = JSON.parse(localStorage.getItem(KEY) || '{}'); if(showB) s2.b = d+':'+slot; localStorage.setItem(KEY, JSON.stringify(s2)); }catch(e){} };
+  openModal(api => {
+    const body = h('div', {class:'mb dchk'});
+    const bedOf = p => 'Yatak '+(p.yatak || '—')+' · '+(p.ad ? anName(p.ad) : '(isimsiz)');
+    const PCL = [['#fff4e5','#f0a040'],['#e8f4ff','#3d8bd9'],['#f0fbe9','#5aa83a'],['#fbeefc','#b35cc4'],['#fffbe0','#c9a800'],['#e9fbf8','#2aa198'],['#fdeef0','#d9536b'],['#eef0ff','#5c6bd6']];
+    const AP = dailyActiveP(), pcl = p => PCL[Math.max(0, AP.indexOf(p)) % PCL.length], pst = p => 'background:'+pcl(p)[0]+';border-left:6px solid '+pcl(p)[1];
+    if(showG && M.gks.length){
+      body.append(h('h4', {text:'🧠 Bugünkü GKS ('+trDate(d)+') — '+M.gks.length+' hasta'}));
+      const E = ['4 Spontan','3 Sesle','2 Ağrıyla','1 Yok'], Mo = ['6 Emre uyar','5 Lokalize eder','4 Çeker','3 Fleksör','2 Ekstansör','1 Yok'], V = ['5 Oryante','4 Konfüze','3 Uygunsuz kelime','2 Anlamsız ses','1 Yok','T Entübe'];
+      for(const p of M.gks){
+        const r0 = S.days.get(dkey(p.id, d)), prev = daysOf(p.id).filter(r => r.date < d).reverse().find(r => r.data.gksOk && gksOf(fmA(r)));
+        const pa = prev ? fmA(prev) : {}, sel = {e:'', m:'', v:''}, out = h('b', {class:'dgks'});
+        const mk = (k, L) => { const s = h('select', null, h('option', {value:'', text:k.toUpperCase()+' —'}), ...L.map(x => h('option', {value:x, text:x}))); s.addEventListener('change', () => { sel[k] = s.value; const g = sel.e && sel.m && sel.v ? gksOf(sel) : null; out.textContent = g ? 'GKS '+g.text : ''; }); return s; };
+        body.append(h('div', {class:'dchkr', 'data-pid':p.id, style:pst(p)}, h('span', {class:'dchkn', text:bedOf(p)}), mk('e', E), mk('m', Mo), mk('v', V), out,
+          prev ? h('small', {class:'hint', text:'dün / son: '+gksOf(pa).text+' ('+trDate(prev.date).slice(0, 5)+')'}) : null,
+          h('button', {type:'button', class:'btn sm pri', text:'Kaydet', onclick:e => { if(!(sel.e && sel.m && sel.v)){ alert('E, M ve V seçin.'); return; }
+            const r = r0 || S.days.get(dkey(p.id, d)) || newDay(p.id, d); const a = fmA(r, true); a.e = sel.e; a.m = sel.m; a.v = sel.v; r.data.gksOk = 1; if(r.data._fmdv){ delete r.data._fmdv['a.e']; delete r.data._fmdv['a.m']; delete r.data._fmdv['a.v']; } touchD(r);
+            e.target.closest('.dchkr').classList.add('ok'); e.target.replaceWith(h('span', {class:'dok', text:'✓ kaydedildi'})); }})));
+      }
+    }
+    if(showB && M.bk.length){
+      body.append(h('h4', {text:'📏 Boy / kilo girilmesi zorunlu — '+M.bk.length+' hasta eksik'}), h('div', {class:'hint', text:'İlaç dozları (renal / kilo bazlı), sıvı hesabı, BMI ve ideal vücut ağırlığı için gereklidir. Eksik hastalar için günde 2 kez (öğleden önce / sonra) hatırlatılır.'}));
+      for(const p of M.bk){
+        const bi = h('input', {type:'text', inputmode:'decimal', value:p.boy || '', placeholder:'cm', style:'width:70px'}), ki = h('input', {type:'text', inputmode:'decimal', value:p.kilo || '', placeholder:'kg', style:'width:70px'});
+        body.append(h('div', {class:'dchkr', 'data-pid':p.id, style:pst(p)}, h('span', {class:'dchkn', text:bedOf(p)}), h('label', null, 'Boy ', bi, ' cm'), h('label', null, 'Kilo ', ki, ' kg'),
+          h('button', {type:'button', class:'btn sm pri', text:'Kaydet', onclick:e => { const b = parseFloat(String(bi.value).replace(',', '.')), k = parseFloat(String(ki.value).replace(',', '.'));
+            if(!(b >= 40 && b <= 230) || !(k >= 2 && k <= 350)){ alert('Geçerli boy (cm) ve kilo (kg) girin.'); return; }
+            p.boy = String(bi.value).trim(); p.kilo = String(ki.value).trim(); touchP(p); e.target.closest('.dchkr').classList.add('ok'); e.target.replaceWith(h('span', {class:'dok', text:'✓ kaydedildi'})); }})));
+      }
+    }
+    api.onclose = () => { mark(); try{ const s2 = JSON.parse(localStorage.getItem(KEY) || '{}'); if(!dailyMissing().gks.length) s2.g = d; localStorage.setItem(KEY, JSON.stringify(s2)); }catch(e){} renderAll(); };
+    api.box.classList.add('xwide');
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'📋 Günlük kontrol'}), h('div', {class:'tt', text:'Her hasta için günlük GKS; boy ve kilo zorunlu alanlar'})), body,
+      h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn', text:'Sonra hatırlat', title:'GKS için 30 dakika sonra yeniden sorar', onclick:() => { S._dailySnooze = Date.now(); api.close(); }}), h('button', {type:'button', class:'btn pri', text:'Tamam', onclick:() => api.close()})));
+  });
+}
+setInterval(() => { try{ dailyCheck(false); }catch(e){} }, 10*60*1000);
+/* ---------- üst sekmeler: İstatistik / Çalışmalar (şimdilik boş) ---------- */
+function renderEmptyView(el, t, ic){
+  el.append(h('section', {class:'card'}, h('h3', null, ic+' '+t), h('div', {class:'body'}, h('div', {class:'hint', style:'padding:40px 10px;text-align:center;font-size:15px', text:'Bu bölüm henüz boş — içerik daha sonra eklenecek.'}))));
+}
+/* anemi paneli ve hormon paneli: günlük takip yok — kutular son çıkan sonucu gösterir */
+(function(){ const set = L => { for(const f of L || []){ if(f.fields) set(f.fields); else if(f.t === 'num') f.last = 1; } };
+  const find = L => { for(const f of L || []){ if(f.k === 'hane' || f.k === 'hormp') set(f.fields); else if(f.fields) find(f.fields); if(f.parts) find(f.parts); } };
+  try{ for(const s of SECS) find(s.fields); }catch(e){} })();
+const PREVB = new Set(["wbc", "rbc", "hb", "hct", "mcv", "mch", "mchc", "rdw", "plt", "mpv", "pctt", "pdw", "notrn", "notr", "lenf", "lenfp", "mono", "monop", "eoz", "eozp", "bazo", "bazop", "pt", "inr", "aptt", "fib", "dd", "kre", "ure", "na", "k", "cl", "ca", "mg", "fos", "alb", "tprot", "tbil", "ast", "alt", "ldh", "alp", "ggt", "amy", "lip", "glu", "tg", "kol", "ldl", "hdl", "vldl", "ph", "pco2", "hco3", "be", "po2", "po2v", "so2", "thb", "cohb", "methb", "lak", "kgna", "kgk", "kgcl", "kgca", "kgglu"]);
+function renderAll(){ renderTop(); renderBeds(); renderMain(); renderIdx(); saveUI(); try{ txPanel(); if(!S._txLast && txAll().some(t => !t.done)) txRemind(true); clearTimeout(S._sgT); S._sgT = setTimeout(() => { try{ rxCheck(); sugCheck(); bomCheck(); ddiCheck(); setTimeout(() => { try{ dailyCheck(false); }catch(e){} }, 900); }catch(e){} }, 600); }catch(e){} }
 
 
 /* ---------- Çarşaf: tüm yatakların tek tabloda günlük özeti ---------- */
@@ -10620,7 +10870,7 @@ $('#fImp').addEventListener('change', async e => {
   const act = S.patients.filter(p => p.aktif !== false).sort((a,b) => bedNo(a)-bedNo(b));
   if(ui && S.patients.some(p => p.id === ui.pid)) S.pid = ui.pid; else if(act.length) S.pid = act[0].id;
   const same = ui && ui.on === today();
-  if(ui){ S.view = ui.view === 'scl' ? 'scl' : ui.view === 'arc' ? 'arc' : ui.view === 'crs' ? 'crs' : 'form'; S.showArch = !!ui.arch; for(const k of ui.open || []) if(SCL[k]) S.sclOpen.add(k); if(TABS.some(t => t.id === ui.tab)) S.tab = ui.tab; if(typeof ui.pc === 'boolean') S.pcOpen = ui.pc; S.sclRel = !!ui.rel; if(same && /^\d{4}-\d{2}-\d{2}$/.test(ui.date||'')) S.date = ui.date; }
+  if(ui){ S.view = ui.view === 'scl' ? 'scl' : ui.view === 'arc' ? 'arc' : ui.view === 'crs' ? 'crs' : ui.view === 'ist' ? 'ist' : ui.view === 'cal' ? 'cal' : 'form'; S.showArch = !!ui.arch; for(const k of ui.open || []) if(SCL[k]) S.sclOpen.add(k); if(TABS.some(t => t.id === ui.tab)) S.tab = ui.tab; if(typeof ui.pc === 'boolean') S.pcOpen = ui.pc; S.sclRel = !!ui.rel; if(same && /^\d{4}-\d{2}-\d{2}$/.test(ui.date||'')) S.date = ui.date; }
   renderAll();
   if(same){
     const y = ui.y || 0, wz = ui.wz;
