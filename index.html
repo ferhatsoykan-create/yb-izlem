@@ -32,7 +32,7 @@ input,textarea,select{font:inherit;color:inherit}
 body.crsmode #app{display:none}#crsView{padding:0}#crsView iframe{display:block;width:100%;height:calc(100vh - 80px);border:0;border-top:1px solid #cfd8d6;background:#edf1f0}
 #app{display:grid;grid-template-columns:210px minmax(0,1fr) 152px;gap:14px;padding:14px;align-items:start}
 #beds,#idx{position:sticky;top:54px;max-height:calc(100vh - 68px);overflow:auto}
-#beds{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;position:sticky;top:54px;height:calc(100vh / .75 - 72px);max-height:none!important;overflow:auto;box-sizing:border-box}
+#beds{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;position:sticky;top:46px;height:calc(100vh / .75 - 72px);max-height:none!important;overflow:auto;box-sizing:border-box}
 #beds h2,#idx h2{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin:4px 6px 8px}
 .bed{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:6px;padding:6px;margin-bottom:2px}
 .bed:hover{background:var(--soft)}
@@ -565,7 +565,7 @@ h3.tgl{cursor:pointer;user-select:none}h3.tgl:hover{color:var(--teal)}h3.tgl .ca
 .ordr.labrow>.od,.ordr.labrow>span:nth-child(4){display:none}.ordr.labrow .oi{white-space:normal}
 @media(max-width:900px){.ordr.labrow .oa{grid-column:2}}
 .seg button.on.pat{background:#ffd9d9;border-color:#ef9a9a;color:#b71c1c;font-weight:700}.seg button.on.nrm{background:#dcf2df;border-color:#a5d6a7;color:#1b5e20}.f.fpat{background:#fff3f3;border-radius:6px;box-shadow:inset 3px 0 0 #ef9a9a}.f.fnrm{background:#f3fbf4;border-radius:6px;box-shadow:inset 3px 0 0 #a5d6a7}
-input.prevb::placeholder{color:#5b9bd5;opacity:.75;font-style:italic}input.prevb{background:#f1f7ff}
+input.prevt::placeholder{color:#9aa3ad;font-style:italic}input.prevt{background:#f6f7f8;border-style:dashed}input.prevb::placeholder{color:#5b9bd5;opacity:.75;font-style:italic}input.prevb{background:#f1f7ff}
 .subsec{border-radius:8px;padding:8px 12px 10px;margin:8px 0}.subsec>.subh:first-child{margin-top:0;padding-top:0;border-top:0}
 .body.cols2>.pcol.subsec{padding:8px 12px 10px!important;border-top:0!important;margin:5px 0}.body.cols2{gap:0 14px}
 .sb0{background:#f1f7ff}.sb1{background:#f2faf3}.sb2{background:#fff8ea}.sb3{background:#faf3fb}.sb4{background:#eefafa}.sb5{background:#fff3ef}.sb6{background:#f4f4fd}.sb7{background:#f8f8ea}
@@ -589,7 +589,7 @@ input.prevb::placeholder{color:#5b9bd5;opacity:.75;font-style:italic}input.prevb
 .gfam-S{border-color:#1f8a70;background:#f4fbf8}.gfam-S .gfamh{color:#14664f}.gfam-S .fv0{background:#e3f4ed}.gfam-S .fv1{background:#ecf8f3}.gfam-S .fv2{background:#dff0e8}.gfam-S .fv3{background:#f0faf6}
 .gfam-E{border-color:#d0821c;background:#fffaf2}.gfam-E .gfamh{color:#9a5a07}.gfam-E .fv0{background:#fdf0dc}.gfam-E .fv1{background:#fff5e6}
 .gfam-O{border-color:#2f6fb5;background:#f5f9ff}.gfam-O .gfamh{color:#1f4f88}.gfam-O .fv0{background:#e8f1fd}
-.gall{float:right;margin-left:8px}.replgrid .kanr{grid-template-columns:minmax(250px,1.2fr) 290px 150px 2fr}.replg{grid-column:1/-1;font-weight:800;font-size:12px;color:#5e3591;border-bottom:1px solid #e2d6f1;margin-top:6px}.repln{color:#2e7d32;font-size:11.5px;font-weight:600}.pcrsum{margin:2px 0 6px;padding:5px 9px;border-radius:6px;background:#eef6ee;border:1px solid #cfe5cf;font-size:12.5px;line-height:1.35}.pcrsum.pos{background:#fdecec;border-color:#f2c4c4;color:#8a1c1c}.t-calc.full .calc{white-space:normal;display:block}
+.gall{float:right;margin-left:8px}.nuctg{display:block;width:100%;text-align:left;border:1px dashed #b8c4d4;background:#f6f8fb;border-radius:6px;padding:6px 10px;font-weight:600;color:#1f4f88;cursor:pointer;margin-bottom:4px}.nuctg.on{border-style:solid;background:#eef3fa}.nuctg small{font-weight:400;color:#6b7a8c}.replgrid .kanr{grid-template-columns:minmax(250px,1.2fr) 290px 150px 2fr}.replg{grid-column:1/-1;font-weight:800;font-size:12px;color:#5e3591;border-bottom:1px solid #e2d6f1;margin-top:6px}.repln{color:#2e7d32;font-size:11.5px;font-weight:600}.pcrsum{margin:2px 0 6px;padding:5px 9px;border-radius:6px;background:#eef6ee;border:1px solid #cfe5cf;font-size:12.5px;line-height:1.35}.pcrsum.pos{background:#fdecec;border-color:#f2c4c4;color:#8a1c1c}.t-calc.full .calc{white-space:normal;display:block}
 .gcols5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:start}.gcols5 .gseg>.fields{display:flex;flex-direction:column;gap:4px}.gcols5 .gseg .f{width:auto!important;margin:0}.gcols5 .gseg .f input{width:100%}
 @media(max-width:1250px){.gcols5{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:800px){.gcols5{grid-template-columns:1fr}}
 .g-tlab,.g-pcrp,.g-hormp,.g-titp{background:#fbfcfd}.g-pcrp{background:#f7f5fd}.g-titp{background:#fbf7ef}
@@ -706,8 +706,10 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '14.2';
+const VER = '14.4';
 const VERSIONS = [
+  ['14.4', '10.12.2026', ['“Nucleus orderı” metin kutusu açılır / kapanır (varsayılan kapalı; PDF yükleme düğmesi her zaman görünür)', 'Günlük GKS: yeni gün için önceki GKS değerleri atanır — “✓ Onayla” ya da değiştirip kaydet; birden çok hastada “tümünü onayla”. Bugün GKS girilmiş hastalar (günlük kontrol, muayene akışı ya da GKS alanları elle değiştirilmiş) yeniden sorulmaz; yalnız eksik hastalar listelenir']],
+  ['14.3', '10.12.2026', ['Sol kolon (yataklar, arşiv, kısayollar) ekranın en altına kadar uzar — yükseklik ekrana göre hesaplanır', 'TİT: bugün idrar tetkiki yoksa son 1 hafta içindeki sonuç kutularda pasif (gri, kesikli) gösterilir — kaydedilmez', 'Tüm IV elektrolitler (KCl, Mg, Ca, %3 NaCl, NaHCO₃, IV fosfat) “IV infüzyon” olarak yazılır; şablonda sulandırma ve süre bilgisi; IV fosfat (potasyum fosfat) eklendi', 'IV mayiler saatlik infüzyon: hız kutusuna sayı yazılınca “… ml/saat” olarak order’a eklenir']],
   ['14.2', '10.12.2026', ['e-Dosya PDF: görüntüleme ve konsültasyonlar artık sayfa düzenine göre (sol sütun saat / hekim, sağ sütun başlık + içerik) okunur — BT / USG / MR / EKO raporları kendi radyoloji kayıtlarından alınır (konsültasyon notundaki “bt:” alıntısı rapor sayılmaz), sayfa sonunda bölünen konsültasyon cevapları kesilmeden okunur, hasta kimlik satırları rapora alınmaz; aynı PDF yeniden yüklenince eski hatalı otomatik kayıtlar düzeltilir', 'Görüntüleme / konsültasyon penceresi: “🩻 Radyoloji” sekmesinde tüm görüntülemeler; konsültasyon notlarında geçen görüntüleme bilgileri ayrı “📝 Kons. notlarında geçen görüntüleme” sekmesinde; varsayılan olarak yalnız işaretli (vurgulu / kalın) kısımlar, işaret yoksa yalnız cevap / kalıp cümleleri ayıklanmış rapor — “Tamamını göster” ile tam metin', 'Son güne ait eksik biyokimya, hemogram ve koagülasyon (INR) değerleri dünkü değerle geçici olarak açık mavi tonda gösterilir (kaydedilmez)', 'Order: “💉 Vazopressör / inotrop” şablonu (noradrenalin, adrenalin, vazopressin, terlipressin, fenilefrin, dopamin, efedrin, midodrin, dobutamin, milrinon, levosimendan, izoproterenol); “⚡ Mayi / elektrolit” düğmesi (SF, dekstroz, Laktatlı Ringer, İzolayt…)', 'Tahlil grafiği: Tip A (yatay eksen günler) / Tip B (yatay eksen tetkik sayısı) seçimi, seçim hatırlanır', 'Fizik muayene: normal seçimler soluk yeşil, patolojik seçimler açık kırmızı', 'Anemi ve hormon paneli: kutular son çıkan sonucu gösterir (günlük takip gerekmez)', 'Sol kolon sayfa kaydırılsa da ekranın altına kadar sabit kalır']],
   ['14.1', '09.12.2026', ['Günlük kontrol penceresi: her hasta kendi açık renk tonunda (sol kenarda renkli şerit); aynı hasta GKS ve boy / kilo bölümlerinde aynı renkte']],
   ['14.0', '09.12.2026', ['Sol kolon (yataklar / kısayollar) ekranın altına kadar uzar', 'Order grupları açık tonlu arka planla renklendirildi (antibiyotik, kan ürünü, sıvı / elektrolit, profilaksi, diğer ilaçlar, direktifler)', 'Günlük kontrol penceresi: her hasta için bugünkü GKS sorulur (E / M / V seçip kaydet; son değer gösterilir); boy ve kilo zorunlu — eksik hastalar günde 2 kez (öğleden önce / sonra) hatırlatılır', 'Görüntüleme / konsültasyon penceresi ekran ortasında 1500 × 800 piksel, yazılar 2 kat büyük', 'IV mayi ve elektrolit şablonu: SF (1000 / 500 / 100 ml), Laktatlı Ringer, İzolayt S, %5 / %10 / %20 dekstroz, %5 dekstroz + %0,45 NaCl, %0,45 NaCl, mannitol, albümin eklendi', 'Çarşaf ekrana tam oturur (Full HD’de 1:1, kenar boşlukları kaldırıldı)', 'Üst sekmelere “İstatistik” ve “Çalışmalar” eklendi (şimdilik boş)']],
@@ -2154,6 +2156,7 @@ function applyAuto(rec, p){
   if(!rec || !p) return false;
   let ch = false;
   try{ if(idUnify(p)) touchP(p); }catch(e){}
+  try{ if(eleInf(rec)) ch = true; }catch(e){}
   try{ if(!rec.data._fmdv && isLatest(rec, p) && rec.date >= addDays(today(), -1) && fmDefaults(rec)) ch = true; }catch(e){}
   const P = PRM(rec, p), PW = PRMW(rec, p, P);
   const DXS = dxScales(p); let FB = null;
@@ -5827,26 +5830,27 @@ const PICK_TPL = {
   ]},
   ele:{t:'⚡ IV mayi ve elektrolit tedavi şablonu', L:[
     {hd:'IV mayiler (sıvılar)'},
-    {flu:1, re:/(?!)/, ad:'%0,9 NaCl (SF) 1000 ml', doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'izotonik kristaloid; hiperkloremik asidoz riski — ml/saat yazın'},
-    {flu:1, re:/(?!)/, ad:'%0,9 NaCl (SF) 500 ml', doz:'', u:'500 ml', yol:'IV infüzyon'},
-    {flu:1, re:/(?!)/, ad:'%0,9 NaCl (SF) 100 ml', doz:'', u:'100 ml', yol:'IV infüzyon', acik:'ilaç sulandırma / taşıyıcı'},
-    {flu:1, ad:'Laktatlı Ringer 1000 ml', re:/ringer/i, doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'dengeli kristaloid; sepsis, pankreatit, DKA sonrası'},
-    {flu:1, ad:'İzolayt S 1000 ml', re:/[iİ]zolayt/i, doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'dengeli kristaloid (Plasma-Lyte benzeri)'},
-    {flu:1, re:/(?!)/, ad:'%5 Dekstroz 1000 ml', doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'serbest su; hipernatremi, idame'},
-    {flu:1, re:/(?!)/, ad:'%5 Dekstroz 500 ml', doz:'', u:'500 ml', yol:'IV infüzyon'},
-    {flu:1, re:/(?!)/, ad:'%10 Dekstroz 500 ml', doz:'', u:'500 ml', yol:'IV infüzyon', acik:'hipoglisemi, insülin infüzyonu eşliği'},
-    {flu:1, re:/(?!)/, ad:'%20 Dekstroz 500 ml', doz:'', u:'500 ml', yol:'IV infüzyon (santral)', acik:'hipoglisemi; hiperkalemide insülin ile — santral yol tercih'},
-    {flu:1, re:/(?!)/, ad:'%5 Dekstroz + %0,45 NaCl 1000 ml', doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'idame sıvısı; Na takibi'},
-    {flu:1, re:/(?!)/, ad:'%0,45 NaCl 1000 ml', doz:'', u:'1000 ml', yol:'IV infüzyon', acik:'hipotonik — hipernatremi; serebral ödem riskinde kullanma'},
-    {flu:1, ad:'Mannitol %20 500 ml', re:/mannitol/i, doz:'', u:'100 ml', yol:'IV infüzyon', acik:'0,25–1 g/kg; osmolalite / Na takibi'},
-    {flu:1, ad:'İnsan albümini %20 100 ml', re:/alb[üu]min/i, doz:'', u:'100 ml', yol:'IV infüzyon', acik:'parasentez, SBP, HRS, hipoalbüminemi'},
+    {flu:1, re:/(?!)/, ad:'%0,9 NaCl (SF) 1000 ml', doz:'', u:'ml/saat', yol:'IV infüzyon', acik:'izotonik kristaloid; hiperkloremik asidoz riski — ml/saat yazın'},
+    {flu:1, re:/(?!)/, ad:'%0,9 NaCl (SF) 500 ml', doz:'', u:'ml/saat', yol:'IV infüzyon'},
+    {flu:1, re:/(?!)/, ad:'%0,9 NaCl (SF) 100 ml', doz:'', u:'ml/saat', yol:'IV infüzyon', acik:'ilaç sulandırma / taşıyıcı'},
+    {flu:1, ad:'Laktatlı Ringer 1000 ml', re:/ringer/i, doz:'', u:'ml/saat', yol:'IV infüzyon', acik:'dengeli kristaloid; sepsis, pankreatit, DKA sonrası'},
+    {flu:1, ad:'İzolayt S 1000 ml', re:/[iİ]zolayt/i, doz:'', u:'ml/saat', yol:'IV infüzyon', acik:'dengeli kristaloid (Plasma-Lyte benzeri)'},
+    {flu:1, re:/(?!)/, ad:'%5 Dekstroz 1000 ml', doz:'', u:'ml/saat', yol:'IV infüzyon', acik:'serbest su; hipernatremi, idame'},
+    {flu:1, re:/(?!)/, ad:'%5 Dekstroz 500 ml', doz:'', u:'ml/saat', yol:'IV infüzyon'},
+    {flu:1, re:/(?!)/, ad:'%10 Dekstroz 500 ml', doz:'', u:'ml/saat', yol:'IV infüzyon', acik:'hipoglisemi, insülin infüzyonu eşliği'},
+    {flu:1, re:/(?!)/, ad:'%20 Dekstroz 500 ml', doz:'', u:'ml/saat', yol:'IV infüzyon (santral)', acik:'hipoglisemi; hiperkalemide insülin ile — santral yol tercih'},
+    {flu:1, re:/(?!)/, ad:'%5 Dekstroz + %0,45 NaCl 1000 ml', doz:'', u:'ml/saat', yol:'IV infüzyon', acik:'idame sıvısı; Na takibi'},
+    {flu:1, re:/(?!)/, ad:'%0,45 NaCl 1000 ml', doz:'', u:'ml/saat', yol:'IV infüzyon', acik:'hipotonik — hipernatremi; serebral ödem riskinde kullanma'},
+    {flu:1, ad:'Mannitol %20 500 ml', re:/mannitol/i, doz:'', u:'ml', yol:'IV infüzyon', acik:'0,25–1 g/kg; osmolalite / Na takibi'},
+    {flu:1, ad:'İnsan albümini %20 100 ml', re:/alb[üu]min/i, doz:'', u:'ml/saat', yol:'IV infüzyon', acik:'parasentez, SBP, HRS, hipoalbüminemi'},
     {hd:'Elektrolit ve anti-elektrolit tedavileri'},
-    {ad:'KCl %7,5 amp', re:KCL_RE, doz:'', u:'1 amp', yol:'IV infüzyon', acik:'periferden ≤ 10 mmol/saat, santralden ≤ 20 mmol/saat; kontrol K'},
-    {ad:'%3 NaCl 150 ml', re:NA3_RE, doz:'', u:'150 ml', yol:'IV infüzyon', acik:'Na düzeltme hızı ≤ 8–10 mmol/L / 24 saat; 2–4 saatte bir Na'},
-    {ad:'Magnezyum sülfat %15 amp', re:MG_RE, doz:'', u:'1 amp', yol:'IV infüzyon', acik:'kontrol Mg'},
-    {ad:'Kalsiyum glukonat %10 amp', re:CA_RE, doz:'', u:'1 amp', yol:'IV infüzyon', acik:'iyonize Ca takibi'},
+    {ad:'KCl %7,5 amp', re:KCL_RE, doz:'', u:'1 amp', yol:'IV infüzyon', acik:'1 amp = 10 mmol; periferik: 10 mmol / 100 ml SF, 1 saatte (≤ 10 mmol/saat); santral: 20 mmol / 100 ml, 1 saatte (≤ 20 mmol/saat); kontrol K'},
+    {ad:'%3 NaCl 150 ml', re:NA3_RE, doz:'', u:'150 ml', yol:'IV infüzyon', acik:'semptomatikte 150 ml / 20 dk (gerekirse tekrar); idame 0,5–1 ml/kg/saat; Na düzeltme ≤ 8–10 mmol/L / 24 saat; 2–4 saatte bir Na'},
+    {ad:'Magnezyum sülfat %15 amp', re:MG_RE, doz:'', u:'1 amp', yol:'IV infüzyon', acik:'1–2 g (1–2 amp) / 100 ml SF, 1–2 saatte; kontrol Mg'},
+    {ad:'Kalsiyum glukonat %10 amp', re:CA_RE, doz:'', u:'1 amp', yol:'IV infüzyon', acik:'1–2 amp / 100 ml SF veya %5 dekstroz, 15–30 dk (bikarbonatla aynı hattan verme); iyonize Ca takibi'},
+    {ad:'Potasyum fosfat (IV fosfor) amp', re:/fosfat\s*amp|potasyum\s*fosfat|sodyum\s*fosfat|glycophos/i, doz:'', u:'1 amp', yol:'IV infüzyon', acik:'0,08–0,32 mmol/kg / 250 ml SF, 4–6 saatte; K ve P takibi'},
     {ad:'Fosfor solüsyonu', doz:'', u:'1 ölçek', yol:'PO'},
-    {ad:'NaHCO₃ amp', doz:'', u:'1 amp', yol:'IV infüzyon', acik:'kan gazı takibi'},
+    {ad:'NaHCO₃ amp', doz:'', u:'1 amp', yol:'IV infüzyon', acik:'%8,4: 1 amp = 10 mEq; 1–2 mEq/kg / 250 ml %5 dekstroz, 1–2 saatte (kalsiyumla aynı hattan verme); kan gazı takibi'},
     {ad:'Normoasidoz', doz:'3×1', u:'1', yol:'PO'},
     {ad:'Potex granül', re:/potex/i, doz:'3×1', u:'1 ölçek', yol:'PO'},
     {ad:'Pot-K draje', doz:'', u:'1 draje', yol:'PO'},
@@ -5864,8 +5868,8 @@ function openPick(ctx, arr, key){
   openModal(api => {
     api.box.classList.add('xwide');
     const body = h('div', {class:'mb'}), info = h('span', {class:'hint'});
-    const RATE = key === 'vaso';
-    const dozOf = t => { const q = String(FQ.get(t) || '').trim(); return q ? (RATE && /^\d+(?:[.,]\d+)?$/.test(q) ? q+' '+(t.u || '') : /^\d+$/.test(q) ? q+'×'+(t.u || '1') : q) : t.doz; };
+    const RATE = key === 'vaso', RT = t => RATE || !!t.flu;
+    const dozOf = t => { const q = String(FQ.get(t) || '').trim(); return q ? (RT(t) && /^\d+(?:[.,]\d+)?$/.test(q) ? q+' '+(t.u || '') : /^\d+$/.test(q) ? q+'×'+(t.u || '1') : q) : t.doz; };
     const add = t => { const doz = dozOf(t), ex = findIt(t);
       if(ex){ if(!hasData(doz) || (ex.doz||'') === doz){ bedToast('Zaten listede: '+ex.ad+(ex.doz ? ' '+ex.doz : '')); return false; }
         const old = ex.doz || '—'; ex.doz = doz; if(ex.durum === 'Pasif') ex.durum = 'Aktif'; ex.acik = ['Doz revize '+trDate(ctx.date).slice(0,5)+': '+old+' → '+doz, String(ex.acik||'').replace(/^Doz revize [^·]*·?\s*/,'')].filter(hasData).join(' · ');
@@ -5876,11 +5880,11 @@ function openPick(ctx, arr, key){
     const draw = () => { body.innerHTML = '';
       const tb = h('div', {class:'pickl'});
       for(const t of T.L){ if(t.hd){ tb.append(h('div', {class:'pickh', text:t.hd})); continue; } const ex = findIt(t);
-        const q = h('input', {type:'text', inputmode:RATE ? 'decimal' : 'numeric', placeholder:RATE ? 'doz' : 'günde ×', title:RATE ? 'Başlangıç dozu / hız (sayı yazılırsa birim eklenir: örn. 0,1 → 0,1 '+(t.u || '')+')' : 'Günde kaç kez (sayı) — veya doğrudan doz yazın', value:FQ.get(t) || '', style:'width:74px;text-align:center'});
+        const q = h('input', {type:'text', inputmode:RT(t) ? 'decimal' : 'numeric', placeholder:RT(t) ? (t.u === 'ml/saat' ? 'hız' : 'doz') : 'günde ×', title:RT(t) ? 'Başlangıç dozu / hız (sayı yazılırsa birim eklenir: örn. 0,1 → 0,1 '+(t.u || '')+')' : 'Günde kaç kez (sayı) — veya doğrudan doz yazın', value:FQ.get(t) || '', style:'width:74px;text-align:center'});
         q.addEventListener('input', () => FQ.set(t, q.value)); q.addEventListener('keydown', e => { if(e.key === 'Enter'){ if(add(t)){ ctx.changed(); msg(); draw(); } } });
         tb.append(h('div', {class:'pickr'+(ex ? ' on' : '')},
           h('div', {class:'pn'}, h('b', {text:(ex ? '✓ ' : '')+t.ad}), h('small', {text:' '+[t.yol, t.u ? 'birim: '+t.u : '', t.acik].filter(Boolean).join(' · ')}), ex ? h('div', {class:'hint', text:'Order’da: '+(ex.doz || 'doz yok')+(ex.durum === 'Pasif' ? ' (pasif)' : '')}) : null),
-          h('label', {class:'pq'}, q, h('span', {class:'hint', text:RATE ? ' '+(t.u || '') : ' kez / gün'})),
+          h('label', {class:'pq'}, q, h('span', {class:'hint', text:RT(t) ? ' '+(t.u || '') : ' kez / gün'})),
           h('button', {type:'button', class:'btn sm'+(ex ? '' : ' pri'), text:ex ? '✎ Dozu revize et' : '+ Ekle', onclick:() => { if(add(t)){ ctx.changed(); msg(); draw(); } }})));
       }
       body.append(tb, h('div', {class:'hint', text:'“Günde kaç kez” kutusuna sayı yazılırsa doz “sayı × birim” olarak yazılır (örn. 3 → 3×1 amp). İlaç order’da zaten varsa yeni eklenmez, dozu yeni değerle revize edilir. Açıklamadaki doz aralıkları erişkin genel önerilerdir.'})); };
@@ -6502,6 +6506,10 @@ function renderField(f, obj, ctx){
         box.append(h('button', {type:'button', class:'btn sm addb', text:'+ '+f.more, onclick:() => { ek.push({sa:new Date().toTimeString().slice(0,5), m:''}); ctx.changed(); ctx.rerender(); setTimeout(() => { const t = document.querySelectorAll('.tamr textarea'); }, 0); }}));
         return wrap(f, ta, info, box);
       }
+      if(f.ordp){ const open = S.fold.has('nuc:open'), nl = String(obj[f.k] || '').split('\n').filter(x => x.trim()).length;
+        const tg = h('button', {type:'button', class:'nuctg'+(open ? ' on' : ''), title:open ? 'Metin kutusunu kapat' : 'Metin kutusunu aç (yapıştırmak için)', onclick:() => { open ? S.fold.delete('nuc:open') : S.fold.add('nuc:open'); saveUI(); ctx.rerender(); }},
+          open ? '▾ Metin kutusunu kapat' : '▸ Metin kutusunu aç', h('small', {text:nl ? '  · '+nl+' satır kayıtlı' : '  · boş'}));
+        return open ? wrap(f, tg, ta, info) : wrap(f, tg, info); }
       return wrap(f, ta, info);
     }
     case 'imgq': {
@@ -6603,6 +6611,12 @@ function renderField(f, obj, ctx){
       const up = () => { if(inp.value === last) return; last = inp.value; obj[f.k] = inp.value; if(pk){ for(const x of LIVE[pk]) if(x !== inp && x.isConnected && x.value !== inp.value){ x.value = inp.value; if(x.refUpd) x.refUpd(); } for(const t of LIVE[pk+'#tr']||[]) if(t.isConnected) t.upd(inp.value); } ctx.changed(); };
       inp.addEventListener('input', up); inp.addEventListener('change', up);
       let tdt = null;
+      if(!f.last && (f.t === 'num' || f.t === 'tx') && ctx.rec && src === 'lab' && TITK.has(f.k)){
+        const pv = titRecent(ctx.rec, f.k);
+        if(pv){ const pt = () => { const has = hasData(inp.value); inp.classList.toggle('prevt', !has); inp.placeholder = has ? (f.ph || '') : pv.v.replace('.', ',');
+            if(!has) inp.title = 'Bugün TİT yok — son sonuç ('+trDate(pv.date)+', '+dayDiff(pv.date, ctx.rec.date)+' gün önce): '+pv.v+' (pasif gösterim, kaydedilmez)'; };
+          pt(); inp.addEventListener('input', pt); }
+      }
       if(!f.last && f.t === 'num' && ctx.rec && (src === 'lab' || src === 'afr') && PREVB.has(f.k) && ctx.p && isLatest(ctx.rec, ctx.p)){
         const pv = prevVal(ctx.rec, src, f.k), yest = addDays(ctx.rec.date, -1);
         if(pv && pv.date === yest){ const pb = () => { const has = hasData(inp.value) || inp.classList.contains('multi'); inp.classList.toggle('prevb', !has); inp.placeholder = has ? (f.ph || '') : fx2(pv.v);
@@ -7011,7 +7025,7 @@ function renderField(f, obj, ctx){
     case 'grp': {
       let FL = f.fields, gOpen = false;
       if(f.coll){   /* kullanılmayan pencere: ince çizgi */
-        const hasAny = L => L.some(x => { if(x.t === 'brk' || x.t === 'calc') return false; if(x.fields) return hasAny(x.fields); const o = x.ref ? ((ctx.rec && ctx.rec.data[x.ref]) || {}) : obj; if(hasData(o[x.k]) || hasData(o[x.k+'_s'])) return true; return !!(x.last && ctx.rec && x.t === 'num' && prevVal(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k)); });
+        const hasAny = L => L.some(x => { if(x.t === 'brk' || x.t === 'calc') return false; if(x.fields) return hasAny(x.fields); const o = x.ref ? ((ctx.rec && ctx.rec.data[x.ref]) || {}) : obj; if(hasData(o[x.k]) || hasData(o[x.k+'_s'])) return true; return !!(x.last && ctx.rec && x.t === 'num' && prevVal(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k)) || !!(ctx.rec && TITK.has(x.k) && titRecent(ctx.rec, x.k)); });
         const key = 'gc:'+f.k, open = S.fold.has(key), used = hasAny(f.fields);
         if(!used && !open) return h('div', {class:'f full gline', title:'Bu bölümde bugün veri yok — açmak için tıklayın', onclick:() => { S.fold.add(key); saveUI(); ctx.rerender(); }}, h('span', {class:'glt', text:'▸ '+f.l}), h('span', {class:'glh', text:'veri yok'}));
         if(!used && open){ f = Object.assign({}, f, {hint:null, _cl:1}); gOpen = true; }
@@ -10608,10 +10622,12 @@ window.addEventListener('resize', () => requestAnimationFrame(crsFit));
 window.addEventListener('pagehide', crsSave);
 /* ---------- günlük kontrol: GKS (her hasta, her gün) + boy / kilo zorunlu (eksikse günde 2 kez) ---------- */
 function dailyActiveP(){ return S.patients.filter(p => p.aktif !== false && !p.eks); }
+function gksDone(r){ if(!r) return false; const d = r.data || {}, fm = d.fm || {}, a = fm.a || {}; if(!gksOf(a)) return false;
+  if(d.gksOk || (fm.done && fm.done.a)) return true; const M = d._fmdv || {}; return !(M['a.e'] && M['a.m'] && M['a.v']); }
 function dailyMissing(){
   const d = today(), gks = [], bk = [];
   for(const p of dailyActiveP()){
-    const r = S.days.get(dkey(p.id, d)); const g = r && r.data.gksOk ? gksOf(fmA(r)) : null;
+    const r = S.days.get(dkey(p.id, d)); const g = r && gksDone(r) ? gksOf(fmA(r)) : null;
     if(!g) gks.push(p);
     if(!hasData(p.boy) || !hasData(p.kilo)) bk.push(p);
   }
@@ -10636,15 +10652,19 @@ function dailyCheck(force){
       body.append(h('h4', {text:'🧠 Bugünkü GKS ('+trDate(d)+') — '+M.gks.length+' hasta'}));
       const E = ['4 Spontan','3 Sesle','2 Ağrıyla','1 Yok'], Mo = ['6 Emre uyar','5 Lokalize eder','4 Çeker','3 Fleksör','2 Ekstansör','1 Yok'], V = ['5 Oryante','4 Konfüze','3 Uygunsuz kelime','2 Anlamsız ses','1 Yok','T Entübe'];
       for(const p of M.gks){
-        const r0 = S.days.get(dkey(p.id, d)), prev = daysOf(p.id).filter(r => r.date < d).reverse().find(r => r.data.gksOk && gksOf(fmA(r)));
-        const pa = prev ? fmA(prev) : {}, sel = {e:'', m:'', v:''}, out = h('b', {class:'dgks'});
-        const mk = (k, L) => { const s = h('select', null, h('option', {value:'', text:k.toUpperCase()+' —'}), ...L.map(x => h('option', {value:x, text:x}))); s.addEventListener('change', () => { sel[k] = s.value; const g = sel.e && sel.m && sel.v ? gksOf(sel) : null; out.textContent = g ? 'GKS '+g.text : ''; }); return s; };
+        const r0 = S.days.get(dkey(p.id, d)), prev = daysOf(p.id).filter(r => r.date < d).reverse().find(r => gksDone(r)) || daysOf(p.id).filter(r => r.date < d).reverse().find(r => gksOf(fmA(r)));
+        const pa = prev ? fmA(prev) : {}, sel = {e:pa.e || '', m:pa.m || '', v:pa.v || ''}, out = h('b', {class:'dgks'}), sel0 = Object.assign({}, sel);
+        const upd = () => { const g = sel.e && sel.m && sel.v ? gksOf(sel) : null; out.textContent = g ? 'GKS '+g.text : ''; const same = prev && sel.e === sel0.e && sel.m === sel0.m && sel.v === sel0.v; if(sb && sb.isConnected) sb.textContent = same ? '✓ Onayla' : 'Kaydet'; };
+        let sb = null;
+        const mk = (k, L) => { const s = h('select', null, h('option', {value:'', text:k.toUpperCase()+' —'}), ...L.map(x => h('option', {value:x, text:x, selected:x === sel[k]}))); s.addEventListener('change', () => { sel[k] = s.value; upd(); }); return s; };
         body.append(h('div', {class:'dchkr', 'data-pid':p.id, style:pst(p)}, h('span', {class:'dchkn', text:bedOf(p)}), mk('e', E), mk('m', Mo), mk('v', V), out,
-          prev ? h('small', {class:'hint', text:'dün / son: '+gksOf(pa).text+' ('+trDate(prev.date).slice(0, 5)+')'}) : null,
-          h('button', {type:'button', class:'btn sm pri', text:'Kaydet', onclick:e => { if(!(sel.e && sel.m && sel.v)){ alert('E, M ve V seçin.'); return; }
+          prev ? h('small', {class:'hint', text:'önceki GKS ('+trDate(prev.date).slice(0, 5)+') atandı — onaylayın ya da değiştirin'}) : h('small', {class:'hint', text:'önceki GKS yok — E / M / V seçin'}),
+          sb = h('button', {type:'button', class:'btn sm pri dgok', text:prev ? '✓ Onayla' : 'Kaydet', onclick:e => { if(!(sel.e && sel.m && sel.v)){ alert('E, M ve V seçin.'); return; }
             const r = r0 || S.days.get(dkey(p.id, d)) || newDay(p.id, d); const a = fmA(r, true); a.e = sel.e; a.m = sel.m; a.v = sel.v; r.data.gksOk = 1; if(r.data._fmdv){ delete r.data._fmdv['a.e']; delete r.data._fmdv['a.m']; delete r.data._fmdv['a.v']; } touchD(r);
             e.target.closest('.dchkr').classList.add('ok'); e.target.replaceWith(h('span', {class:'dok', text:'✓ kaydedildi'})); }})));
+        upd();
       }
+      if(M.gks.length > 1) body.append(h('div', {style:'text-align:right;margin:4px 0 8px'}, h('button', {type:'button', class:'btn sm', text:'✓ Önceki GKS’si olanların tümünü onayla', onclick:() => { body.querySelectorAll('.dgok').forEach(b => { if(b.isConnected && b.textContent.includes('Onayla')) b.click(); }); }})));
     }
     if(showB && M.bk.length){
       body.append(h('h4', {text:'📏 Boy / kilo girilmesi zorunlu — '+M.bk.length+' hasta eksik'}), h('div', {class:'hint', text:'İlaç dozları (renal / kilo bazlı), sıvı hesabı, BMI ve ideal vücut ağırlığı için gereklidir. Eksik hastalar için günde 2 kez (öğleden önce / sonra) hatırlatılır.'}));
@@ -10671,8 +10691,21 @@ function renderEmptyView(el, t, ic){
 (function(){ const set = L => { for(const f of L || []){ if(f.fields) set(f.fields); else if(f.t === 'num') f.last = 1; } };
   const find = L => { for(const f of L || []){ if(f.k === 'hane' || f.k === 'hormp') set(f.fields); else if(f.fields) find(f.fields); if(f.parts) find(f.parts); } };
   try{ for(const s of SECS) find(s.fields); }catch(e){} })();
+/* IV elektrolit replasmanları infüzyon olarak verilir (bolus / “IV” yazılmışsa “IV infüzyon” yapılır; oral formlara dokunulmaz) */
+const ELEIV_RE = /kcl|potasyum\s*klor|magnez|mgso|kalsiyum\s*(?:glukonat|klor)|%\s*3\s*nacl|hipertonik|bikarbonat|nahco|potasyum\s*fosfat|sodyum\s*fosfat|fosfat\s*amp|glycophos/i, ORAL_RE = /tablet|\btb\b|draje|granül|şase|sase|efervesan|kapsül|ölçek|şurup|solüsyon(?!.*iv)|potex|pot-?k|\bPO\b/i;
+function eleInf(rec){ let ch = false;
+  for(const it of (((rec.data.ord || {}).list) || [])){ if(!hasData(it.ad) || !ELEIV_RE.test(it.ad) || ORAL_RE.test(it.ad)) continue; const y = String(it.yol || '').trim();
+    if(/^(?:po|ng|peg|oral|sc|im)/i.test(y) || /infüzyon|infuzyon|inf\b/i.test(y)) continue;
+    if(y === '' || /^[iİ]v\b/i.test(y)){ it.yol = 'IV infüzyon'; ch = true; } }
+  return ch; }
+function bedsFit(){ const b = document.getElementById('beds'); if(!b || getComputedStyle(b).position !== 'sticky') return; const r = b.getBoundingClientRect(), z = (r.height / (b.offsetHeight || 1)) || 1;
+  const top = Math.max(r.top, (parseFloat(getComputedStyle(b).top) || 0) * z); b.style.height = Math.max(300, (window.innerHeight - top - 4) / z)+'px'; }
+let _bfT = 0; addEventListener('scroll', () => { if(_bfT) return; _bfT = requestAnimationFrame(() => { _bfT = 0; bedsFit(); }); }, {passive:true});
+addEventListener('resize', () => requestAnimationFrame(bedsFit));
+function titRecent(rec, k){ const lo = addDays(rec.date, -7); for(const r of daysOf(rec.pid).filter(r => r.date < rec.date && r.date >= lo).reverse()){ const v = getAt(r, 'lab', k); if(hasData(v)) return {v:String(v), date:r.date}; } return null; }
+const TITK = new Set(['idans','iph','iprot','iglu','iket','ibl','iubg','initr','ile','ikan','imrbc','imwbc','iepi','isil','ikris','ibak','imaya']);
 const PREVB = new Set(["wbc", "rbc", "hb", "hct", "mcv", "mch", "mchc", "rdw", "plt", "mpv", "pctt", "pdw", "notrn", "notr", "lenf", "lenfp", "mono", "monop", "eoz", "eozp", "bazo", "bazop", "pt", "inr", "aptt", "fib", "dd", "kre", "ure", "na", "k", "cl", "ca", "mg", "fos", "alb", "tprot", "tbil", "ast", "alt", "ldh", "alp", "ggt", "amy", "lip", "glu", "tg", "kol", "ldl", "hdl", "vldl", "ph", "pco2", "hco3", "be", "po2", "po2v", "so2", "thb", "cohb", "methb", "lak", "kgna", "kgk", "kgcl", "kgca", "kgglu"]);
-function renderAll(){ renderTop(); renderBeds(); renderMain(); renderIdx(); saveUI(); try{ txPanel(); if(!S._txLast && txAll().some(t => !t.done)) txRemind(true); clearTimeout(S._sgT); S._sgT = setTimeout(() => { try{ rxCheck(); sugCheck(); bomCheck(); ddiCheck(); setTimeout(() => { try{ dailyCheck(false); }catch(e){} }, 900); }catch(e){} }, 600); }catch(e){} }
+function renderAll(){ renderTop(); renderBeds(); try{ requestAnimationFrame(bedsFit); }catch(e){} renderMain(); renderIdx(); saveUI(); try{ txPanel(); if(!S._txLast && txAll().some(t => !t.done)) txRemind(true); clearTimeout(S._sgT); S._sgT = setTimeout(() => { try{ rxCheck(); sugCheck(); bomCheck(); ddiCheck(); setTimeout(() => { try{ dailyCheck(false); }catch(e){} }, 900); }catch(e){} }, 600); }catch(e){} }
 
 
 /* ---------- Çarşaf: tüm yatakların tek tabloda günlük özeti ---------- */
