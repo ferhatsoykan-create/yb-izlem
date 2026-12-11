@@ -594,7 +594,7 @@ input.prevt::placeholder{color:#9aa3ad;font-style:italic}input.prevt{background:
 .gfam-S{border-color:#1f8a70;background:#f4fbf8}.gfam-S .gfamh{color:#14664f}.gfam-S .fv0{background:#e3f4ed}.gfam-S .fv1{background:#ecf8f3}.gfam-S .fv2{background:#dff0e8}.gfam-S .fv3{background:#f0faf6}
 .gfam-E{border-color:#d0821c;background:#fffaf2}.gfam-E .gfamh{color:#9a5a07}.gfam-E .fv0{background:#fdf0dc}.gfam-E .fv1{background:#fff5e6}
 .gfam-O{border-color:#2f6fb5;background:#f5f9ff}.gfam-O .gfamh{color:#1f4f88}.gfam-O .fv0{background:#e8f1fd}
-.gall{float:right;margin-left:8px}.f.falarm{background:#ffe3e3;border-radius:6px;color:#b71c1c;animation:falarm 1.1s ease-in-out infinite}.f.falarm .fl{color:#b71c1c;font-weight:800}.f.falarm .seg button.on{background:#c62828!important;border-color:#c62828!important;color:#fff!important}@keyframes falarm{0%,100%{box-shadow:0 0 0 2px #e53935,0 0 10px 2px rgba(229,57,53,.55)}50%{box-shadow:0 0 0 2px rgba(229,57,53,.25),0 0 0 0 rgba(229,57,53,0)}}.pcrsum.pos{animation:falarm 1.1s ease-in-out infinite}
+.gall{float:right;margin-left:8px}.seg button.lastsel{opacity:.72;outline:1px dashed currentColor;outline-offset:-3px}.lastd{font-size:10.5px;color:#6b7a8c;margin-left:6px;align-self:center}.f.flast .fl::after{content:' · son sonuç';font-weight:400;color:#8a96a6;font-size:10px}.kgrs button.on{background:#b71c1c;border-color:#b71c1c;color:#fff;font-weight:700}.f.falarm{background:#ffe3e3;border-radius:6px;color:#b71c1c;animation:falarm 1.1s ease-in-out infinite}.f.falarm .fl{color:#b71c1c;font-weight:800}.f.falarm .seg button.on{background:#c62828!important;border-color:#c62828!important;color:#fff!important}@keyframes falarm{0%,100%{box-shadow:0 0 0 2px #e53935,0 0 10px 2px rgba(229,57,53,.55)}50%{box-shadow:0 0 0 2px rgba(229,57,53,.25),0 0 0 0 rgba(229,57,53,0)}}.pcrsum.pos{animation:falarm 1.1s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.f.falarm,.pcrsum.pos{animation:none;box-shadow:0 0 0 2px #e53935}}.yakula button.on.ok{background:#dcf2df;border-color:#7cc285;color:#1b5e20;font-weight:700}.yakula button.on.no{background:#ffe0e0;border-color:#ef9a9a;color:#b71c1c;font-weight:700}.yakula{margin-right:6px}.btn.yakno{border-color:#ef9a9a;color:#b71c1c}.nuctg{display:block;width:100%;text-align:left;border:1px dashed #b8c4d4;background:#f6f8fb;border-radius:6px;padding:6px 10px;font-weight:600;color:#1f4f88;cursor:pointer;margin-bottom:4px}.nuctg.on{border-style:solid;background:#eef3fa}.nuctg small{font-weight:400;color:#6b7a8c}.replgrid .kanr{grid-template-columns:minmax(250px,1.2fr) 290px 150px 2fr}.replg{grid-column:1/-1;font-weight:800;font-size:12px;color:#5e3591;border-bottom:1px solid #e2d6f1;margin-top:6px}.repln{color:#2e7d32;font-size:11.5px;font-weight:600}.pcrsum{margin:2px 0 6px;padding:5px 9px;border-radius:6px;background:#eef6ee;border:1px solid #cfe5cf;font-size:12.5px;line-height:1.35}.pcrsum.pos{background:#fdecec;border-color:#f2c4c4;color:#8a1c1c}.t-calc.full .calc{white-space:normal;display:block}
 .gcols5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:start}.gcols5 .gseg>.fields{display:flex;flex-direction:column;gap:4px}.gcols5 .gseg .f{width:auto!important;margin:0}.gcols5 .gseg .f input{width:100%}
 @media(max-width:1250px){.gcols5{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:800px){.gcols5{grid-template-columns:1fr}}
@@ -712,8 +712,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '15.2';
+const VER = '15.3';
 const VERSIONS = [
+  ['15.3', '11.12.2026', ['Uzun vadeli testler (üst solunum yolu PCR paneli, seroloji ve antijen testleri — hepatit / HIV, viral, bakteriyel / zoonoz, idrar / fungal antijen, tropikal / paraziter, immünoloji): bugün çalışılmadıysa son sonuç her gün aktif gösterilir (tarihiyle; gizlenmez); PCR özeti son panelden; son sonuç pozitifse kırmızı yanıp sönme sürer', 'Kan grubu: Hematoloji sekmesinde (hasta düzeyinde kalıcı, her gün görünür); e-Dosya PDF’indeki “Kan Grubu: … RH Tayini: Rh (…)” satırından kendiliğinden alınır']],
   ['15.2', '11.12.2026', ['Üst solunum yolu PCR paneli: pozitif testlerin kutusu kırmızı ve çevresinde yanıp sönen kırmızı ışık; PCR özeti pozitifse o da yanıp söner']],
   ['15.1', '11.12.2026', ['Laboratuvar › Koagülasyon ve enfeksiyon: D-dimer eklendi (mg/L); tahlil metninde “D-dimer” ya da “di-dimer” yazımı tanınır; son güne ait eksikse dünkü değer açık mavi gösterilir']],
   ['15.0', '11.12.2026', ['Yatay (üstteki) ve dikey (sağdaki) sekmeler her biri kendi açık renginde; seçili sekme lacivert', 'Order şablon düğmeleri ilaç grubu renkleriyle aynı açık tonlarda (antibiyotik pembe, mayi / elektrolit lila, kan ürünü gül, ilaçlar yeşil, direktif gri; diğer araçlar ayrı açık renklerde)', 'PLT < 150 bin/µL ise asetilsalisilik asit (aspirin) kesilmesi önerilir', 'NIMV / BiPAP kutusuna EPAP ve İPAP alanları eklendi (cmH₂O; günlük nota yazılır)']],
@@ -2776,6 +2777,10 @@ const TREND_SRC = new Set(['vit','lab','afr','trf','gli']);
 const getAt = (rec, src, k) => { if(src === 'ext'){ const e = (((rec.data||{}).lab||{}).ext||{})[k]; return e ? e.v : undefined; }
   return getAt0(rec, src, k); };
 const getAt0 = (rec, src, k) => { const o = src.startsWith('fm.') ? ((rec.data.fm||{})[src.slice(3)]||{}) : (rec.data[src]||{}); return o[k]; };
+/* uzun vadeli testler (PCR, seroloji, antijen…): bugün boşsa son sonuç — herhangi bir tür */
+function prevAny(rec, src, k){ const L = daysOf(rec.pid).filter(r => r.date < rec.date).reverse();
+  for(const r of L){ const v = getAt(r, src, k); if(Array.isArray(v) ? v.length : hasData(v)) return {v, date:r.date}; } return null; }
+const LONGK = new Set(); /* uzun vadeli seg / metin alanları (aşağıda doldurulur) */
 function prevVal(rec, src, k){
   const L = daysOf(rec.pid).filter(r => r.date < rec.date).reverse();
   for(const r of L){ const v = num(getAt(r, src, k)); if(!isNaN(v)) return {v, date:r.date}; }
@@ -3619,6 +3624,9 @@ function importGor(rec, txt){
   if(n) setTimeout(() => bedToast('🩻 '+n+' görüntüleme raporu eklendi ('+[...new Set(G.map(g => g.tur))].join(', ')+')'), 2800);
   return n;
 }
+function kgrImport(p, txt){ if(!p) return; const m = String(txt || '').match(/Kan\s*Grubu\s*:?\s*(AB|A|B|0|O)\b[^\n]{0,40}?Rh[^+\-−]{0,12}([+\-−]|pozitif|negatif)/i); if(!m) return;
+  const abo = m[1].toUpperCase() === 'O' ? '0' : m[1].toUpperCase(), rh = /\+|pozitif/i.test(m[2]) ? '(+)' : '(−)', v = abo+' Rh'+rh;
+  if(p.kgr !== v){ p.kgr = v; p.kgrD = 'e-Dosya PDF’inden'; touchP(p); } }
 function importKons(rec, txt){
   const LB = layFor(txt), K = LB ? konsFromBlocks(LB) : parseKons(txt); if(!K.length) return 0;
   let n = 0;
@@ -4527,6 +4535,7 @@ const SECS = [
     {k:'hpan', t:'grp', one:1, l:'Hemogram', fields:[{k:'wbc', t:'num', l:'WBC', u:'×10³/µL', w:'xs', ref:'afr'},{k:'rbc', t:'num', l:'RBC', u:'×10⁶/µL', w:'xs'},{k:'hb', t:'num', l:'Hb', u:'g/dL', w:'xs', nn:1},{k:'hct', t:'num', l:'Hct', u:'%', w:'xs', nn:1},{k:'mcv', t:'num', l:'MCV', u:'fL', w:'xs'},{k:'mch', t:'num', l:'MCH', u:'pg', w:'xs'},{k:'mchc', t:'num', l:'MCHC', u:'g/dL', w:'xs'},{k:'rdw', t:'num', l:'RDW', u:'%', w:'xs'},{k:'plt', t:'num', l:'PLT', u:'×10³/µL', w:'xs', ref:'trf'},{k:'mpv', t:'num', l:'MPV', u:'fL', w:'xs'},{k:'pctt', t:'num', l:'PCT', u:'%', w:'xs'},{k:'pdw', t:'num', l:'PDW', u:'%', w:'xs'},{k:'notrn', t:'num', l:'Nötrofil #', u:'×10³/µL', w:'xs'},{k:'notr', t:'num', l:'Nötrofil %', u:'%', w:'xs', nn:1},{k:'lenf', t:'num', l:'Lenfosit #', u:'×10³/µL', w:'xs'},{k:'lenfp', t:'num', l:'Lenfosit %', u:'%', w:'xs'},{k:'mono', t:'num', l:'Monosit #', u:'×10³/µL', w:'xs'},{k:'monop', t:'num', l:'Monosit %', u:'%', w:'xs'},{k:'eoz', t:'num', l:'Eozinofil #', u:'×10³/µL', w:'xs'},{k:'eozp', t:'num', l:'Eozinofil %', u:'%', w:'xs'},{k:'bazo', t:'num', l:'Bazofil #', u:'×10³/µL', w:'xs'},{k:'bazop', t:'num', l:'Bazofil %', u:'%', w:'xs'}]},
     {k:'hkoa', t:'grp', one:1, l:'Koagülasyon', fields:[{k:'pt', t:'num', l:'PT', u:'sn', w:'xs'},{k:'inr', t:'num', l:'INR', w:'xs', ref:'trf'},{k:'aptt', t:'num', l:'aPTT', u:'sn', w:'xs'},{k:'fib', t:'num', l:'Fibrinojen', u:'mg/dL', w:'xs', nn:1},{k:'dd', t:'num', l:'D-dimer', w:'xs', nn:1}]},
     {k:'hane', t:'grp', one:1, l:'Anemi paneli', fields:[{k:'ret', t:'num', l:'Retikülosit', u:'%', w:'xs'},{k:'fer', t:'num', l:'Ferritin', u:'ng/mL', w:'xs', ref:'afr'},{k:'fe', t:'num', l:'Demir', u:'µg/dL', w:'xs'},{k:'tdbk', t:'num', l:'TDBK', u:'µg/dL', w:'xs'},{k:'tsat', t:'num', l:'Transferrin sat.', u:'%', w:'xs'},{k:'b12', t:'num', l:'B12 vitamini', u:'pg/mL', w:'xs'},{k:'fol', t:'num', l:'Folat', u:'ng/mL', w:'xs'}]},
+    {k:'kgr', t:'kangrp', l:'Kan grubu', nn:1},
     {k:'hhem', t:'grp', one:1, l:'Hemoliz / bilirubin', fields:[{k:'ldh', t:'num', l:'LDH', u:'U/L', w:'xs', nn:1},{k:'tbil', t:'num', l:'T. bilirubin', u:'mg/dL', w:'xs', nn:1},{k:'dbil', t:'num', l:'D. bilirubin', u:'mg/dL', w:'xs'},{k:'ibil', t:'num', l:'İ. bilirubin', u:'mg/dL', w:'xs'},{k:'ret', t:'num', l:'Retikülosit', u:'%', w:'xs', nn:1},{k:'fib', t:'num', l:'Fibrinojen', u:'mg/dL', w:'xs', nn:1},{k:'pt', t:'num', l:'PT', u:'sn', w:'xs', nn:1},{k:'aptt', t:'num', l:'aPTT', u:'sn', w:'xs', nn:1},{k:'dcoombs', t:'seg', l:'Direkt Coombs', o:['Negatif','Pozitif'], nl:'direkt Coombs '},{k:'icoombs', t:'seg', l:'İndirekt Coombs', o:['Negatif','Pozitif'], nl:'indirekt Coombs '}]},
     {k:'ys', t:'ta', l:'Periferik yayma notu', rows:2},
     {k:'hem', t:'ta', l:'Hematoloji tahlil metni (yapıştırın)', rows:2, parse:1},
@@ -5070,7 +5079,7 @@ const LAYOUT = [
     P_('kul', null, {h:'Kültür üremeleri'}),
     P_('abx', null, {h:'Antibiyoterapi'})]},
   {id:'sh', title:'Hematoloji — tahlil paneli, antitrombotik', parts:[
-    P_('lab', ['hpan','hkoa','hane','hhem','ys','hem'], {h:'Hematoloji tahlil paneli', lead:['Hematolojik tetkiklerde ','']}),
+    P_('lab', ['kgr','hpan','hkoa','hane','hhem','ys','hem'], {h:'Hematoloji tahlil paneli', lead:['Hematolojik tetkiklerde ','']}),
     TL_('pro', 'list', ['asa','plv','yoak','dmah','fib','vc'], 'Antitrombotik / tromboprofilaksi', {h:'Antitrombotik ve profilaksi', lead:['Profilakside ',' uygulanmaktadır']})]},
   {id:'stx', title:'Transfüzyon — kan ürünleri ve komplikasyonlar', parts:[
     P_('trf', ['tlog'], {h:'Bugün verilen kan ürünleri', nar:'tlog'}),
@@ -5541,7 +5550,7 @@ function openEdos(p0, raw, names){
         if(str){ im = importStructured(rec, p, raw); L0._raw = raw; L0._imp = {at:new Date().toISOString(), days:im.days.map(d => [d.date, d.n, d.created?1:0]), skip:im.skip, ven:im.venPo2};
           for(const d of im.days){ const tr = S.days.get(dkey(p.id, d.date)); if(tr && applyAuto(tr, p)) touchD(tr); } }
         else { L0.dig = [String(L0.dig||'').trim(), raw.slice(0, 20000)].filter(Boolean).join('\n'); applyLabParse(rec, p, true); }
-        importKons(rec, raw); importGor(rec, raw);
+        importKons(rec, raw); importGor(rec, raw); kgrImport(p, raw);
         let r = null; if(plan) r = edosOrderApply(rec, plan, sel);
         let RA = null; if(plan && sel.has('alld')){ try{ RA = edosOrderAllDates(p, raw, plan.date); }catch(e){ console.error(e); } }
         const A = p._anamA || (p._anamA = {}); for(const k of aSel){ p[k] = an[k]; A[k] = an[k]; }
@@ -6474,7 +6483,7 @@ function renderField(f, obj, ctx){
           }
           if(isStructured(ta.value) && ta.value.length > 300){
             const raw = ta.value, im = importStructured(ctx.rec, ctx.p, raw), lab = ctx.rec.data.lab || (ctx.rec.data.lab = {});
-            importKons(ctx.rec, raw); importGor(ctx.rec, raw); if(ctx.p) dxAuto(ctx.p);
+            importKons(ctx.rec, raw); importGor(ctx.rec, raw); kgrImport(ctx.p, raw); if(ctx.p) dxAuto(ctx.p);
             lab._raw = raw; lab._imp = {at:new Date().toISOString(), days:im.days.map(d => [d.date, d.n, d.created?1:0]), skip:im.skip, ven:im.venPo2};
             obj[f.k] = ''; touchD(ctx.rec);
             if(ctx.p) for(const d of im.days){ const tr = S.days.get(dkey(ctx.rec.pid, d.date)); if(tr && applyAuto(tr, ctx.p)) touchD(tr); }
@@ -6681,7 +6690,8 @@ function renderField(f, obj, ctx){
         serb = h('button', {type:'button', class:'serb', title:'Sonuç: tıklayarak Negatif / Pozitif / Sınırda seçin'});
         const us = () => {
           let st = obj[SK] || '', old = false;
-          if(!hasData(inp.value) && !st && ctx.rec){ const pv = prevVal(ctx.rec, src, f.k); if(pv){ const r0 = S.days.get(dkey(ctx.rec.pid, pv.date)); st = ((r0 && r0.data[src]) || {})[SK] || ''; old = true; } }
+          if(!hasData(inp.value) && !st && ctx.rec){ const pv = prevVal(ctx.rec, src, f.k); if(pv){ const r0 = S.days.get(dkey(ctx.rec.pid, pv.date)); st = ((r0 && r0.data[src]) || {})[SK] || ''; old = true; }
+            if(!st){ const pa = prevAny(ctx.rec, src, SK); if(pa){ st = String(pa.v); old = true; serb.title = 'Son sonuç: '+st+' ('+trDate(pa.date)+') — uzun vadeli test, her gün gösterilir'; } } }
           serb.style.display = (!st && !hasData(inp.value)) ? 'none' : '';
           serb.textContent = st || 'sonuç?'; serb.className = 'serb'+(st==='Pozitif'?' poz':st==='Negatif'?' neg':st?' sin':' bos')+(old?' old':'');
           const bad = st === 'Pozitif' && f.k !== 'ahbs';
@@ -6974,7 +6984,11 @@ function renderField(f, obj, ctx){
         else c = (c.length === 1 && c[0] === o) ? [] : [o];
         if(f.multi) c.sort((a, b) => f.o.indexOf(a) - f.o.indexOf(b));
         obj[f.k] = c.length > 1 ? c : (c[0] || ''); if(f.on) f.on(obj, ctx); ctx.changed(); ctx.rerender(); }}));
-      const wsg = wrap(f, g); if(f.alarm && curA().includes(f.alarm)) wsg.classList.add('falarm'); if(f.dv !== undefined && curA().length){ const D = [].concat(f.dv); wsg.classList.add(curA().some(x => !D.includes(x)) ? 'fpat' : 'fnrm'); }
+      let lastA = null;
+      if(!curA().length && ctx.rec && (f.lastS || LONGK.has(f.k))){ const pv = prevAny(ctx.rec, f.ref || OBJPATH.get(obj) || 'lab', f.k);
+        if(pv){ lastA = [].concat(pv.v); g.querySelectorAll('button').forEach(b => { if(lastA.includes(b.textContent)) b.classList.add('on', 'lastsel'); });
+          g.append(h('span', {class:'lastd', title:'Bugün çalışılmadı — son sonuç ('+trDate(pv.date)+', '+dayDiff(pv.date, ctx.rec.date)+' gün önce). Uzun vadeli test: her gün son sonuç gösterilir.', text:'📅 '+trDate(pv.date).slice(0, 5)})); } }
+      const wsg = wrap(f, g); if(lastA) wsg.classList.add('flast'); if(f.alarm && (curA().includes(f.alarm) || (lastA && lastA.includes(f.alarm)))) wsg.classList.add('falarm'); if(f.dv !== undefined && curA().length){ const D = [].concat(f.dv); wsg.classList.add(curA().some(x => !D.includes(x)) ? 'fpat' : 'fnrm'); }
       return wsg;
     }
     case 'multi': {
@@ -7076,13 +7090,13 @@ function renderField(f, obj, ctx){
     case 'grp': {
       let FL = f.fields, gOpen = false;
       if(f.coll){   /* kullanılmayan pencere: ince çizgi */
-        const hasAny = L => L.some(x => { if(x.t === 'brk' || x.t === 'calc') return false; if(x.fields) return hasAny(x.fields); const o = x.ref ? ((ctx.rec && ctx.rec.data[x.ref]) || {}) : obj; if(hasData(o[x.k]) || hasData(o[x.k+'_s'])) return true; return !!(x.last && ctx.rec && x.t === 'num' && prevVal(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k)) || !!(ctx.rec && TITK.has(x.k) && titRecent(ctx.rec, x.k)); });
+        const hasAny = L => L.some(x => { if(x.t === 'brk' || x.t === 'calc') return false; if(x.fields) return hasAny(x.fields); const o = x.ref ? ((ctx.rec && ctx.rec.data[x.ref]) || {}) : obj; if(hasData(o[x.k]) || hasData(o[x.k+'_s'])) return true; return !!(x.last && ctx.rec && x.t === 'num' && prevVal(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k)) || !!(ctx.rec && TITK.has(x.k) && titRecent(ctx.rec, x.k)) || !!(ctx.rec && (x.lastS || LONGK.has(x.k)) && prevAny(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k)) || !!(ctx.rec && x.ser && prevAny(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k+'_s')); });
         const key = 'gc:'+f.k, open = S.fold.has(key), used = hasAny(f.fields);
         if(!used && !open) return h('div', {class:'f full gline', title:'Bu bölümde bugün veri yok — açmak için tıklayın', onclick:() => { S.fold.add(key); saveUI(); ctx.rerender(); }}, h('span', {class:'glt', text:'▸ '+f.l}), h('span', {class:'glh', text:'veri yok'}));
         if(!used && open){ f = Object.assign({}, f, {hint:null, _cl:1}); gOpen = true; }
       }
       if(FL.some(x => x.t === 'brk' && x.hx)){
-        const has = x => { const o = x.ref ? ((ctx.rec && ctx.rec.data[x.ref]) || {}) : obj; if(hasData(o[x.k]) || hasData(o[x.k+'_s'])) return true; return !!(ctx.rec && x.t === 'num' && prevVal(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k)); };
+        const has = x => { const o = x.ref ? ((ctx.rec && ctx.rec.data[x.ref]) || {}) : obj; if(hasData(o[x.k]) || hasData(o[x.k+'_s'])) return true; if(ctx.rec && (x.lastS || LONGK.has(x.k)) && prevAny(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k)) return true; if(ctx.rec && x.ser && prevAny(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k+'_s')) return true; return !!(ctx.rec && x.t === 'num' && prevVal(ctx.rec, x.ref || OBJPATH.get(obj) || 'lab', x.k)); };
         const out = []; let cur = null, buf = [];
         const fl = () => { if(!cur) { out.push(...buf); buf = []; return; }
           const key = 'hx:'+f.k+':'+cur.k, open = S.fold.has(key), vis = buf.filter(has), hid = buf.length - vis.length;
@@ -7117,7 +7131,7 @@ function renderField(f, obj, ctx){
         body = h('div', {class:f.cols5 ? 'gcols5' : 'gsegs'}, segs.map((L, i) => h('div', {class:'gseg sb'+(i % 8)}, renderFields(L, obj, ctx))));
       } else body = renderFields(FL, obj, ctx);
       const el = wrap(f, body); if(f.dense) el.classList.add('dense'); if(f.k) el.classList.add('g-'+f.k);
-      if(f.k === 'pcrp'){ const ps = pcrSum(obj); if(ps) el.insertBefore(h('div', {class:'pcrsum'+(/POZİTİF/i.test(ps) ? ' pos' : '')}, h('b', {text:'PCR özeti: '}), ps), el.children[1] || null); }
+      if(f.k === 'pcrp'){ let ps = pcrSum(obj); if(!ps && ctx.rec){ const m = {}; let dd = ''; for(const [k] of PCR){ const pv = prevAny(ctx.rec, 'lab', 'pcr_'+k); if(pv){ m['pcr_'+k] = pv.v; if(pv.date > dd) dd = pv.date; } } ps = pcrSum(m); if(ps) ps += ' — son panel '+trDate(dd); } if(ps) el.insertBefore(h('div', {class:'pcrsum'+(/POZİTİF/i.test(ps) ? ' pos' : '')}, h('b', {text:'PCR özeti: '}), ps), el.children[1] || null); }
       if(f.coll && FL.some(x => x._hx)){ const ks = FL.filter(x => x._hx).map(x => x._hx.key), allOpen = ks.every(k => S.fold.has(k));
         el.prepend(h('button', {type:'button', class:'linkbtn gall', text:allOpen ? '▴ Tüm boş kutuları gizle' : '▾ Tümünü aç / göster', onclick:() => { ks.forEach(k => allOpen ? S.fold.delete(k) : S.fold.add(k)); saveUI(); ctx.rerender(); }})); }
       if(f._cl) el.prepend(h('button', {type:'button', class:'linkbtn gclose', text:'▴ küçült', onclick:() => { S.fold.delete('gc:'+f.k); saveUI(); ctx.rerender(); }}));
@@ -7309,6 +7323,12 @@ function renderField(f, obj, ctx){
         el.innerHTML = ''; el.style.display = g && g.total <= 9 && !ent ? '' : 'none';
         if(g && g.total <= 9 && !ent) el.append(h('button', {type:'button', class:'intrb', title:'GKS '+g.total+' (≤ 9) ve hasta entübe değil — hava yolu koruması değerlendirilmeli. Tıklayınca Solunum sekmesine gider.', text:'⚠ ENTÜBASYON RİSKİ — GKS '+g.total, onclick:() => setTab('sr')})); };
       up(); CALCS.push({el, upd:up}); return el;
+    }
+    case 'kangrp': {
+      const p = ctx.p; if(!p) return null; const g = h('div', {class:'seg kgrs'});
+      for(const o of ['A Rh(+)','A Rh(−)','B Rh(+)','B Rh(−)','AB Rh(+)','AB Rh(−)','0 Rh(+)','0 Rh(−)']) g.append(h('button', {type:'button', class:p.kgr === o ? 'on' : '', text:o, onclick:() => { p.kgr = p.kgr === o ? '' : o; p.kgrD = p.kgr ? 'elle · '+trDate(today()) : ''; touchP(p); ctx.changed(); ctx.rerender(); }}));
+      const el = wrap(f, g); if(p.kgr) el.append(h('div', {class:'hint', text:'Kalıcı bilgi (her gün gösterilir)'+(p.kgrD ? ' — '+p.kgrD : '')})); else el.append(h('div', {class:'hint', text:'e-Dosya PDF’inde “Kan Grubu: A, RH Tayini: Rh (+)” satırından kendiliğinden alınır.'}));
+      return el;
     }
     case 'gkswarn': {
       const g = gksOf(obj);
@@ -10769,6 +10789,9 @@ function bedsFit(){ const b = document.getElementById('beds'); if(!b || getCompu
 let _bfT = 0; addEventListener('scroll', () => { if(_bfT) return; _bfT = requestAnimationFrame(() => { _bfT = 0; bedsFit(); }); }, {passive:true});
 addEventListener('resize', () => requestAnimationFrame(bedsFit));
 function titRecent(rec, k){ const lo = addDays(rec.date, -7); for(const r of daysOf(rec.pid).filter(r => r.date < rec.date && r.date >= lo).reverse()){ const v = getAt(r, 'lab', k); if(hasData(v)) return {v:String(v), date:r.date}; } return null; }
+(function(){ for(const [k] of PCR) LONGK.add('pcr_'+k);
+  const walk = (L, inH) => { for(const f of L || []){ if(f.fields) walk(f.fields, inH || f.k === 'hormp'); else if(inH && f.k && (f.t === 'seg' || f.t === 'tx')) LONGK.add(f.k); } };
+  try{ for(const s0 of SECS) walk(s0.fields, false); }catch(e){} })();
 const TITK = new Set(['idans','iph','iprot','iglu','iket','ibl','iubg','initr','ile','ikan','imrbc','imwbc','iepi','isil','ikris','ibak','imaya']);
 const PREVB = new Set(["wbc", "rbc", "hb", "hct", "mcv", "mch", "mchc", "rdw", "plt", "mpv", "pctt", "pdw", "notrn", "notr", "lenf", "lenfp", "mono", "monop", "eoz", "eozp", "bazo", "bazop", "pt", "inr", "aptt", "fib", "dd", "kre", "ure", "na", "k", "cl", "ca", "mg", "fos", "alb", "tprot", "tbil", "ast", "alt", "ldh", "alp", "ggt", "amy", "lip", "glu", "tg", "kol", "ldl", "hdl", "vldl", "ph", "pco2", "hco3", "be", "po2", "po2v", "so2", "thb", "cohb", "methb", "lak", "kgna", "kgk", "kgcl", "kgca", "kgglu"]);
 function renderAll(){ renderTop(); renderBeds(); try{ requestAnimationFrame(bedsFit); }catch(e){} renderMain(); renderIdx(); saveUI(); try{ txPanel(); if(!S._txLast && txAll().some(t => !t.done)) txRemind(true); clearTimeout(S._sgT); S._sgT = setTimeout(() => { try{ rxCheck(); sugCheck(); bomCheck(); ddiCheck(); setTimeout(() => { try{ dailyCheck(false); }catch(e){} }, 900); }catch(e){} }, 600); }catch(e){} }
