@@ -387,6 +387,10 @@ table.gl td:first-child{font-weight:700;white-space:nowrap;width:1%}
 .recs .rec.ok{border-color:#9fd3b2;background:var(--okbg)} .recs .rec.warn{border-color:#f2d09b;background:var(--warnbg)} .recs .rec.bad{border-color:#f0b7b2;background:var(--badbg)}
 .recs .rec:hover{border-color:var(--teal)}
 #idx a.cur{background:var(--navy);color:#fff}
+.subtabs .stab{background:var(--tb,#fff);border-color:var(--tbb,var(--line));box-shadow:inset 0 -3px 0 var(--tbb,transparent)}.subtabs .stab:hover{filter:brightness(.96)}.subtabs .stab.cur{background:var(--navy)!important;color:#fff;border-color:var(--navy);box-shadow:inset 0 -3px 0 var(--tbb)}
+.ordbtns .obc-dig{background:#e8f6ea;border-color:#a5d6a7}.ordbtns .obc-abx{background:#ffe7e7;border-color:#f2b2b2}.ordbtns .obc-ele{background:#efe4fc;border-color:#cdb4f0}.ordbtns .obc-kan{background:#ffe3ea;border-color:#f3b0c0}.ordbtns .obc-pro{background:#e2ecfc;border-color:#a9c4ee}.ordbtns .obc-dir{background:#e9edf1;border-color:#c3ccd6}
+.ordbtns .obc-x1{background:#e6f6f8;border-color:#9fd6de}.ordbtns .obc-x2{background:#fff6dc;border-color:#ecd38a}.ordbtns .obc-x3{background:#f3ecdf;border-color:#d8c39b}.ordbtns .obc-x4{background:#eceffe;border-color:#b5bdef}.ordbtns .obc-x5{background:#f0f7e2;border-color:#c3dd94}.ordbtns .obc-x6{background:#f5f0fa;border-color:#d1c1e6}.ordbtns .obc-x7{background:#fdf0e6;border-color:#efc39b}.ordbtns .obc-x8{background:#e9f4fb;border-color:#a8cfe8}
+.ordbtns button[class*=obc-]:hover{filter:brightness(.95)}.ordbtns button.obc-x5.on,.ordbtns button[class*=obc-].on{outline:2px solid var(--navy)}
 #idx a[data-tab]{background:var(--tb,transparent);box-shadow:inset 3px 0 0 var(--tbb,transparent);margin:1px 0}#idx a[data-tab]:hover{filter:brightness(.96)}#idx a[data-tab].cur{background:var(--navy)!important;color:#fff;box-shadow:inset 3px 0 0 var(--tbb)}#idx a.sub[data-sec]{background:var(--tb,transparent);opacity:.9;margin-left:8px}
 #idx a.cur i{border-color:#fff}
 #idx a.sub{padding-left:20px;font-size:12px;color:var(--mut)}
@@ -707,8 +711,10 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '14.9';
+const VER = '15.1';
 const VERSIONS = [
+  ['15.1', '11.12.2026', ['Laboratuvar › Koagülasyon ve enfeksiyon: D-dimer eklendi (mg/L); tahlil metninde “D-dimer” ya da “di-dimer” yazımı tanınır; son güne ait eksikse dünkü değer açık mavi gösterilir']],
+  ['15.0', '11.12.2026', ['Yatay (üstteki) ve dikey (sağdaki) sekmeler her biri kendi açık renginde; seçili sekme lacivert', 'Order şablon düğmeleri ilaç grubu renkleriyle aynı açık tonlarda (antibiyotik pembe, mayi / elektrolit lila, kan ürünü gül, ilaçlar yeşil, direktif gri; diğer araçlar ayrı açık renklerde)', 'PLT < 150 bin/µL ise asetilsalisilik asit (aspirin) kesilmesi önerilir', 'NIMV / BiPAP kutusuna EPAP ve İPAP alanları eklendi (cmH₂O; günlük nota yazılır)']],
   ['14.9', '10.12.2026', ['Sağ “Sekmeler” listesinde her sekme kendi açık renk tonunda (sol kenarda renkli şerit); seçili sekme lacivert']],
   ['14.8', '10.12.2026', ['Hasta yakını bilgilendirme: her yakın için “✅ Ulaşıldı” / “❌ Ulaşılamadı” düğmeleri (saatiyle kaydedilir, bilgilendirme notuna yazılır); “❌ Hasta yakınına ulaşılamadı” ile görüşme notuna “… saat …’de arandı, ulaşılamadı” eklenir']],
   ['14.7', '10.12.2026', ['Vitamin / hormon replasmanı şablonuna insülinler eklendi — IV: kristalize insülin infüzyonu ve bolus; SC: regüler, hızlı etkili analog (aspart / lispro / glulisin), NPH, bazal (glarjin / detemir / degludek), premiks; doz notları ve son glukoz / HbA1c değeri']],
@@ -2074,6 +2080,8 @@ function autoRx(rec, p, P, gate){
   };
   const stop = (re, why, key, onlyAuto) => { for(const it of act(re)){ if(onlyAuto && !it._rx) continue; if(it._rx && it._rx.d === day && manual(it)) continue;
       if(gate(key+':'+it.ad, 'Kesildi: '+it.ad+' ('+why+')', () => { it.durum = 'Kesildi'; it.kes = day; note(it, 'Otomatik kesildi: '+why); }, 'Kes: '+it.ad+' '+(it.doz||'')+' — '+why)) ch = true; } };
+  /* trombositopeni: antiagregan */
+  { const PL = P.plt; if(PL !== undefined && !isNaN(PL) && PL < 150) stop(/asetil\s*salisil|aspirin|coraspin|ecopirin|cardiofin|babyprin|\bASA\b/i, 'PLT '+f(PL)+' bin/µL < 150 — antiagregan', 'aspstop'); }
   /* potasyum */
   const K = P.k !== undefined ? P.k : num(getAt(rec, 'lab', 'kgk'));
   if(!isNaN(K) && K !== undefined){
@@ -3225,7 +3233,7 @@ const LABMAP = [
   ['lab','hct','Hct','hematokrit|hct|htc'],
   ['lab','notr','Nötrofil %','(?:n[öo]trofil|neutrophils?|neut?|ne)\\s*%|%\\s*(?:n[öo]trofil|neu?t?)|neu?t?%|n[öo]trofil\\s*y[üu]zdesi'],
   ['lab','notrn','Nötrofil #','n[öo]trofil#?|neu#|neut#|neutrophils?#?'],
-  ['lab','dd','D-dimer','d-?\\s*dimer'],
+  ['lab','dd','D-dimer','d[iı]?-?\\s*dimer'],
   ['lab','fib','Fibrinojen','fibrinojen|fibrinogen'],
   ['lab','trop','Troponin','(?:hs-?)?troponin\\s*[it]?|hs-?tn[it]|ctn[it]'],
   ['lab','ph','pH','ph'],
@@ -4541,7 +4549,7 @@ const SECS = [
       {k:'_brk', t:'brk', l:'Koagülasyon ve enfeksiyon'},
       {k:'inr', ref:'trf', t:'num', l:'INR', w:'xs'},{k:'pt', t:'num', l:'PT', u:'sn', w:'xs', nn:1},{k:'aptt', t:'num', l:'aPTT', u:'sn', w:'xs', nn:1},
       {k:'crp', ref:'afr', t:'num', l:'CRP', u:'mg/dL', w:'xs'},{k:'pct', ref:'afr', t:'num', l:'Prokalsitonin', u:'ng/mL', w:'xs'},
-      {k:'fib', t:'num', l:'Fibrinojen', u:'mg/dL', w:'xs'},
+      {k:'fib', t:'num', l:'Fibrinojen', u:'mg/dL', w:'xs'},{k:'dd', t:'num', l:'D-dimer', u:'mg/L', w:'xs', nn:1, hint:'D-dimer (di-dimer) — e-Dosya / tahlil metninden kendiliğinden alınır'},
       {k:'_brg', t:'brk', l:'Kan gazı paneli'},
       {k:'kgl', t:'kgtab', full:1, nn:1, l:'Kan gazı ölçümleri — tarih / saat sırasıyla'},
       {k:'kgtur', t:'seg', l:'Kan gazı', o:['Arteriyel','Venöz'], nl:'kan gazı '},
@@ -4739,6 +4747,8 @@ const SECS = [
     {k:'o2', t:'tx', l:'O₂ akımı', u:'L/dk', w:'xs', c:1},
     {k:'nivs', t:'num', l:'NIV günlük seans sayısı', w:'xs', c:1, nn:1, showIf:o=>turHas(o,'NIMV','BiPAP')},
     {k:'nivh', t:'num', l:'Seans süresi', u:'saat', w:'xs', c:1, nn:1, showIf:o=>turHas(o,'NIMV','BiPAP')},
+    {k:'epap', t:'tx', l:'EPAP:', nl:'EPAP ', u:'cmH₂O', w:'xs', c:1, showIf:o=>turHas(o,'NIMV','BiPAP')},
+    {k:'ipap', t:'tx', l:'İPAP:', nl:'İPAP ', u:'cmH₂O', w:'xs', c:1, showIf:o=>turHas(o,'NIMV','BiPAP')},
     {k:'nivt', t:'calc', l:'NIV uygulaması', big:1, showIf:o=>turHas(o,'NIMV','BiPAP'),
       fn:o=>{ const a=num(o.nivs), b=num(o.nivh); if(isNaN(a)||isNaN(b)) return ''; return fmtN(a)+' × '+fmtN(b)+' saat = '+fmtN(a*b)+' saat/gün'; }},
     {k:'vm', t:'vmod', l:'Ventilatör modu', c:1, showIf:o=>turHas(o,'IMV','NIMV','BiPAP')},
@@ -5023,7 +5033,7 @@ const LAYOUT = [
     (pt => { pt.fields = pt.fields.map(f => Object.assign({}, f, {showIf:(o, c) => !!(c && c.rec && turHas(c.rec.data.sol, 'IMV'))})); return pt; })(W_('c', ['vent','vm','sbt'], {box:'imv', lead:['','']})),
     (pt => { pt.fields = pt.fields.map(f => Object.assign({}, f, {showIf:(o, c) => !(o.vm && o.vm.m) && turHas(o,'IMV') && (!f.showIf || f.showIf(o, c))})); return pt; })(P_('sol', ['mod','fio2','peep','tv','ps'], {box:'imv', lead:['','']})),
     /* NIMV / BiPAP */
-    (pt => { pt.fields.push({k:'fio2', t:'num', l:'NIMV / BiPAP-FiO₂', nl:'NIV FiO₂ ', u:'%', w:'xs', showIf:o=>turHas(o,'NIMV','BiPAP')}); return pt; })(P_('sol', ['nivs','nivh','nivt'], {box:'niv', bh:'NIMV / BiPAP — noninvaziv ventilasyon', lead:['','']})),
+    (pt => { pt.fields.push({k:'fio2', t:'num', l:'NIMV / BiPAP-FiO₂', nl:'NIV FiO₂ ', u:'%', w:'xs', showIf:o=>turHas(o,'NIMV','BiPAP')}); return pt; })(P_('sol', ['nivs','nivh','epap','ipap','nivt'], {box:'niv', bh:'NIMV / BiPAP — noninvaziv ventilasyon', lead:['','']})),
     /* HFNO */
     P_('sol', ['fio2h','hfl'], {box:'hfno', bh:'HFNO — yüksek akımlı nazal oksijen', lead:['','']}),
     /* nazal / maske */
@@ -7289,6 +7299,7 @@ function renderField(f, obj, ctx){
           }
           alert(n ? trDate(prev.date)+' tarihli listeden '+n+' ilaç getirildi.' : 'Getirilecek ilaç yok (hepsi kesilmiş, süresi dolmuş veya zaten listede).');
           ctx.changed(); ctx.rerender(); }})));
+      try{ ordBtnColor(g.querySelector('.ordbtns')); }catch(e){}
       return wrap(f, g);
     }
     case 'intrisk': {
@@ -8186,11 +8197,15 @@ function nimgGo(f){
     if(sh){ sh.scrollIntoView({block:'start'}); window.scrollBy(0, -70); const box = sh.nextElementSibling || sh; box.classList.add('flash'); setTimeout(() => box.classList.remove('flash'), 1800); } }, 60);
 }
 function setTab(id){ S.tab = id; renderMain(); renderIdx(); saveUI(); window.scrollTo(0, 0); }
+function tabCol(i){ const hue = Math.round((i * 137.5) % 360); return {bg:'hsl('+hue+' 75% 94%)', bd:'hsl('+hue+' 55% 62%)', st:'--tb:hsl('+hue+' 75% 94%);--tbb:hsl('+hue+' 55% 62%)'}; }
+/* order şablon düğmeleri: ilaç grubu renkleriyle aynı açık tonlar */
+const ORDBTN_COL = [[/İlaç ekle/, 'dig'], [/Antibiyotik/, 'abx'], [/Antiepileptik/, 'dig'], [/KOAH/, 'dig'], [/Sedasyon/, 'dig'], [/Vazopressör/, 'dig'], [/Mayi \/ elektrolit|Elektrolit/, 'ele'], [/Kan ürünü/, 'kan'], [/Vitamin \/ hormon/, 'dig'], [/Direktif/, 'dir'], [/Tedavi matrisi/, 'x1'], [/Şablon ekle/, 'x2'], [/Devamlı ilaç/, 'x3'], [/Eski order/, 'x4'], [/Otomatik replasman/, 'x5'], [/Geri al/, 'x6'], [/Üstü çizili|pasifleri sil/, 'x7'], [/Toplu sil/, 'x7'], [/Order matrisi/, 'x1'], [/Dünden kopyala/, 'x8'], [/Profilaksi/, 'pro']];
+function ordBtnColor(box){ if(!box) return; for(const b of box.querySelectorAll('button')){ const t = b.textContent || ''; const m = ORDBTN_COL.find(([re]) => re.test(t)); if(m) b.classList.add('obc-'+m[1]); } }
 function tabBar(rec, p, cur){
   const bar = h('div', {class:'subtabs'}), B = {};
   for(const t of TABS){
     const dot = t.id==='all' ? null : h('i', {class:'d'}), ac = h('span', {class:'ac'});
-    B[t.id] = {dot, ac, btn:h('button', {type:'button', class:'stab'+(t.id===cur.id?' cur':'')+(t.id==='all'?' all':''), onclick:() => setTab(t.id)}, dot, t.n, ac)};
+    B[t.id] = {dot, ac, btn:h('button', {type:'button', class:'stab'+(t.id===cur.id?' cur':'')+(t.id==='all'?' all':''), style:tabCol(TABS.indexOf(t)).st, onclick:() => setTab(t.id)}, dot, t.n, ac)};
     bar.append(B[t.id].btn);
   }
   const upd = () => {
@@ -8539,7 +8554,7 @@ function renderIdx(){
     el.append(h('h2', {text:'Sekmeler'}));
     const go = id => e => { e.preventDefault(); const t = document.getElementById('sec-'+id); if(t) t.scrollIntoView({behavior:'smooth', block:'start'}); };
     TABS.forEach((t, ti) => {
-      const hue = Math.round((ti * 137.5) % 360), st = '--tb:hsl('+hue+' 75% 94%);--tbb:hsl('+hue+' 55% 62%)';
+      const st = tabCol(ti).st;
       el.append(h('a', {href:'#', 'data-tab':t.id, class:t.id===S.tab?'cur':null, style:st, onclick:e => { e.preventDefault(); setTab(t.id); }}, h('i'), t.n));
       if(t.id === S.tab && t.id !== 'all') for(const id of t.ids||[]){ const s = LAYOUT.find(x => x.id === id); if(!s) continue;
         el.append(h('a', {href:'#sec-'+id, 'data-sec':id, class:'sub', style:st, onclick:go(id)}, h('i'), s.title.replace(/ — .*/,''))); }
