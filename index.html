@@ -213,7 +213,7 @@ textarea{resize:vertical;min-height:34px;display:block}
 .okendi{display:inline-block;margin-left:6px;font-style:normal;font-size:10.5px;font-weight:700;color:#7a4b00;background:#fff3d6;border:1px solid #f0c76b;border-radius:9px;padding:0 6px;white-space:nowrap}
 .ordr.sel{background:#fdeaea}.ordselbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#fff7f7;border:1px solid #f0c9c9;border-radius:7px;margin:6px 0}
 .kendil{display:flex;flex-direction:column;gap:4px;max-height:55vh;overflow:auto;margin:6px 0}.kendir{display:flex;gap:8px;align-items:center;padding:4px 6px;border:1px solid var(--line);border-radius:6px}.kendir.dis{opacity:.55}.kendir b{flex:1}
-.tasrow{font-size:12.5px;color:#0f5e5c;background:#e6f4f3;border:1px solid var(--teal);border-radius:6px;padding:4px 9px;margin-bottom:4px;display:flex;gap:10px;align-items:center}
+.f.cg-w{background:#e8f1ff;box-shadow:inset 3px 0 0 #7aa7e6;border-radius:6px}.f.cg-r{background:#ffecec;box-shadow:inset 3px 0 0 #e69090;border-radius:6px}.f.cg-p{background:#f3ecff;box-shadow:inset 3px 0 0 #a98be0;border-radius:6px}.f.cg-w,.f.cg-r,.f.cg-p{padding:2px 3px}.abn.cg-w{box-shadow:inset 0 -3px 0 #7aa7e6}.abn.cg-r{box-shadow:inset 0 -3px 0 #e69090}.abn.cg-p{box-shadow:inset 0 -3px 0 #a98be0}.mspg h4{margin:10px 0 4px;font-size:12.5px;color:#7a1f1f;text-transform:uppercase;letter-spacing:.03em}.mspl{display:flex;flex-direction:column;gap:3px}.mspr{font-size:13px;padding:4px 9px;border-radius:6px;background:#fff6f6;border:1px solid #f1d1d1;border-left:4px solid #e57373}.mspr.lo{background:#f2f7ff;border-color:#cfe0f7;border-left-color:#5b8fd6}.mspr.far{font-weight:700;border-left-color:#c62828}.mspr.note{background:#fbfaf3;border-color:#ece6c6;border-left-color:#c9b458}.mspr.cg-w{border-left-color:#7aa7e6}.mspr.cg-r{border-left-color:#e69090}.mspr.cg-p{border-left-color:#a98be0}.mspf{margin-top:12px}.ptl{paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-linejoin:round;font-weight:600;pointer-events:none}.tascd{color:#5b8f8d;font-size:11px;margin-left:auto;white-space:nowrap}.tasrow{font-size:12.5px;color:#0f5e5c;background:#e6f4f3;border:1px solid var(--teal);border-radius:6px;padding:4px 9px;margin-bottom:4px;display:flex;gap:10px;align-items:center}
 .ordgh{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:6px 8px 3px;color:#445}.ordgh .ogc{width:10px;height:10px;border-radius:3px;background:#9aa5b1}
 .ordr.cat-abx{box-shadow:inset 4px 0 0 #c62828}.ordr.cat-abx .oa b{color:#c62828}.ordgh.cat-abx{color:#c62828}.ordgh.cat-abx .ogc{background:#c62828}
 .ordr.cat-kan{box-shadow:inset 4px 0 0 #ff1744;background:#fff3f5}.ordr.cat-kan .oa b{color:#ff1744}.ordgh.cat-kan{color:#ff1744}.ordgh.cat-kan .ogc{background:#ff1744}
@@ -712,8 +712,10 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '15.4';
+const VER = '15.6';
 const VERSIONS = [
+  ['15.6', '14.12.2026', ['Yeni “Müspet” sekmesi (en sonda): anormal tahliller (değer, ↑↓, referans, önceki değer), pozitif / sınırda PCR-seroloji-antijen sonuçları, fizik muayenedeki patolojik bulgular ve muayene notları, sistem değerlendirmelerinde normal dışı işaretlenen bulgular, kültür üremeleri ve kritik uyarılar tek özette; kopyalanabilir', 'Grafiklerde her noktanın yanında küçük değer etiketi (trend grafiği Tip A / Tip B, AFR tüm yatış ve son 14 gün grafiği); etiketler çakışmayacak şekilde üstte / altta / yanda yerleşir, sığmayan gizlenir', 'Hemogram: beyaz küre (WBC ve formül) mavi, kırmızı küre (RBC, Hb, Hct, indeksler) kırmızı, trombosit (PLT, MPV, plateletkrit, PDW) mor arka planla ayrıldı ve gruplar bir arada sıralandı; patolojik tahlil etiketlerinde de aynı renk çizgisi']],
+  ['15.5', '14.12.2026', ['“📅 Bugünün izlemi kendiliğinden açıldı / veriler taşındı” bilgi uyarısı 10 saniye sonra kendiliğinden onaylanır (geri sayım gösterilir; “Tamam” ile hemen kapanır)', 'JSON yükle / birleştir: hastanın yatış durumu (yatıyor / taburcu-arşiv / eksitus) dosyadan doğru aktarılır — en güncel durum esas alınır; dosyada taburcu olan hasta burada yatan görünmez, taburcudan sonra yeniden yatışı / yeni gün kaydı olan hasta aktif kalır; aynı yatakta birden çok aktif hasta kalırsa eski görünen hastanın arşive alınması onayla sorulur; sonuçta taburcu edilen / yeniden aktif edilen / yatan hasta sayısı bildirilir', 'Durum değişikliklerine (taburcu, arşivden çıkarma, eksitus, yeni hasta) zaman damgası eklendi']],
   ['15.4', '14.12.2026', ['Enfeksiyon: “🗑 Kültürleri toplu sil” — kültürler işaretlenip tek seferde silinir (tümünü seç; önceki günlerdeki aynı kayıtlar da silinebilir; şifre ile onay)', 'Enfeksiyon: “AFR / enfeksiyon belirteçleri” bölümünün sağında tüm AFR’lerin (WBC, CRP, PCT, sedim, ferritin, nötrofil %, laktat, ateş) son 14 günlük seyri tek grafikte; kültürler dikey çizgi (kırmızı = üreme); tıklayınca tüm yatış grafiği açılır']],
   ['15.3', '11.12.2026', ['Uzun vadeli testler (üst solunum yolu PCR paneli, seroloji ve antijen testleri — hepatit / HIV, viral, bakteriyel / zoonoz, idrar / fungal antijen, tropikal / paraziter, immünoloji): bugün çalışılmadıysa son sonuç her gün aktif gösterilir (tarihiyle; gizlenmez); PCR özeti son panelden; son sonuç pozitifse kırmızı yanıp sönme sürer', 'Kan grubu: Hematoloji sekmesinde (hasta düzeyinde kalıcı, her gün görünür); e-Dosya PDF’indeki “Kan Grubu: … RH Tayini: Rh (…)” satırından kendiliğinden alınır']],
   ['15.2', '11.12.2026', ['Üst solunum yolu PCR paneli: pozitif testlerin kutusu kırmızı ve çevresinde yanıp sönen kırmızı ışık; PCR özeti pozitifse o da yanıp söner']],
@@ -2805,6 +2807,19 @@ function seriesOf(rec, src, k, days){
   for(const r of daysOf(rec.pid)) if(r.date >= start && r.date <= end){ const v = num(getAt(r, src, k)); if(!isNaN(v)) out.push({d:r.date, v}); }
   return out;
 }
+/* grafiklerde her noktanın yanında küçük değer etiketi — çakışmayı önleyerek (üst / alt / sağ / sol) yerleştirilir */
+function ptLabels(svg, pts, o){
+  o = o || {}; const NS = 'http://www.w3.org/2000/svg', B = o.boxes || [], fs = o.fs || 9, top = o.top || 0, bot = o.bot || 1e9, W = o.W || 1e9;
+  const hit = b => B.some(q => b.x < q.x + q.w && b.x + b.w > q.x && b.y < q.y + q.h && b.y + b.h > q.y);
+  for(const p of pts){ const t = String(p.t), w = t.length*fs*0.58 + 2, hh = fs + 1;
+    for(const [dx, dy, an] of [[0, -6, 'middle'], [0, fs + 6, 'middle'], [6, fs*0.35, 'start'], [-6, fs*0.35, 'end']]){
+      const x0 = an === 'middle' ? p.x - w/2 : an === 'start' ? p.x + dx : p.x + dx - w, yb = p.y + dy, b = {x:x0, y:yb - fs + 1, w, h:hh};
+      if(b.y < top || b.y + b.h > bot || b.x < 0 || b.x + b.w > W || hit(b)) continue;
+      B.push(b); const e = document.createElementNS(NS, 'text');
+      for(const [k, v] of Object.entries({x:an === 'middle' ? p.x : p.x + dx, y:yb, 'text-anchor':an, 'font-size':fs, fill:p.col || '#33475b', class:'ptl'})) e.setAttribute(k, v);
+      e.textContent = t; svg.append(e); break; } }
+  return B;
+}
 function openTrend(rec, src, k, title, unit, band){
   const ctx_p = () => S.patients.find(x => x.id === rec.pid) || null;
   const D = 14, S1 = seriesOf(rec, src, k, D);
@@ -2845,11 +2860,14 @@ function openTrend(rec, src, k, title, unit, band){
       if(S1.length > 1) svg.append(el('polyline', {points:S1.map(p => X(p.d)+','+Y(p.v)).join(' '), class:'ln'}));
       for(const p of S1){ const c = el('circle', {cx:X(p.d), cy:Y(p.v), r:4, class:'pt'}); c.append(el('title', {}, trDate(p.d)+': '+fx2(p.v))); svg.append(c); }
       if(S1.length){
-        const mark = (p, cls, lab, dy) => { svg.append(el('circle', {cx:X(p.d), cy:Y(p.v), r:6.5, class:'mk '+cls})); const x = X(p.d), an = x > W-pr-40 ? 'end' : x < pl+40 ? 'start' : 'middle'; svg.append(el('text', {x:an==='end'?x+6:an==='start'?x-6:x, y:Y(p.v)+dy, 'text-anchor':an, class:'ml '+cls}, lab+' '+fx2(p.v))); };
+        const PB = [], MK = new Set();
+        const mark = (p, cls, lab, dy) => { MK.add(p); svg.append(el('circle', {cx:X(p.d), cy:Y(p.v), r:6.5, class:'mk '+cls})); const x = X(p.d), an = x > W-pr-40 ? 'end' : x < pl+40 ? 'start' : 'middle'; const t = lab+' '+fx2(p.v), w = t.length*6.6;
+          PB.push({x:an === 'middle' ? x - w/2 : an === 'end' ? x + 6 - w : x - 6, y:Y(p.v)+dy-11, w, h:13}); svg.append(el('text', {x:an==='end'?x+6:an==='start'?x-6:x, y:Y(p.v)+dy, 'text-anchor':an, class:'ml '+cls}, t)); };
         const same = (a, b) => a && b && a.d === b.d && a.v === b.v;
         if(!same(mx, last)) mark(mx, 'mx', 'maks', -11);
         if(!same(mn, last) && !same(mn, mx)) mark(mn, 'mn', 'min', 19);
         mark(last, 'last', 'son', Y(last.v) < pt+20 ? 19 : -11);
+        ptLabels(svg, S1.filter(p => ![...MK].some(m => same(m, p))).map(p => ({x:X(p.d), y:Y(p.v), t:fx2(p.v)})), {boxes:PB, fs:10, top:2, bot:H-pb, W});
       }
       body.append(svg);
       if(B) body.append(h('div', {class:'hint', text:multi ? 'Nokta ve çizgi: günün son ölçümü. Dikey çubuk: aynı gün içindeki birden çok ölçümün en düşük–en yüksek aralığı.' : 'Nokta ve çizgi: anlık değer. Dikey çubuk: o günün 24 saatlik en düşük–en yüksek aralığı.'}));
@@ -2876,6 +2894,7 @@ function openTrend(rec, src, k, title, unit, band){
       P.forEach((p, i) => { const x = X(i); svg.append(el('line', {x1:x, x2:x, y1:H-pb, y2:H-pb+4, class:'tk'}));
         if(i % every === 0 || i === P.length-1){ svg.append(el('text', {x, y:H-pb+15, 'text-anchor':'middle', class:'ax'}, String(i+1))); svg.append(el('text', {x, y:H-pb+27, 'text-anchor':'middle', class:'ax sm'}, trDate(p.d).slice(0,5))); } });
       if(P.length > 1) svg.append(el('polyline', {points:P.map((p, i) => X(i)+','+Y(p.v)).join(' '), class:'ln'}));
+      ptLabels(svg, P.map((p, i) => ({x:X(i), y:Y(p.v), t:fx2(p.v)})), {fs:10, top:2, bot:H-pb, W});
       P.forEach((p, i) => { const c = el('circle', {cx:X(i), cy:Y(p.v), r:4, class:'pt'}); c.append(el('title', {}, (i+1)+'. tetkik — '+trDate(p.d)+(p.n > 1 ? ' ('+p.j+'/'+p.n+')' : '')+': '+fx2(p.v))); svg.append(c); });
       const ref = refOf(k, ctx_p()); if(ref) for(const rv of ref) if(rv > lo && rv < hi) svg.append(el('line', {x1:pl, x2:W-pr, y1:Y(rv), y2:Y(rv), class:'refl'}));
       const last = P[P.length-1], mn = P.reduce((a, b) => b.v < a.v ? b : a), mx = P.reduce((a, b) => b.v > a.v ? b : a);
@@ -4533,7 +4552,7 @@ const SECS = [
   {grp:'Tetkik ve destek tedaviler'},
   {id:'lab', title:'Tahlil sonuçları', fields:[
     {k:'biy', t:'ta', l:'Biyokimya', rows:2, parse:1, ph:'Laboratuvar sisteminden kopyalayıp yapıştırın — değerler aşağıdaki alanlara kendiliğinden dağıtılır'},
-    {k:'hpan', t:'grp', one:1, l:'Hemogram', fields:[{k:'wbc', t:'num', l:'WBC', u:'×10³/µL', w:'xs', ref:'afr'},{k:'rbc', t:'num', l:'RBC', u:'×10⁶/µL', w:'xs'},{k:'hb', t:'num', l:'Hb', u:'g/dL', w:'xs', nn:1},{k:'hct', t:'num', l:'Hct', u:'%', w:'xs', nn:1},{k:'mcv', t:'num', l:'MCV', u:'fL', w:'xs'},{k:'mch', t:'num', l:'MCH', u:'pg', w:'xs'},{k:'mchc', t:'num', l:'MCHC', u:'g/dL', w:'xs'},{k:'rdw', t:'num', l:'RDW', u:'%', w:'xs'},{k:'plt', t:'num', l:'PLT', u:'×10³/µL', w:'xs', ref:'trf'},{k:'mpv', t:'num', l:'MPV', u:'fL', w:'xs'},{k:'pctt', t:'num', l:'PCT', u:'%', w:'xs'},{k:'pdw', t:'num', l:'PDW', u:'%', w:'xs'},{k:'notrn', t:'num', l:'Nötrofil #', u:'×10³/µL', w:'xs'},{k:'notr', t:'num', l:'Nötrofil %', u:'%', w:'xs', nn:1},{k:'lenf', t:'num', l:'Lenfosit #', u:'×10³/µL', w:'xs'},{k:'lenfp', t:'num', l:'Lenfosit %', u:'%', w:'xs'},{k:'mono', t:'num', l:'Monosit #', u:'×10³/µL', w:'xs'},{k:'monop', t:'num', l:'Monosit %', u:'%', w:'xs'},{k:'eoz', t:'num', l:'Eozinofil #', u:'×10³/µL', w:'xs'},{k:'eozp', t:'num', l:'Eozinofil %', u:'%', w:'xs'},{k:'bazo', t:'num', l:'Bazofil #', u:'×10³/µL', w:'xs'},{k:'bazop', t:'num', l:'Bazofil %', u:'%', w:'xs'}]},
+    {k:'hpan', t:'grp', one:1, l:'Hemogram', hint:'Renk: mavi = beyaz küre (WBC ve lökosit formülü) · kırmızı = kırmızı küre (RBC, Hb, Hct, eritrosit indeksleri) · mor = trombosit (PLT, MPV, plateletkrit, PDW)', fields:[{k:'wbc', t:'num', l:'WBC', u:'×10³/µL', w:'xs', ref:'afr', cg:'w'},{k:'notrn', t:'num', l:'Nötrofil #', u:'×10³/µL', w:'xs', cg:'w'},{k:'notr', t:'num', l:'Nötrofil %', u:'%', w:'xs', nn:1, cg:'w'},{k:'lenf', t:'num', l:'Lenfosit #', u:'×10³/µL', w:'xs', cg:'w'},{k:'lenfp', t:'num', l:'Lenfosit %', u:'%', w:'xs', cg:'w'},{k:'mono', t:'num', l:'Monosit #', u:'×10³/µL', w:'xs', cg:'w'},{k:'monop', t:'num', l:'Monosit %', u:'%', w:'xs', cg:'w'},{k:'eoz', t:'num', l:'Eozinofil #', u:'×10³/µL', w:'xs', cg:'w'},{k:'eozp', t:'num', l:'Eozinofil %', u:'%', w:'xs', cg:'w'},{k:'bazo', t:'num', l:'Bazofil #', u:'×10³/µL', w:'xs', cg:'w'},{k:'bazop', t:'num', l:'Bazofil %', u:'%', w:'xs', cg:'w'},{k:'rbc', t:'num', l:'RBC', u:'×10⁶/µL', w:'xs', cg:'r'},{k:'hb', t:'num', l:'Hb', u:'g/dL', w:'xs', nn:1, cg:'r'},{k:'hct', t:'num', l:'Hct', u:'%', w:'xs', nn:1, cg:'r'},{k:'mcv', t:'num', l:'MCV', u:'fL', w:'xs', cg:'r'},{k:'mch', t:'num', l:'MCH', u:'pg', w:'xs', cg:'r'},{k:'mchc', t:'num', l:'MCHC', u:'g/dL', w:'xs', cg:'r'},{k:'rdw', t:'num', l:'RDW', u:'%', w:'xs', cg:'r'},{k:'plt', t:'num', l:'PLT', u:'×10³/µL', w:'xs', ref:'trf', cg:'p'},{k:'mpv', t:'num', l:'MPV', u:'fL', w:'xs', cg:'p'},{k:'pctt', t:'num', l:'PCT', u:'%', w:'xs', cg:'p'},{k:'pdw', t:'num', l:'PDW', u:'%', w:'xs', cg:'p'}]},
     {k:'hkoa', t:'grp', one:1, l:'Koagülasyon', fields:[{k:'pt', t:'num', l:'PT', u:'sn', w:'xs'},{k:'inr', t:'num', l:'INR', w:'xs', ref:'trf'},{k:'aptt', t:'num', l:'aPTT', u:'sn', w:'xs'},{k:'fib', t:'num', l:'Fibrinojen', u:'mg/dL', w:'xs', nn:1},{k:'dd', t:'num', l:'D-dimer', w:'xs', nn:1}]},
     {k:'hane', t:'grp', one:1, l:'Anemi paneli', fields:[{k:'ret', t:'num', l:'Retikülosit', u:'%', w:'xs'},{k:'fer', t:'num', l:'Ferritin', u:'ng/mL', w:'xs', ref:'afr'},{k:'fe', t:'num', l:'Demir', u:'µg/dL', w:'xs'},{k:'tdbk', t:'num', l:'TDBK', u:'µg/dL', w:'xs'},{k:'tsat', t:'num', l:'Transferrin sat.', u:'%', w:'xs'},{k:'b12', t:'num', l:'B12 vitamini', u:'pg/mL', w:'xs'},{k:'fol', t:'num', l:'Folat', u:'ng/mL', w:'xs'}]},
     {k:'kgr', t:'kangrp', l:'Kan grubu', nn:1},
@@ -6437,7 +6456,7 @@ function wrap(f, ...ctl){
     lab = h('div', {class:'fl', text:f.l, title: found.length ? found.map(k => k+': '+ABBR[k]).join('\n') : null});
     if(SHOW_ABBR){ const nw = found.filter(k => !SHOW_ABBR.has(k)); nw.forEach(k => SHOW_ABBR.add(k)); if(nw.length) ab = h('div', {class:'abbr', text:nw.map(k => k+' = '+ABBR[k]).join(' · ')}); }
   }
-  return h('div', {class:'f t-'+f.t+(f.w?' w-'+f.w:'')+(f.full?' full':'')}, lab, ab, ctl, f.hint ? h('div',{class:'hint',text:f.hint}) : null);
+  return h('div', {class:'f t-'+f.t+(f.w?' w-'+f.w:'')+(f.full?' full':'')+((f.cg || (f.t === 'num' && HCG[f.k])) ? ' cg-'+(f.cg || HCG[f.k]) : '')}, lab, ab, ctl, f.hint ? h('div',{class:'hint',text:f.hint}) : null);
 }
 function renderFields(fields, obj, ctx){
   const w = h('div', {class:'fields'});
@@ -6771,7 +6790,7 @@ function renderField(f, obj, ctx){
       const eks = () => {
         if(p.eks){ if(!confirm('Eksitus kaydı ('+trDate(p.eks.tarih)+' '+(p.eks.saat||'')+') geri alınsın mı?')) return; delete p.eks; const x = L[L.length-1]; if(x && x.sonuc === 'Eksitus') x.sonuc = 'ROSC'; touchP(p); ctx.changed(); ctx.rerender(); return; }
         if(!confirm('Hasta eksitus olarak kaydedilecek ('+trDate(d0)+' '+hm()+'). Devam edilsin mi?')) return;
-        p.eks = {tarih:d0, saat:hm()}; const x = L[L.length-1]; if(x) x.sonuc = 'Eksitus'; touchP(p); ctx.changed(); bedToast('Eksitus kaydedildi'); ctx.rerender(); };
+        p.eks = {tarih:d0, saat:hm()}; stStamp(p); const x = L[L.length-1]; if(x) x.sonuc = 'Eksitus'; touchP(p); ctx.changed(); bedToast('Eksitus kaydedildi'); ctx.rerender(); };
       const delA = x => { if(!delOK('Arrest kaydı silinecek: '+trDate(x._r.date)+(x.saat ? ' '+x.saat : '')+(x.rit ? ' '+x.rit : ''))) return;
         const LL = x._r.data.arr.list, ix = LL.indexOf(x._o); if(ix >= 0) LL.splice(ix, 1);
         if(x._o.sonuc === 'Eksitus' && p.eks && p.eks.tarih === x._r.date && confirm('Bu arrest eksitusla sonuçlanmıştı. Eksitus kaydı da geri alınsın mı?')){ delete p.eks; touchP(p); }
@@ -8189,10 +8208,11 @@ const TABS = [
   {id:'oz', n:'Özet & devir', ids:['dvr'], ozet:1},
   {id:'notlar', n:'Toplam notlar', notes:1},
   {id:'deg', n:'Değişim', deg:1},
-  {id:'all', n:'Tümü (tek sayfa)'}
+  {id:'all', n:'Tümü (tek sayfa)'},
+  {id:'msp', n:'Müspet', msp:1}
 ];
 function tabStat(t, rec){
-  if(t.id === 'all' || t.deg || t.car) return '';
+  if(t.id === 'all' || t.deg || t.car || t.msp) return '';
   if(t.img) return (((rec.data.img||{}).list)||[]).length ? 'full' : '';
   if(t.dx){ const pp = S.patients.find(x => x.id === rec.pid); return pp && dxOf(pp).length ? 'full' : ''; }
   if(t.notes){ const tn = rec.data.tabnot || {}; return TABS.some(x => hasData(tn[x.id])) ? 'full' : ''; }
@@ -8242,6 +8262,7 @@ function tabBar(rec, p, cur){
   upd(); CALCS.push({el:bar, upd}); return bar;
 }
 /* günün referans dışı tahlilleri */
+const HCG = {wbc:'w',notrn:'w',notr:'w',lenf:'w',lenfp:'w',mono:'w',monop:'w',eoz:'w',eozp:'w',bazo:'w',bazop:'w',rbc:'r',hb:'r',hct:'r',mcv:'r',mch:'r',mchc:'r',rdw:'r',plt:'p',mpv:'p',pctt:'p',pdw:'p'};
 const ABN_ORDER = [['lab','hb','Hb','g/dL'],['lab','hct','Hct','%'],['lab','rbc','RBC','×10⁶/µL'],['lab','mcv','MCV','fL'],['lab','rdw','RDW','%'],['afr','wbc','WBC','×10³/µL'],['lab','notr','Nötrofil %','%'],['lab','notrn','Nötrofil #','×10³/µL'],['lab','lenf','Lenfosit #','×10³/µL'],['trf','plt','PLT','×10³/µL'],['lab','pt','PT','sn'],['trf','inr','INR',''],['lab','aptt','aPTT','sn'],['lab','fib','Fibrinojen','mg/dL'],['lab','dd','D-dimer',''],
   ['lab','kre','Kreatinin','mg/dL'],['lab','ure','Üre','mg/dL'],['lab','na','Na','mmol/L'],['lab','k','K','mmol/L'],['lab','cl','Cl','mmol/L'],['lab','ca','Ca','mg/dL'],['lab','mg','Mg','mg/dL'],['lab','fos','Fosfor','mg/dL'],
   ['lab','glu','Glukoz','mg/dL'],['lab','alb','Albümin','g/dL'],['lab','tbil','T. bilirubin','mg/dL'],['lab','dbil','D. bilirubin','mg/dL'],['lab','ret','Retikülosit','%'],['lab','fe','Demir','µg/dL'],['lab','tdbk','TDBK','µg/dL'],['lab','tsat','Transferrin sat.','%'],['lab','b12','B12','pg/mL'],['lab','fol','Folat','ng/mL'],['lab','ast','AST','U/L'],['lab','alt','ALT','U/L'],['lab','ldh','LDH','U/L'],
@@ -8273,11 +8294,11 @@ function alertStrip(rec, p){
     box.style.display = '';
     box.classList.toggle('hasbad', al.some(a => a.lvl === 'bad'));
     if(tas) box.append(h('div', {class:'tasrow'}, (rec.data._autoNew ? '📅 Bugünün izlemi kendiliğinden açıldı — ' : '↪ ')+'Muayene ve sekme verileri '+trDate(rec.data._tas)+' tarihli kayıttan bu güne taşındı — değişenleri güncelleyin. (Vital, tahlil, olay kayıtları, vizit notları, günün planı ve devir taşınmaz.)',
-      h('button', {type:'button', class:'linkbtn', text:'Tamam', onclick:() => { rec.data._tasOk = true; touchD(rec); sig = null; upd(); }})));
+      h('button', {type:'button', class:'linkbtn', text:'Tamam', onclick:() => { rec.data._tasOk = true; touchD(rec); sig = null; upd(); }}), tasCount(rec, () => { sig = null; upd(); })));
     const goLab = (src, k, ad, u) => { if(S.tab !== 'lab' && S.tab !== 'all') setTab('lab'); requestAnimationFrame(() => { const s2 = document.getElementById('sec-lab'); if(s2) s2.scrollIntoView({behavior:'smooth', block:'start'}); }); };
     if(ab.length){
       const row = h('div', {class:'abnrow'}, h('b', {text:'Patolojik tahliller · '+trDate(rec.date).slice(0,5)+' ('+ab.length+')'}));
-      for(const a of ab) row.append(h('button', {type:'button', class:'abn '+a.fl+(a.far?' far':''),
+      for(const a of ab) row.append(h('button', {type:'button', class:'abn '+a.fl+(a.far?' far':'')+(HCG[a.k]?' cg-'+HCG[a.k]:''),
         title:'Referans: '+fx2(a.ref[0])+' – '+fx2(a.ref[1])+(a.u?' '+a.u:'')+(a.pv ? '\nÖnceki ('+trDate(a.pv.date)+'): '+fx2(a.pv.v) : '')+'\nTıklayın: son 14 günün grafiği',
         onclick:() => openTrend(rec, a.src, a.k, a.ad, a.u)},
         h('span', {class:'an', text:a.ad+' '}), h('b', {text:fx2(a.v)}), h('span', {class:'af', text:a.fl==='hi'?' H':' L'}), a.tr ? h('span', {class:'at', title:'önceki güne göre', text:' '+a.tr}) : null));
@@ -8347,6 +8368,16 @@ function renderTop(){
     h('button', {type:'button', title:'Sürüm / revizyon notları', text:'v'+VER, onclick:openVersions}),
     h('button', {type:'button', class:'updbtn', title:'Güncelleme not defteri: istek / düzeltme notlarınız ve sürüm notları', text:'📒 Güncelleme not defteri', onclick:openUpd}));
 }
+/* bilgi uyarıları 10 sn sonra kendiliğinden onaylanır */
+const TAS_T = new Map(), TAS_SEC = 10;
+function tasCount(rec, done){
+  const sp = h('small', {class:'tascd'}); let t0 = TAS_T.get(rec.key);
+  if(!t0){ t0 = Date.now(); TAS_T.set(rec.key, t0);
+    setTimeout(() => { TAS_T.delete(rec.key); if(rec.data._tasOk) return; rec.data._tasOk = true; touchD(rec); try{ done(); }catch(e){} }, TAS_SEC*1000); }
+  const tick = () => { const k = Math.max(0, TAS_SEC - Math.floor((Date.now() - t0)/1000)); sp.textContent = k+' sn sonra otomatik onaylanır'; if(k > 0 && (sp.isConnected || Date.now() - t0 < 1500)) setTimeout(tick, 1000); };
+  tick(); return sp;
+}
+const stStamp = p => { p.stT = new Date().toISOString(); };
 function bedNo(p){ const n = parseInt(p.yatak, 10); return isNaN(n) ? 9999 : n; }
 function renderBeds(){
   const el = $('#beds'); el.innerHTML = '';
@@ -8416,7 +8447,7 @@ function moveBed(pid, target){
 function addPatient(){
   const used = new Set(S.patients.filter(p => p.aktif !== false).map(p => String(p.yatak)));
   let n = 1; while(used.has(String(n))) n++;
-  const p = {id:uid(), aktif:true, yatak:String(n), ad:'', yatis:today()};
+  const p = {id:uid(), aktif:true, yatak:String(n), ad:'', yatis:today(), stT:new Date().toISOString()};
   S.patients.push(p); S.pid = p.id; S.date = today(); touchP(p); renderAll();
 }
 /* ---------- Toplam vizit notları: tüm yataklar, düne göre değişimler, notlar, asistan için yapılacaklar ---------- */
@@ -8618,7 +8649,7 @@ function renderMain(){
       h('span', {class:'car', text:pOpen?'▾':'▸'}), 'Hasta bilgileri', pOpen ? null : h('span', {class:'psum', text:psum.join(' · ')}), h('span', {style:'flex:1'}),
       h('button', {type:'button', class:'linkbtn epib', text:'🏁 Taburcu et + epikriz', title:'Tüm kayıtlardan epikriz oluşturur (TXT + JSON, anonim ad, tam protokol no), indirir ve hastayı arşive kaldırır', onclick:() => taburcuEpikriz(p)}),
       h('button', {type:'button', class:'linkbtn', text:p.aktif===false?'Arşivden çıkar':'Taburcu / arşivle', onclick:() => {
-        p.aktif = p.aktif === false; if(p.aktif === false) p.arsT = today(); else delete p.arsT; touchP(p); renderAll(); }}),
+        p.aktif = p.aktif === false; if(p.aktif === false) p.arsT = today(); else delete p.arsT; stStamp(p); touchP(p); renderAll(); }}),
       h('button', {type:'button', class:'linkbtn', style:'color:var(--bad)', text:'Hastayı sil', onclick:() => {
         const n = daysOf(p.id).length;
         if(!delOK('Yatak '+(p.yatak||'—')+' hastası ve '+n+' günlük kaydı kalıcı olarak silinecek. Bu işlem geri alınamaz.')) return;
@@ -8776,6 +8807,9 @@ function renderMain(){
         h('div', {class:'body dxgrid'}, list.map(d => h('button', {type:'button', class:'dxb'+(sel.has(d)?' on':''), onclick:() => { if(sel.has(d)){ sel.delete(d); rejD(d); } else { sel.add(d); if(p.dxRej) p.dxRej = p.dxRej.filter(x => x !== d); } save(); }}, d)))));
     }
     el.append(vizitCard(rec)); tabNav(el, tab);
+  } else if(tab.msp){
+    el.append(mspCard(p, rec));
+    el.append(vizitCard(rec)); tabNav(el, tab);
   } else if(tab.deg){
     el.append(degCard(p, rec));
     el.append(vizitCard(rec)); tabNav(el, tab);
@@ -8787,7 +8821,7 @@ function renderMain(){
     el.append(vizitCard(rec)); tabNav(el, tab);
   } else if(tab.notes){
     const tn = () => rec.data.tabnot || (rec.data.tabnot = {});
-    const L = TABS.filter(t => !t.notes && !t.deg && !t.img && !t.car && t.id !== 'all');
+    const L = TABS.filter(t => !t.notes && !t.deg && !t.img && !t.car && !t.msp && t.id !== 'all');
     const list = h('div', {class:'body tnlist'}), msg = h('span', {class:'hint'});
     const nfill = () => L.filter(t => hasData(tn()[t.id])).length;
     const cnt = h('span', {class:'hint', style:'font-weight:400'});
@@ -10091,7 +10125,7 @@ function renderArchive(el){
       h('td', {class:'arcact', onclick:e => e.stopPropagation()},
         h('button', {type:'button', class:'btn sm pri', text:'Aç', onclick:() => open(p)}),
         h('button', {type:'button', class:'btn sm', text:'Epikriz', title:'Epikrizi TXT + JSON olarak yeniden indir', onclick:() => taburcuEpikriz(p)}),
-        p.aktif === false ? h('button', {type:'button', class:'btn sm', text:'Arşivden çıkar', title:'Hastayı yeniden yatan hastalar listesine alır', onclick:() => { p.aktif = true; delete p.arsT; touchP(p); renderAll(); bedToast('Hasta yeniden aktif listeye alındı'); }}) : null));
+        p.aktif === false ? h('button', {type:'button', class:'btn sm', text:'Arşivden çıkar', title:'Hastayı yeniden yatan hastalar listesine alır', onclick:() => { p.aktif = true; delete p.arsT; stStamp(p); touchP(p); renderAll(); bedToast('Hasta yeniden aktif listeye alındı'); }}) : null));
     bd.append(tr);
   }
   tb.append(bd); body.append(h('div', {class:'arcw'}, tb));
@@ -10312,7 +10346,7 @@ function afrSeries(p){
 function afrSvg(A, dates, S, ref, o){
       const W = o.W || 980, H = o.H || 390, L = o.L || 56, R = 20, T = o.T || 34, B = o.B || 46, fs = o.fs || 11, iw = W - L - R, ih = H - T - B;
       const xi = d => L + (dates.length === 1 ? iw/2 : iw * dates.indexOf(d) / (dates.length - 1));
-      const ys = [];
+      const ys = [], LBL = [];
       for(const s of S){ const rf = ref(s); for(const pt of s.pts) ys.push(rf > 0 ? pt.v/rf : pt.v); }
       const lo = Math.max(0.05, Math.min(0.5, ...ys.filter(x => x > 0))), hi = Math.max(2, ...ys);
       const ly = v => Math.log10(Math.max(lo, v)), yy = v => T + ih - ih * (ly(v) - ly(lo)) / (ly(hi) - ly(lo));
@@ -10328,7 +10362,9 @@ function afrSvg(A, dates, S, ref, o){
         if(k.pos && !o.mini) svg.append(tx(x + 8, T + 8, (k.yer+': '+k.bak).slice(0, 34), {'font-size':fs-0.5, fill:'#c62828', 'font-weight':700})); }
       for(const s of S){ const rf = ref(s), P = s.pts.map(pt => [xi(pt.d), yy(rf > 0 ? pt.v/rf : pt.v), pt]);
         if(P.length > 1) svg.append(el('polyline', {points:P.map(q => q[0]+','+q[1]).join(' '), fill:'none', stroke:s.col, 'stroke-width':2}));
-        for(const [x, y, pt] of P){ const c = el('circle', {cx:x, cy:y, r:3.5, fill:s.col}); c.append(el('title', {}, [document.createTextNode(s.ad+' '+fx2(pt.v)+' '+s.u+' — '+trDate(pt.d)+(rf ? ' (×'+fx2(Math.round(pt.v/rf*10)/10)+' üst sınır)' : ''))])); svg.append(c); } }
+        LBL.push(...P.map(([x, y, pt]) => ({x, y, t:fx2(pt.v), col:s.col})));
+        for(const [x, y, pt] of P){ const c = el('circle', {cx:x, cy:y, r:o.mini ? 2.8 : 3.5, fill:s.col}); c.append(el('title', {}, [document.createTextNode(s.ad+' '+fx2(pt.v)+' '+s.u+' — '+trDate(pt.d)+(rf ? ' (×'+fx2(Math.round(pt.v/rf*10)/10)+' üst sınır)' : ''))])); svg.append(c); } }
+      ptLabels(svg, LBL, {fs:o.mini ? 8 : 9.5, top:o.mini ? 0 : 18, bot:H - B + 2, W});
       return svg;
 }
 /* Enfeksiyon sekmesi — AFR bölümünün sağında son 14 günlük mini grafik */
@@ -10472,7 +10508,7 @@ async function taburcuEpikriz(p){
           if(epiId(p)) J.patients.forEach(x => { x.barkod = p.barkod; if(p.hno) x.hno = p.hno; });
           download(new Blob(['﻿'+txt.replace(/\n/g, '\r\n')], {type:'text/plain;charset=utf-8'}), nm+'.txt');
           setTimeout(() => download(new Blob([JSON.stringify(J, null, 1)], {type:'application/json'}), nm+'.json'), 400);
-          if(st.ars){ p.aktif = false; p.arsT = st.tar; p.cikis = st.cikis; touchP(p); }
+          if(st.ars){ p.aktif = false; p.arsT = st.tar; p.cikis = st.cikis; stStamp(p); touchP(p); }
           api.close(); renderAll(); bedToast('🏁 Epikriz indirildi: '+nm+'.txt / .json'+(st.ars ? ' · hasta arşive kaldırıldı' : '')); }})));
   });
 }
@@ -10624,6 +10660,50 @@ function degList(p, rec){
     if(R.length) G.unshift({title:'Order', R}); }
   { const al = rec.data.alog || []; if(al.length) G.push({title:'Otomatik işlemler (bugün)', R:al.map(a => ({t:'add', l:a.s, n:a.t}))}); }
   return {prev, G};
+}
+/* ---------- Müspet: anormal tahliller, patolojik muayene ve bulgular — özet ---------- */
+function mspList(p, rec){
+  const G = [], add = (t, it) => { if(!it.length) return; G.push({t, it}); }, one = x => String(x || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  /* 1 — anormal tahliller */
+  try{ add('Anormal tahliller', abnLabs(rec, p).map(a => ({t:a.ad+' '+fx2(a.v)+(a.u ? ' '+a.u : '')+(a.fl === 'hi' ? ' ↑' : ' ↓')+(a.ref ? '  (ref. '+fx2(a.ref[0])+'–'+fx2(a.ref[1])+')' : '')+(a.pv ? '  önceki '+fx2(a.pv.v)+' '+a.tr : ''), c:(a.far ? 'far ' : '')+a.fl+(HCG[a.k] ? ' cg-'+HCG[a.k] : '')}))); }catch(e){}
+  /* 2 — pozitif / sınırda kalitatif sonuçlar (PCR, seroloji, antijen) */
+  { const L = rec.data.lab || {}, out = [];
+    for(const s0 of SECS) (function walk(F){ for(const f of F || []){ if(f.fields){ walk(f.fields); continue; } if(!f.k) continue; const o = f.ref ? (rec.data[f.ref] || {}) : (rec.data[s0.id] || {});
+      if(f.alarm){ const v = o[f.k], A = Array.isArray(v) ? v : hasData(v) ? [v] : []; if(A.includes(f.alarm)) out.push({t:(f.l || f.k)+': '+A.join(', '), c:'hi'}); }
+      if(f.ser){ const st = o[f.k+'_s']; if(st && /poz|sınır/i.test(st)) out.push({t:(f.l || f.k)+': '+st+(hasData(o[f.k]) ? ' ('+o[f.k]+')' : ''), c:/poz/i.test(st) ? 'hi' : ''}); } } })(s0.fields);
+    add('Pozitif / sınırda testler', out); }
+  /* 3 — fizik muayene: patolojik bulgular ve notlar */
+  { const fm = rec.data.fm || {}, out = [];
+    for(const st of WZ){ const o = fm[st.id] || {};
+      (function walk(F){ for(const f of F || []){ if(f.fields){ walk(f.fields); continue; } if(!f.k) continue; const v = o[f.k], A = Array.isArray(v) ? v : hasData(v) ? [v] : []; if(!A.length) continue;
+        if(f.dv !== undefined){ const D = [].concat(f.dv); if(A.some(x => !D.includes(x))) out.push({t:st.title+' — '+(f.l || f.k).replace(/^GKS — /, '')+': '+A.filter(x => !D.includes(x)).join(', '), c:'hi'}); }
+        else if((f.t === 'ta' || f.t === 'tx') && hasData(one(v))) out.push({t:st.title+' — not: '+one(v), c:'note'}); } })(st.fields); }
+    const g = gksOf(fm.a || {}); if(g && g.total < 15) out.unshift({t:'GKS '+g.text, c:g.total < 9 ? 'hi far' : 'hi'});
+    add('Fizik muayene — patolojik bulgular ve notlar', out); }
+  /* 4 — sistem değerlendirmelerinde normal dışı işaretlenen bulgular */
+  { const out = [];
+    for(const s0 of SECS){ if(s0.id === 'fm') continue; (function walk(F){ for(const f of F || []){ if(f.fields){ walk(f.fields); continue; } if(!f.k || f.dv === undefined) continue; const o = f.ref ? (rec.data[f.ref] || {}) : (rec.data[s0.id] || {});
+      if(f.showIf){ try{ if(!f.showIf(o, {rec, p, date:rec.date})) continue; }catch(e){ continue; } }
+      const v = o[f.k], A = Array.isArray(v) ? v : hasData(v) ? [v] : []; if(!A.length) continue; const D = [].concat(f.dv), bad = A.filter(x => !D.includes(x)); if(bad.length) out.push({t:s0.title+' — '+(f.l || f.k)+': '+bad.join(', '), c:''}); } })(s0.fields); }
+    add('Sistem değerlendirmesi — normal dışı bulgular', out); }
+  /* 5 — kültür üremeleri */
+  { const L = ((rec.data.kul || {}).list || []).filter(it => hasData(it.bak) && !/olmad|üreme\s*yok|steril|negatif/i.test(it.bak));
+    add('Kültür üremeleri', L.map(it => ({t:(it.tar ? trDate(it.tar)+' ' : '')+(shortSite(it.yer) || 'kültür')+': '+String(it.bak).trim()+(hasData(it.abr) ? ' — dirençli: '+one(it.abr) : ''), c:'hi'}))); }
+  /* 6 — kritik vital / akıllı uyarılar */
+  try{ add('Kritik uyarılar (vital ve diğer)', alertsOf(rec, p).filter(a => a.lvl === 'bad').map(a => ({t:a.text, c:'hi'}))); }catch(e){}
+  return G;
+}
+function mspCard(p, rec){
+  const G = mspList(p, rec), n = G.reduce((s, g) => s + g.it.length, 0), msg = h('span', {class:'hint'});
+  const sec = h('section', {class:'card', id:'sec-msp'}, h('h3', null, 'Müspet bulgular ', h('span', {class:'hint', style:'font-weight:400', text:'— '+trDate(rec.date)+' · '+n+' bulgu'})));
+  const body = h('div', {class:'body mspg'}); sec.append(body);
+  if(!n){ body.append(h('div', {class:'hint', text:'Bu gün için anormal tahlil, patolojik muayene bulgusu ya da normal dışı işaretlenmiş bulgu yok.'})); return sec; }
+  const txt = [];
+  for(const g of G){ body.append(h('h4', {text:g.t+' ('+g.it.length+')'})); txt.push(g.t+':');
+    body.append(h('div', {class:'mspl'}, g.it.map(x => { txt.push('- '+x.t); return h('div', {class:'mspr '+(x.c || '')}, x.t); }))); }
+  body.append(h('div', {class:'mspf'}, h('button', {type:'button', class:'btn', text:'📋 Müspet özeti kopyala', onclick:async () => { msg.textContent = (await copyText('MÜSPET BULGULAR — '+trDate(rec.date)+'\n'+txt.join('\n'))) ? ' Panoya kopyalandı.' : ' Kopyalanamadı.'; }}), msg,
+    h('div', {class:'hint', text:'Bu sekme yalnızca özet gösterir; değerler ilgili sekmelerden (Laboratuvar, Muayene akışı, sistem sekmeleri, Enfeksiyon) kendiliğinden gelir.'})));
+  return sec;
 }
 function degCard(p, rec){
   const {prev, G} = degList(p, rec), n = G.reduce((s, g) => s + g.R.length, 0);
@@ -10943,6 +11023,22 @@ function mergeVal(a, b, preferB){
   }
   return preferB ? b : a;
 }
+/* yatış durumu (yatıyor / taburcu-arşiv / eksitus) — birleştirmede en güncel durum esas alınır */
+/* kendiliğinden açılmış (_autoNew) ve elle veri girilmemiş gün, yatışın devam ettiğine kanıt sayılmaz */
+const realDay = r => !(r.data && r.data._autoNew) || leafN([r.data.vit, r.data.lab, r.data.afr, r.data.kgaz]) > 0;
+const lastD = p => { const D = daysOf(p.id); return D.length ? D[D.length - 1].date : ''; };
+const recency = p => [lastD(p), p.yatis || '', p.stT || ''].sort().pop() || '';
+function statOf(p, dates){ const ds = (dates || []).slice().sort();
+  return {akt:p.aktif !== false, t:p.stT || '', ars:p.arsT || '', last:ds[ds.length - 1] || '', f:{aktif:p.aktif, arsT:p.arsT, cikis:p.cikis, eks:p.eks, stT:p.stT}}; }
+function statWin(loc, inc){
+  if(loc.akt === inc.akt) return loc.t >= inc.t ? loc : inc;
+  if(loc.t && inc.t) return loc.t >= inc.t ? loc : inc;
+  const dc = loc.akt ? inc : loc, ac = loc.akt ? loc : inc, ref = (dc.t || '').slice(0, 10) || dc.ars;
+  if(ac.t && ref && ac.t.slice(0, 10) > ref) return ac;           /* taburcudan sonra yeniden yatış işaretlenmiş */
+  if(ref && ac.last && ac.last > ref) return ac;                     /* taburcu tarihinden sonra yeni gün kaydı var */
+  return dc;                                                         /* aksi hâlde taburcu / arşiv durumu korunur */
+}
+function applyStat(p, w){ for(const k of ['aktif','arsT','cikis','eks','stT']){ const v = w.f[k]; if(v === undefined) delete p[k]; else p[k] = clone(v); } }
 function patKey(p){ const n = x => String(x||'').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g,' ');
   return hasData(p.hno) ? 'no:'+n(p.hno) : hasData(p.barkod) ? 'bk:'+n(p.barkod) : hasData(p.ad) ? 'ad:'+n(p.ad)+'|'+(p.yatis||'') : null; }
 async function importArchives(files){
@@ -10950,14 +11046,17 @@ async function importArchives(files){
   for(const file of files){ try{ const d = JSON.parse(await file.text()); if(d && d.app === 'yb_gunluk_izlem' && Array.isArray(d.patients) && Array.isArray(d.days)) ins.push({name:file.name, d}); else alert(file.name+': YB Günlük İzlem veri dosyası değil, atlandı.'); }catch(e){ alert(file.name+' okunamadı: '+e.message); } }
   if(!ins.length) return;
   let np = 0, mp = 0, nd = 0, md = 0, notes = '';
-  const st = {pAdd:[], dAdd:[]};
+  const st = {pAdd:[], dAdd:[], dc:[], re:[]};
   if(!confirm(ins.length+' arşiv dosyası ('+ins.map(x => x.name).join(', ')+') bu bilgisayardaki verilerle akıllı olarak birleştirilecek: aynı hasta (kimlik / hasta no / ad + yatış) tek hastada toplanır, aynı gün kayıtlarında boş alanlar doldurulur, listeler (order, kültür, konsültasyon…) birleştirilir; çelişen değerlerde daha dolu kayıt esas alınır. Devam edilsin mi?')) return;
   for(const {d} of ins){
     const idMap = new Map();
     for(const p of d.patients.filter(p => p && typeof p.id === 'string')){
       let cur = S.patients.find(x => x.id === p.id); const k = patKey(p);
       if(!cur && k) cur = S.patients.find(x => patKey(x) === k);
-      if(cur){ idMap.set(p.id, cur.id); const m = mergeVal(cur, Object.assign({}, p, {id:cur.id}), leafN(p) > leafN(cur)); Object.assign(cur, m); dirty.p.add(cur.id); mp++; }
+      if(cur){ idMap.set(p.id, cur.id); const loc = statOf(cur, daysOf(cur.id).filter(realDay).map(r => r.date)), inc = statOf(p, d.days.filter(r => r && r.pid === p.id && r.data && realDay(r)).map(r => r.date));
+        const m = mergeVal(cur, Object.assign({}, p, {id:cur.id}), leafN(p) > leafN(cur)); Object.assign(cur, m);
+        const w = statWin(loc, inc); applyStat(cur, w); if(w === inc && loc.akt !== inc.akt) (inc.akt ? st.re : st.dc).push(cur);
+        dirty.p.add(cur.id); mp++; }
       else { S.patients.push(p); idMap.set(p.id, p.id); dirty.p.add(p.id); np++; }
     }
     for(const r0 of d.days.filter(r => r && typeof r.pid === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.data && typeof r.data === 'object')){
@@ -10969,9 +11068,20 @@ async function importArchives(files){
     if(typeof d.notes === 'string' && d.notes.trim() && !S.notes.includes(d.notes.trim())) notes += '\n\n'+d.notes.trim();
   }
   if(notes){ S.notes = (S.notes + notes).slice(0, NOTE_MAX); S.notesDirty = true; }
+  /* aynı yatakta birden çok aktif hasta → eski olan arşive (onayla) */
+  const nm = p => (hasData(p.ad) ? String(p.ad).trim() : 'isimsiz')+' (yatış '+(p.yatis ? trDate(p.yatis) : '—')+', son kayıt '+(lastD(p) ? trDate(lastD(p)) : '—')+')';
+  const byBed = new Map(); for(const p of S.patients) if(p.aktif !== false && hasData(p.yatak)){ const k = String(p.yatak).trim(); (byBed.get(k) || byBed.set(k, []).get(k)).push(p); }
+  const conf = []; for(const [b, L] of byBed) if(L.length > 1){ const srt = L.slice().sort((x, y) => recency(y).localeCompare(recency(x))); conf.push({b, keep:srt[0], old:srt.slice(1)}); }
+  if(conf.length){
+    const msg = 'Aynı yatakta birden çok yatan hasta görünüyor:\n\n'+conf.map(c => 'Yatak '+c.b+': güncel → '+nm(c.keep)+'\n   eski → '+c.old.map(nm).join('; ')).join('\n')+'\n\nEski görünen hastalar taburcu / arşive alınsın mı? (İptal: hepsi yatan listesinde kalır)';
+    if(confirm(msg)) for(const c of conf) for(const o of c.old){ o.aktif = false; o.arsT = lastD(o) || c.keep.yatis || today(); if(!hasData(o.cikis)) o.cikis = 'Belirtilmedi (JSON birleştirmede yatak yeni hastaya verildi)'; stStamp(o); dirty.p.add(o.id); st.dc.push(o); }
+  }
   if(!curP()){ const a = S.patients.filter(p => p.aktif !== false).sort((x,y) => bedNo(x)-bedNo(y)); if(a.length) S.pid = a[0].id; }
   await flush(true); renderAll();
-  alert('Birleştirme tamam: '+np+' yeni hasta, '+mp+' hasta birleştirildi; '+nd+' yeni gün kaydı, '+md+' gün kaydı birleştirildi.'+(notes ? ' Not defterleri eklendi.' : ''));
+  if(S.pid && S.patients.some(p => p.id === S.pid && p.aktif === false)){ const a = S.patients.filter(p => p.aktif !== false).sort((x,y) => bedNo(x)-bedNo(y)); if(a.length){ S.pid = a[0].id; renderAll(); } }
+  const nAct = S.patients.filter(p => p.aktif !== false).length;
+  alert('Birleştirme tamam: '+np+' yeni hasta, '+mp+' hasta birleştirildi; '+nd+' yeni gün kaydı, '+md+' gün kaydı birleştirildi.'+(notes ? ' Not defterleri eklendi.' : '')+
+    (st.dc.length ? '\nTaburcu / arşive alınan: '+st.dc.length+' hasta.' : '')+(st.re.length ? '\nYeniden yatışı aktif edilen: '+st.re.length+' hasta.' : '')+'\nŞu an yatan: '+nAct+' hasta.');
 }
 /* ---------- JSON yükleme ---------- */
 $('#fImp').addEventListener('change', async e => {
