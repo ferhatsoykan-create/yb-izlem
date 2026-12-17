@@ -712,8 +712,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '16.3';
+const VER = '16.4';
 const VERSIONS = [
+  ['16.4', '17.12.2026', ['JSON yükle / birleştir: dosyalar üretim (dışa aktarma) tarihine göre eskiden yeniye işlenir, en güncel JSON en son uygulanır; buradaki veriyle çelişen her alanda JSON esas alınır (boş alanlar burada kalır); order’da JSON’da kesilen burada da kesilir, JSON’da yeniden başlanan burada da başlar; yatış durumu JSON üretildikten sonra burada değiştirilmediyse JSON’daki gibi olur', 'Order’da aynı ilaç iki kez yer almaz: açıklamasında “yükleme” (yükleme / ilk doz / bolus) olmayan tekrar eden ilaç tek satırda birleşir — eski satır (başlangıç günü) korunur, yeni doz / yol / açıklama ona işlenir', 'Entübe ya da solunum desteği (IMV, NIMV, BiPAP, HFNO, CPAP) alan hastada ekstübasyon / exitus kaydı yoksa önceki günün entübasyon tarihi, hava yolu, ventilatör modu ve ayarları, sedasyon / analjezi verileri korunur (bugün boş kalan alanlar doldurulur)', 'Order listesinde her grup içindeki ilaçlar alfabetik sıralanır']],
   ['16.3', '16.12.2026', ['Order / kateter / solunum ayarları ileriye senkron: geçmiş bir günde yapılan değişiklik, sonraki günlerde o bölüm elle değiştirilmemişse aynen taşınır; silinen ilaç (ör. antibiyotik) ertesi gün devam etmez, eklenen ilaç kesilinceye kadar yenilenir', 'Pasife alınıp silinen order → hastanın order arşivine “kesildi” olarak kaydedilir', 'Süresi dolan / kesilme günü gelen ilaçlar otomatik pasife alınır', 'Tek TPN: yeni TPN başlanınca (ör. Olimel N7E) eskisi (N4E) kesilir; Beslenme sekmesinde yalnız bir N seçili kalır', 'Her gün DMAH (Oksapar / Clexane) endikasyon ve kontrendikasyon sorgusu (PLT < 50, INR > 1,5, Hb düşüşü, kanama tanısı, HIT); kontrendikasyonda kesme önerisi', 'Vazopressör / inotrop alırken oral / enteral ilaç ve beslenme sorgusu', 'HCO₃ > 24 iken Normoasidoz / bikarbonat pasife alma sorgusu', 'AFR yüksek (PCT ≥ 0,5, CRP yüksek, WBC > 12, ateş ≥ 38,3) iken aktif antibiyotik yoksa / kesildiyse kırmızı uyarı', 'Order’da GFR’ye göre yüksek / düşük dozdaki ilaç satırı yanıp söner', 'Kardiyovasküler sekmesinde troponin, miyoglobin, D-dimer (Laboratuvar ile ortak); miyoglobin alanı ve PDF okuma eklendi', 'Solunum sekmesinde geçmiş: entübasyon, reentübasyon, ekstübasyon, arrest, trakeostomi tarihleri tablo olarak', 'JSON: kurallar / ayarlar (ilaç arşivi, gizlenenler, grafik tipi) dışa aktarılır ve yeni kodda içe alınır; birleştirmede kesilen / pasif order kazanır, silinmeler birleşir ve sonraki günlere işlenir']],
   ['16.2', '15.12.2026', ['Order: ilaç adı yazarken akıllı tahmin — kalıcı “📚 İlaç arşivi”nden (önceki tüm order’lar, şablonlar ve elle eklenenler); boş kutuya tıklanınca en sık kullanılanlar, 1 harften itibaren öneri, seçilince en sık doz ve yol kendiliğinden gelir; arşivde arama, elle ekleme, gizleme ve yeniden oluşturma', 'Order sayfasının en üstünde son tahliller şeridi: Kreatinin · eGFR · Na · K · Mg · Alb · PLT · Hb · INR — hastaya bakılan son değer (bugün yoksa son bakılan günün tarihiyle), referans dışı kırmızı / mavi, eGFR < 60 turuncu, < 30 kırmızı']],
   ['16.1', '15.12.2026', ['AFR seyri grafiklerinde her çizginin sonunda 3 harfli kısaltma (WBC, CRP, PCT, SED, FER, NÖT, LAK, ATE) — üst üste binmez', 'HbA1c: Endokrin “HbA1c, kan şekeri profili ve insülin” ile “Hormon paneli (Laboratuvar ile ortak)” aynı değeri gösterir; her ikisinde de son sonuç görünür, değer girilince HbA1c tarihi o gün olur', 'Order: “🍼 Beslenme (IV / enteral)” şablonu — Olimel N4E/N5E/N7E/N9E/N12E, SMOFKabiven, Kabiven, Nutriflex, amino asit / lipid / vitamin / eser element ekleri; enteral (NG / PEG) standart, yüksek protein, peptid bazlı ve hastalığa özel mamalar; oral destek ürünleri; beslenme direktifleri (ml/saat hız)', 'Lab takibi: birden çok “Lab takibi” satırı tek satırda birleşir; eş anlamlı tahliller (Kan gazı / Kan gazı + laktat, Alb / Albümin, PT / INR, BUN / kreatinin …) bir kez yazılır', 'Günlük GFR’ye göre doz: enoksaparin (Oksapar / Clexane; profilaksi ve 1 mg/kg tedavi, CrCl < 30 veya RRT’de azaltma, düzelince artırma) ve şablondaki / tanınan antibiyotikler için önerilen doz onay listesine gelir; “Onayla” ile order dozu kendiliğinden değişir']],
@@ -2158,6 +2159,22 @@ function autoRx(rec, p, P, gate){
   for(const x of L){ if(!hasData(x.ad) || x.yol === 'Direktif') continue; const st = ordState(x, day);
     if(st.k === 'sd' && x.durum !== 'Pasif'){ x.durum = 'Pasif'; note(x, 'Otomatik pasif: süresi doldu ('+trDate(day)+')'); alog(rec, 'sdp:'+x.ad, 'Pasife alındı: '+x.ad+' — süresi doldu'); ch = true; }
     else if(x.kes && x.kes <= day && x.durum === 'Aktif'){ x.durum = 'Pasif'; alog(rec, 'ksp:'+x.ad, 'Pasife alındı: '+x.ad+' — kesilme günü ('+trDate(x.kes)+')'); ch = true; } }
+  /* aynı ilaç order’da iki kez olmasın (açıklamasında “yükleme” olan hariç): eski kayıt korunur (başlangıç günü), yeni doz / yol ona işlenir */
+  { const dk = x => acNorm(String(x.ad || '')).replace(/[%\d.,]+/g, ' ').replace(/\b(mg|mcg|µg|g|gr|ml|iu|ıu|ü|ünite|unite|flakon|flk|ampul|amp|tb|tablet|kapsül|kaps|kap|şişe|saşe|şurup|film|tablet|draje|enj|enjektör|solüsyon|sol|ser|serum|torba|lt|l)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    const yk = x => /yükleme|yukleme|loading|bolus|ilk doz|başlangıç dozu/i.test(String(x.acik || '')+' '+String(x.doz || ''));
+    const A = L.filter(x => hasData(x.ad) && x.yol !== 'Direktif' && !Array.isArray(x._lt) && !TPN_RE.test(x.ad) && ordState(x, day).k === 'ak' && x.durum !== 'Pasif' && !yk(x)), seen = new Map();
+    for(const x of A){ const k = dk(x); if(k.length < 3) continue; const o = seen.get(k);
+      if(!o){ seen.set(k, x); continue; }
+      for(const f of ['doz','yol','u','hiz','acik']) if(hasData(x[f]) && x[f] !== o[f]) o[f] = x[f];
+      const i = L.indexOf(x); if(i >= 0) L.splice(i, 1); if(x._id){ const D0 = Array.isArray(o._del0) ? o._del0 : null; const dl = Array.isArray(d.ord._del) ? d.ord._del : (d.ord._del = []); if(!dl.includes(x._id)) dl.push(x._id); }
+      alog(rec, 'dup:'+k, 'Tekrar eden ilaç birleştirildi: '+x.ad+' → '+o.ad); bedToast('💊 '+x.ad+' zaten order’da — tek satırda birleştirildi'); ch = true; } }
+  /* entübe / solunum desteği alan hastada önceki günün entübasyon, ventilatör ve destek verileri korunur (bugün boş kalanlar doldurulur) */
+  { const D = daysOf(p.id), pi = D.indexOf(rec), pr = pi > 0 ? D[pi - 1] : null, ps = pr && pr.data.sol, so = d.sol || (d.sol = {});
+    if(ps && (turHas(ps, 'IMV','NIMV','BiPAP','HFNO','CPAP') || hasData(ps.yol))){
+      const extd = (so.hyl || []).some(e => e.tip === 'ext') || (hasData(so.ext) && so.ext <= day && (!hasData(ps.ext) || so.ext !== ps.ext)) || (d.gd && /ex(itus)?/i.test(String(d.gd.sonuc || '')));
+      if(!extd){ let n = 0;
+        for(const k of ['tur','yol','vm','fio2','peep','tv','ps','mod','o2','fio2h','hfl','epap','ipap','nivs','nivh','ent','ent2','trk','wean','sed','seda','sedn','anl','anla','anln']) if(!hasData(so[k]) && hasData(ps[k])){ so[k] = clone(ps[k]); n++; }
+        if(n){ alog(rec, 'solk', 'Solunum desteği / entübasyon verileri önceki günden korundu ('+n+' alan)'); ch = true; } } } }
   /* tek TPN: yeni başlanan TPN (ör. Olimel N7E) varken eskisi (N4E) kesilir */
   { const T = L.filter(x => hasData(x.ad) && TPN_RE.test(x.ad) && ordState(x, day).k === 'ak' && x.durum !== 'Pasif');
     if(T.length > 1){ const keep = T.slice().sort((a, b) => String(a.bas || '').localeCompare(String(b.bas || '')) || L.indexOf(a) - L.indexOf(b)).pop();
@@ -7439,7 +7456,7 @@ function renderField(f, obj, ctx){
       const VAS = ctx.rec ? vascOf(ctx.rec) : null, RDC = (ctx.rec && ctx.p) ? (() => { try{ return renalDoseCheck(ctx.rec, ctx.p); }catch(e){ return new Map(); } })() : new Map();
       if(VAS && arr.some(x => hasData(x.ad) && IVY_RE.test(x.yol||'') && ordState(x, ctx.date).k !== 'ks')) g.append(h('div', {class:'vasln '+VAS.lv, text:'🩸 IV infüzyon / bolus tedaviler: '+VAS.t+(VAS.lv === 'cvp' ? '' : VAS.lv === 'hd' ? '' : ' — mümkünse CVP takılması')+' · tercih sırası: CVP → HD kateteri → periferik damar yolu'}));
       ixs.sort((a, b) => { const ca = OCAT.findIndex(c => c[0] === (hasData(arr[a].ad) ? ordCat(arr[a]) : 'zz')), cb = OCAT.findIndex(c => c[0] === (hasData(arr[b].ad) ? ordCat(arr[b]) : 'zz'));
-        return ((ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb)) || (a - b); });
+        return ((ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb)) || (hasData(arr[a].ad) && hasData(arr[b].ad) ? String(arr[a].ad).trim().localeCompare(String(arr[b].ad).trim(), 'tr', {sensitivity:'base', numeric:true}) : 0) || (a - b); });
       ixs.forEach(ix => { const it = arr[ix];
         const old = cut.includes(it);
         if(old) return;   /* dünden önce kesilen (üzeri çizili) ilaçlar “Eski order” kutusunda */
@@ -11438,7 +11455,9 @@ function mergeVal(a, b, preferB){
   if(!hasData(a) && a !== false && a !== 0) return clone(b);
   if(!hasData(b) && b !== false && b !== 0) return a;
   if(isObj(a) && isObj(b)){ const o = Object.assign({}, a); for(const k of Object.keys(b)) o[k] = k in a ? mergeVal(a[k], b[k], preferB) : clone(b[k]);
-    if(hasData(a.ad) && ('durum' in a || 'durum' in b)){ const st = [a.durum, b.durum]; o.durum = st.includes('Kesildi') ? 'Kesildi' : st.includes('Pasif') ? 'Pasif' : (o.durum || 'Aktif'); if(hasData(a.kes) || hasData(b.kes)) o.kes = [a.kes, b.kes].filter(hasData).sort()[0]; }
+    if(hasData(a.ad) && ('durum' in a || 'durum' in b)){
+      if(preferB && 'durum' in b){ o.durum = b.durum; o.kes = b.kes || ''; }   /* JSON kazanır: orada kesilen burada da kesilir, yeniden başlanan burada da başlar */
+      else { const st = [a.durum, b.durum]; o.durum = st.includes('Kesildi') ? 'Kesildi' : st.includes('Pasif') ? 'Pasif' : (o.durum || 'Aktif'); if(hasData(a.kes) || hasData(b.kes)) o.kes = [a.kes, b.kes].filter(hasData).sort()[0]; } }
     if(Array.isArray(a._del) || Array.isArray(b._del)) o._del = [...new Set([].concat(a._del || [], b._del || []))];
     return o; }
   if(Array.isArray(a) && Array.isArray(b)){
@@ -11472,24 +11491,27 @@ async function importArchives(files){
   const ins = [];
   for(const file of files){ try{ const d = JSON.parse(await file.text()); if(d && d.app === 'yb_gunluk_izlem' && Array.isArray(d.patients) && Array.isArray(d.days)) ins.push({name:file.name, d}); else alert(file.name+': YB Günlük İzlem veri dosyası değil, atlandı.'); }catch(e){ alert(file.name+' okunamadı: '+e.message); } }
   if(!ins.length) return;
+  /* JSON’lar üretim (dışa aktarma) tarihine göre eskiden yeniye işlenir: en güncel dosya en son uygulanır ve çelişkide kazanır */
+  ins.sort((a, b) => String(a.d.exported || '').localeCompare(String(b.d.exported || '')));
   let np = 0, mp = 0, nd = 0, md = 0, notes = '';
   const st = {pAdd:[], dAdd:[], dc:[], re:[]};
-  if(!confirm(ins.length+' arşiv dosyası ('+ins.map(x => x.name).join(', ')+') bu bilgisayardaki verilerle akıllı olarak birleştirilecek: aynı hasta (kimlik / hasta no / ad + yatış) tek hastada toplanır, aynı gün kayıtlarında boş alanlar doldurulur, listeler (order, kültür, konsültasyon…) birleştirilir; çelişen değerlerde daha dolu kayıt esas alınır. Devam edilsin mi?')) return;
+  if(!confirm(ins.length+' arşiv dosyası ('+ins.map(x => x.name).join(', ')+') bu bilgisayardaki verilerle akıllı olarak birleştirilecek: aynı hasta (kimlik / hasta no / ad + yatış) tek hastada toplanır, aynı gün kayıtlarında boş alanlar doldurulur, listeler (order, kültür, konsültasyon…) birleştirilir; dosyalar üretim tarihine göre eskiden yeniye işlenir ve çelişen değerlerde JSON (en güncel dosya) esas alınır. Devam edilsin mi?')) return;
   for(const {d} of ins){
-    const idMap = new Map();
+    const idMap = new Map(), xT = String(d.exported || '');
     for(const p of d.patients.filter(p => p && typeof p.id === 'string')){
       let cur = S.patients.find(x => x.id === p.id); const k = patKey(p);
       if(!cur && k) cur = S.patients.find(x => patKey(x) === k);
       if(cur){ idMap.set(p.id, cur.id); const loc = statOf(cur, daysOf(cur.id).filter(realDay).map(r => r.date)), inc = statOf(p, d.days.filter(r => r && r.pid === p.id && r.data && realDay(r)).map(r => r.date));
-        const m = mergeVal(cur, Object.assign({}, p, {id:cur.id}), leafN(p) > leafN(cur)); Object.assign(cur, m);
-        const w = statWin(loc, inc); applyStat(cur, w); if(w === inc && loc.akt !== inc.akt) (inc.akt ? st.re : st.dc).push(cur);
+        const m = mergeVal(cur, Object.assign({}, p, {id:cur.id}), true); Object.assign(cur, m);
+        /* yatış durumu: JSON üretildikten sonra burada değiştirilmediyse JSON’daki durum esas */
+        const w = (loc.t && xT && loc.t > xT) ? loc : inc; applyStat(cur, w); if(w === inc && loc.akt !== inc.akt) (inc.akt ? st.re : st.dc).push(cur);
         dirty.p.add(cur.id); mp++; }
       else { S.patients.push(p); idMap.set(p.id, p.id); dirty.p.add(p.id); np++; }
     }
     for(const r0 of d.days.filter(r => r && typeof r.pid === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.data && typeof r.data === 'object')){
       const pid = idMap.get(r0.pid) || r0.pid, key = dkey(pid, r0.date), r = Object.assign({}, r0, {pid, key}); migrate(r);
       const ex = S.days.get(key);
-      if(ex){ ex.data = mergeVal(ex.data, r.data, leafN(r.data) > leafN(ex.data)); dirty.d.add(key); md++; }
+      if(ex){ ex.data = mergeVal(ex.data, r.data, true); dirty.d.add(key); md++; }
       else { S.days.set(key, r); dirty.d.add(key); nd++; }
     }
     if(typeof d.notes === 'string' && d.notes.trim() && !S.notes.includes(d.notes.trim())) notes += '\n\n'+d.notes.trim();
