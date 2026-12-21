@@ -448,6 +448,21 @@ table.txm td.g{text-align:center;color:#5a6577}.txleg{margin-top:6px;font-size:1
 .tstats small{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px}.tstats b{font-size:19px;display:block}.tstats span{font-size:11px;color:var(--mut)}
 .tstats .last{border-color:var(--teal)}.tstats .mn b{color:#1f5fbf}.tstats .mx b{color:#b3261e}
 .tchart{width:100%;height:auto;display:block}
+/* bölüm içi 14 günlük mini grafik paneli (sağ taraf) */
+.pchart{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,44%);gap:14px;align-items:start}
+.pchart>.pc-l{min-width:0}
+.mcp{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;position:sticky;top:8px}
+.mcp .mch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11.5px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.mcp .mch span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--mut);font-size:11px}
+.mcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px}
+.mc{border:1px solid #e3e8ee;border-radius:6px;padding:4px 6px 2px;background:var(--soft);min-width:0}
+.mc.clk{cursor:pointer}.mc.clk:hover{border-color:var(--teal);background:#fff}
+.mc .mt{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden}
+.mc .mt b{font-size:14.5px;color:var(--ink)}.mc .mt b.hi{color:var(--bad)}.mc .mt b.lo{color:#1f5fbf}.mc .mt i{font-style:normal;font-size:10px}
+.mc svg{width:100%;height:auto;display:block}
+.mc .rb{fill:#e6f4ea}.mc .gl{stroke:#e3e8ee}.mc .ln{fill:none;stroke:var(--teal);stroke-width:1.8}.mc .pt{fill:#fff;stroke:var(--teal);stroke-width:1.5}.mc .pt.last{fill:var(--teal)}
+.mc .ax{font-size:9.5px;fill:#6b7a8c}.mc .nd{font-size:10px;fill:#9aa8b8}
+@media (max-width:1100px){.pchart{grid-template-columns:1fr}.mcp{position:static}}
 .tchart .gl{stroke:#e3e8ee}.tchart .tk{stroke:#9aa8b8}.tchart .ax{font-size:11px;fill:#6b7a8c}
 .tchart .ln{fill:none;stroke:var(--teal);stroke-width:2.2}.tchart .pt{fill:#fff;stroke:var(--teal);stroke-width:2}
 .tchart .band{stroke:#9fb6cc;stroke-width:6;stroke-linecap:round;opacity:.55}.tchart .bandcap{stroke:#7d97b0;stroke-width:1.5}
@@ -3006,6 +3021,42 @@ function chartLabel(lab, rec, src, k, title, unit, band){
   lab.classList.add('chartable'); lab.title = (lab.title ? lab.title+'\n' : '')+'Tıklayın: son 14 günün grafiği';
   lab.addEventListener('click', e => { e.preventDefault(); openTrend(rec, src, k, title, unit, band); });
 }
+/* bölümün sağında son 14 günün mini grafikleri — defs: {l, u, src, k} veya {l, u, fn:(r, p) => sayı, ref:[alt, üst]} */
+const MC_FIO2 = (r, p) => { try{ return PRM(r, p).fio2; }catch(e){ return undefined; } };
+const MC_GFR = (r, p) => { const g = egfrCKD(p && p.yas, ((r.data||{}).lab||{}).kre, p && p.cins === 'Kadın'); return g === null ? undefined : g; };
+function miniCharts(defs, ctx, title){
+  const D = 14, box = h('div', {class:'mcp'}), grid = h('div', {class:'mcg'});
+  box.append(h('div', {class:'mch'}, title || 'Son 14 gün', h('span', {text:'grafiğe tıklayın: ayrıntı'})), grid);
+  const ser = (rec, p, df) => { const end = rec.date, st = addDays(end, -(D-1)), out = [];
+    for(const r of daysOf(rec.pid)) if(r.date >= st && r.date <= end){ let v = df.fn ? df.fn(r, p) : num(getAt(r, df.src, df.k)); v = num(v);
+      if(!isNaN(v)){ if(df.kilo && v > 2000) v = v/1000; out.push({d:r.date, v}); } }
+    return out; };
+  const NS = 'http://www.w3.org/2000/svg', el = (t, a, txt) => { const e = document.createElementNS(NS, t); for(const q in a) e.setAttribute(q, a[q]); if(txt !== undefined) e.textContent = txt; return e; };
+  const upd = () => { const rec = ctx.rec, p = ctx.p; if(!rec) return; grid.innerHTML = ''; const start = addDays(rec.date, -(D-1));
+    for(const df of defs){ const S1 = ser(rec, p, df), ref = df.ref || (df.k && REF_SRC.has(df.src) ? refOf(df.k, p) : null), last = S1[S1.length-1], prev = S1[S1.length-2];
+      const fl = last && ref ? (last.v < ref[0] ? 'lo' : last.v > ref[1] ? 'hi' : '') : '';
+      const ar = last && prev ? (last.v > prev.v ? ' ↑' : last.v < prev.v ? ' ↓' : ' →') : '';
+      const W = 200, H = 70, pl = 4, pr = 4, pt = 6, pb = 13;
+      const svg = el('svg', {viewBox:'0 0 '+W+' '+H, role:'img', 'aria-label':df.l+' son 14 gün'});
+      const X = d => pl + (dayDiff(start, d)/(D-1))*(W-pl-pr);
+      for(const i of [0, 7, 13]) svg.append(el('text', {x:X(addDays(start, i)), y:H-2, 'text-anchor':i === 0 ? 'start' : i === 13 ? 'end' : 'middle', class:'ax'}, trDate(addDays(start, i)).slice(0,5)));
+      if(S1.length){ const vs = S1.map(q => q.v); let lo = Math.min(...vs), hi = Math.max(...vs);
+        if(ref){ const rl = Math.max(ref[0], lo - (hi-lo || Math.abs(hi)*0.2 || 1)), rh = Math.min(ref[1], hi + (hi-lo || Math.abs(hi)*0.2 || 1)); if(rl < rh){ lo = Math.min(lo, rl); hi = Math.max(hi, rh); } }
+        if(lo === hi){ lo -= Math.abs(lo)*0.1 || 1; hi += Math.abs(hi)*0.1 || 1; } const pad = (hi-lo)*0.1; lo -= pad; hi += pad;
+        const Y = v => pt + (1-(v-lo)/(hi-lo))*(H-pt-pb);
+        if(ref){ const y1 = Y(Math.min(ref[1], hi)), y2 = Y(Math.max(ref[0], lo)); if(y2 > y1) svg.append(el('rect', {x:pl, y:y1, width:W-pl-pr, height:y2-y1, class:'rb'})); }
+        svg.append(el('line', {x1:pl, x2:W-pr, y1:H-pb, y2:H-pb, class:'gl'}));
+        if(S1.length > 1) svg.append(el('polyline', {points:S1.map(q => X(q.d)+','+Y(q.v)).join(' '), class:'ln'}));
+        S1.forEach((q, i) => { const c = el('circle', {cx:X(q.d), cy:Y(q.v), r:i === S1.length-1 ? 3 : 2.2, class:'pt'+(i === S1.length-1 ? ' last' : '')}); c.append(el('title', {}, trDate(q.d)+': '+fx2(q.v)+(df.u ? ' '+df.u : ''))); svg.append(c); });
+        const mn = Math.min(...vs), mx = Math.max(...vs); svg.append(el('text', {x:pl, y:pt+4, class:'ax'}, 'maks '+fx2(mx)), el('text', {x:pl, y:H-pb-3, class:'ax'}, 'min '+fx2(mn)));
+      } else { svg.append(el('line', {x1:pl, x2:W-pr, y1:H-pb, y2:H-pb, class:'gl'}), el('text', {x:W/2, y:(H-pb)/2+4, 'text-anchor':'middle', class:'nd'}, 'veri yok')); }
+      const can = !!df.src && !df.kilo;
+      grid.append(h('div', {class:'mc'+(can ? ' clk' : ''), title:can ? 'Tıklayın: '+df.l+' son 14 günün ayrıntılı grafiği' : df.l+(ref ? ' · referans '+fx2(ref[0])+' – '+fx2(ref[1]) : ''), onclick:can ? () => openTrend(ctx.rec, df.src, df.k, df.l, df.u) : null},
+        h('div', {class:'mt'}, h('span', {text:df.l+(df.u ? ' ('+df.u+')' : '')}), last ? h('b', {class:fl, text:fx2(last.v)+ar}) : h('i', {text:'—'})), svg)); }
+  };
+  upd(); CALCS.push({el:box, upd});
+  return box;
+}
 
 
 /* ---------- akıllı devir notu (nöbetçi hekim için) ---------- */
@@ -5162,7 +5213,9 @@ const LAYOUT = [
     P_('arr', null, {h:'Kardiyak arrest, CPR ve entübasyon', lead:['','']}),
     W_('f', ['kgy'], {h:'Santral / arteriyel hat (İnvaziv sekmesiyle ortak)', nar:0, mirror:'kat'}),
     Object.assign(DL_(['jcvp','scvp','fcvp','art'], ''), {nar:0, mirror:'kat'})]},
-  {id:'sr', title:'Solunum sistemi — oksijenasyon, ventilasyon', parts:[
+  {id:'sr', title:'Solunum sistemi — oksijenasyon, ventilasyon', chartT:'Solunum — son 14 gün', chart:[
+    {l:'pH', u:'', src:'lab', k:'ph'}, {l:'pO₂', u:'mmHg', src:'lab', k:'po2'}, {l:'pCO₂', u:'mmHg', src:'lab', k:'pco2'}, {l:'HCO₃', u:'mmol/L', src:'lab', k:'hco3'},
+    {l:'FiO₂', u:'%', fn:MC_FIO2}, {l:'PEEP', u:'cmH₂O', src:'sol', k:'peep'}, {l:'SpO₂', u:'%', src:'vit', k:'spo2', ref:[94, 100]}], parts:[
     {src:'sol', fields:[{k:'_ahist', t:'airhist', l:'', nn:1}], h:'Geçmiş — entübasyon, ekstübasyon, arrest, trakeostomi', nar:0},
     P_('sol', ['hyev','hyn','tur','ext'], {h:'Solunum desteği', lead:['Solunum desteğinde ','']}),
     /* IMV */
@@ -5189,7 +5242,11 @@ const LAYOUT = [
     P_('gir', ['end'], {h:'Endoskopi', lead:['','']}),
     Object.assign(DL_(['ng','peg'], '', {h:'Sonda (İnvaziv sekmesiyle ortak)', lead:['Sonda: ','']}), {mirror:'kat'})]},
   {id:'sb', title:'Renal sistem — sıvı, elektrolit, replasman', parts:[
-    W_('e', null, {h:'Fizik muayene ve idrar', lead:['Renal değerlendirmede ','']}),
+    Object.assign(W_('e', null, {h:'Fizik muayene ve idrar', lead:['Renal değerlendirmede ','']}), {chartT:'Renal parametreler — son 14 gün', chart:[
+      {l:'Üre', u:'mg/dL', src:'lab', k:'ure'}, {l:'Kreatinin', u:'mg/dL', src:'lab', k:'kre'}, {l:'eGFR', u:'mL/dk', fn:MC_GFR, ref:[90, 999]},
+      {l:'Na', u:'mmol/L', src:'lab', k:'na'}, {l:'K', u:'mmol/L', src:'lab', k:'k'}, {l:'Fosfor', u:'mg/dL', src:'lab', k:'fos'},
+      {l:'Hb', u:'g/dL', src:'lab', k:'hb'}, {l:'CRP', u:'mg/dL', src:'afr', k:'crp'}, {l:'PCT', u:'ng/mL', src:'afr', k:'pct'},
+      {l:'PEEP', u:'cmH₂O', src:'sol', k:'peep'}, {l:'Albümin', u:'g/dL', src:'lab', k:'alb'}, {l:'İdrar', u:'mL/24 sa', src:'fm.e', k:'idrar'}]}),
     P_('act', null, {h:'Sıvı dengesi (AÇT) ve diüretik', lead:['Sıvı izleminde ','']}),
     (pt => { pt.fields = [{k:'_omayi', t:'ordmir', nn:1, cat:'ele', flt:'mayi', l:'Order’daki mayiler'}].concat(pt.fields); return pt; })(TL_('inf', 'list', ['sf','izo','rl','ninax','d5','d10','d20'], 'Sıvı infüzyonları', {h:'Sıvı infüzyonları', lead:['Sıvı olarak ',' verilmektedir']})),
     P_('ele', null, {h:'Elektrolit replasmanı', lead:['Elektrolit replasmanı olarak ',' verildi']}),
@@ -5206,7 +5263,9 @@ const LAYOUT = [
     P_('afr', null, {h:'AFR / enfeksiyon belirteçleri', lead:['Enfeksiyon belirteçleri: ','']}),
     P_('kul', null, {h:'Kültür üremeleri'})]},
   {id:'sh', title:'Hematoloji — tahlil paneli, antitrombotik', parts:[
-    P_('lab', ['kgr','hpan','hkoa','hane','hhem','ys','hem'], {h:'Hematoloji tahlil paneli', lead:['Hematolojik tetkiklerde ','']}),
+    Object.assign(P_('lab', ['kgr','hpan','hkoa','hane','hhem','ys','hem'], {h:'Hematoloji tahlil paneli', lead:['Hematolojik tetkiklerde ','']}), {chartT:'Hematoloji — son 14 gün', chart:[
+      {l:'WBC', u:'×10³/µL', src:'afr', k:'wbc', kilo:1, ref:[4, 10]}, {l:'Hb', u:'g/dL', src:'lab', k:'hb'}, {l:'PLT', u:'×10³/µL', src:'trf', k:'plt', kilo:1, ref:[150, 400]},
+      {l:'INR', u:'', src:'trf', k:'inr'}, {l:'Fibrinojen', u:'mg/dL', src:'lab', k:'fib'}]}),
     TL_('pro', 'list', ['asa','plv','yoak','dmah','fib','vc'], 'Antitrombotik / tromboprofilaksi', {h:'Antitrombotik ve profilaksi', lead:['Profilakside ',' uygulanmaktadır']})]},
   {id:'stx', title:'Transfüzyon — kan ürünleri ve komplikasyonlar', parts:[
     P_('trf', ['tlog'], {h:'Bugün verilen kan ürünleri', nar:'tlog'}),
@@ -9007,9 +9066,11 @@ function renderMain(){
           if(pt.h || !sw){ sw = tint(h('div')); body.append(sw); }
           if(pt.h) sw.append(h('div', {class:'subh', text:pt.h}));
           sw.append(renderFields(pt.fields, objOf(rec, pt.src), ctx));
+          if(pt.chart){ const L = h('div', {class:'pc-l'}); L.append(...sw.childNodes); sw.classList.add('pchart'); sw.append(L, miniCharts(pt.chart, ctx, pt.chartT)); sw = null; }
         }
+        if(s.chart){ const L = h('div', {class:'pc-l'}); L.append(...body.childNodes); body.append(h('div', {class:'pchart'}, L, miniCharts(s.chart, ctx, s.chartT))); }
         body.querySelectorAll('.mbox').forEach(b => { if(!b.querySelector('.fields > *')) b.remove(); });
-        body.querySelectorAll(':scope > .subsec:not(.pcol)').forEach(b => { if(!b.querySelector('.fields > *')) b.remove(); });
+        body.querySelectorAll(':scope > .subsec:not(.pcol), :scope > .pchart > .pc-l > .subsec:not(.pcol)').forEach(b => { if(!b.querySelector('.fields > *')) b.remove(); });
       }
       refreshCalcs(); updateIdx();
     };
