@@ -5282,7 +5282,10 @@ const LAYOUT = [
     P_('sol', ['ppz','ppzs','bas','poz'], {h:'Pozisyon', lead:['','']}),
     P_('tet', ['ron'], {h:'Röntgen', lead:['','']}),
     P_('lab', ['kgl','ph','pco2','po2','hco3','lak','kg'], {h:'Kan gazı', lead:['Kan gazında ','']})]},
-  {id:'sg', title:'Gastrointestinal sistem — beslenme, barsak', cols:2, parts:[
+  {id:'sg', title:'Gastrointestinal sistem — beslenme, barsak', cols:2, chartT:'Karaciğer, pankreas ve hemogram — son 14 gün', chart:[
+    {l:'AST', u:'U/L', src:'lab', k:'ast'}, {l:'ALT', u:'U/L', src:'lab', k:'alt'}, {l:'Amilaz', u:'U/L', src:'lab', k:'amy'}, {l:'Lipaz', u:'U/L', src:'lab', k:'lip'},
+    {l:'ALP', u:'U/L', src:'lab', k:'alp'}, {l:'GGT', u:'U/L', src:'lab', k:'ggt'}, {l:'T. bil', u:'mg/dL', src:'lab', k:'tbil'}, {l:'D. bil', u:'mg/dL', src:'lab', k:'dbil'},
+    {l:'WBC', u:'×10³/µL', src:'afr', k:'wbc', kilo:1, ref:[4, 10]}, {l:'PLT', u:'×10³/µL', src:'trf', k:'plt', kilo:1, ref:[150, 400]}, {l:'MCV', u:'fL', src:'lab', k:'mcv'}, {l:'Hb', u:'g/dL', src:'lab', k:'hb'}], parts:[
     W_('d', null, {h:'Fizik muayene', full:1, lead:['Gastrointestinal muayenede ','']}),
     P_('bes', null, {h:'Beslenme', lead:['Beslenme: ','']}),
     P_('dis', null, {h:'Dışkılama', lead:['','']}),
@@ -9126,7 +9129,7 @@ function renderMain(){
           sw.append(renderFields(pt.fields, objOf(rec, pt.src), ctx));
           if(pt.chart){ const L = h('div', {class:'pc-l'}); L.append(...sw.childNodes); sw.classList.add('pchart'); sw.append(L, miniCharts(pt.chart, ctx, pt.chartT, pt.chartTx)); sw = null; }
         }
-        if(s.chart){ const L = h('div', {class:'pc-l'}); L.append(...body.childNodes); body.append(h('div', {class:'pchart'}, L, miniCharts(s.chart, ctx, s.chartT))); }
+        if(s.chart){ body.classList.remove('cols2'); const L = h('div', {class:'pc-l'}); L.append(...body.childNodes); body.append(h('div', {class:'pchart'}, L, miniCharts(s.chart, ctx, s.chartT))); }
         body.querySelectorAll('.mbox').forEach(b => { if(!b.querySelector('.fields > *')) b.remove(); });
         body.querySelectorAll(':scope > .subsec:not(.pcol), :scope > .pchart > .pc-l > .subsec:not(.pcol)').forEach(b => { if(!b.querySelector('.fields > *')) b.remove(); });
       }
