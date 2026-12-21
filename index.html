@@ -449,6 +449,7 @@ table.txm td.g{text-align:center;color:#5a6577}.txleg{margin-top:6px;font-size:1
 .tstats small{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px}.tstats b{font-size:19px;display:block}.tstats span{font-size:11px;color:var(--mut)}
 .tstats .last{border-color:var(--teal)}.tstats .mn b{color:#1f5fbf}.tstats .mx b{color:#b3261e}
 .tchart{width:100%;height:auto;display:block}
+.undob{font-weight:700}.undob:disabled{opacity:.45;cursor:default}
 /* bölüm içi 14 günlük mini grafik paneli (sağ taraf) */
 .pchart{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,46%);gap:14px;align-items:start}
 .pchart>.pc-l{min-width:0}
@@ -3505,7 +3506,7 @@ function parseLabText(txt){
       if(!mm && j === keep.length-1 && i+1 < lines.length){ mm = lines[i+1].match(/^\s*([<>]?)\s*(\d+(?:[.,]\d+)?)/); }
       if(!mm) return;
       const vs = mm.length === 4 ? mm[3] : mm[2], op = mm.length === 4 ? mm[2] : mm[1];
-      let v = pnum(vs); if(isNaN(v)) return;
+      let v = pnumK(vs, x.m.k); if(isNaN(v)) return;
       v = labConv(x.m.k, v, (seg.slice(seg.indexOf(vs)+vs.length).match(/^\s*([^\s,]+)/)||[])[1]);
       if(x.m.k === 'pct' && (/^\s*%/.test(seg.slice(seg.indexOf(vs)+vs.length)) || /^\s*%/.test(seg) || /plateletkrit|trombokrit|plateletcrit/i.test(line))) x = Object.assign({}, x, {m:PCTT});
       if(x.m.cv) v = +x.m.cv(v).toFixed(1);
@@ -3600,6 +3601,13 @@ function dateOfLine(line){
   return null;
 }
 const pnum = t => { t = String(t).trim(); if(t.includes(',')) t = t.replace(/\./g,'').replace(',','.'); return parseFloat(t); };
+/* "5.500" gibi noktalı yazım: parametrenin referans üst sınırı ≥ 20 ise (amilaz, lipaz, CK, LDH, troponin…) binlik ayıracı sayılır → 5500;
+   pH, kreatinin, K gibi küçük değerli parametrelerde ondalık kalır. Bilinmeyen parametrede laboratuvarın verdiği referans aralığına bakılır. */
+const pnumK = (t, k, refHi) => { const x = String(t).trim();
+  if(/^-?\d{1,3}(?:\.\d{3}){2,}$/.test(x)) return parseFloat(x.replace(/\./g, ''));
+  if(/^-?\d{1,3}\.\d{3}$/.test(x)){ let hi = refHi; const r = k ? LABREF[k] : null; if(r){ const a = Array.isArray(r) ? r : r.E; hi = a ? a[1] : hi; }
+    if(hi !== undefined && hi !== null && !isNaN(hi) && hi >= 20) return parseFloat(x.replace('.', '')); }
+  return pnum(x); };
 function labConv(k, v, unit){
   const u = String(unit||'').toLowerCase();
   if(k === 'crp' && /mg\/l\b/.test(u) && !/mg\/dl/.test(u)) return v/10;   /* CRP alanı mg/dL tutulur */
@@ -3656,7 +3664,7 @@ function parseStructured(txt){
         out['lab.kgtur'] = {src:'lab', k:'kgtur', ad:'Kan gazı türü', v:ven ? 'Venöz' : 'Arteriyel', n:1, all:[]}; }
       if(!gas && (m.k==='hco3') && /idrar/i.test(r[1])) continue;
       if(m.k === 'po2' && ven){ venPo2++; m = {src:'lab', k:'po2v', ad:'pO₂ (venöz)'}; }   // venöz pO₂ P/F için kullanılmaz, ayrı alana
-      let v = pnum(r[3]); if(isNaN(v)) continue;
+      let v = pnumK(r[3], m.k); if(isNaN(v)) continue;
       v = labConv(m.k, v, r[4]); if(m.cv) v = +m.cv(v).toFixed(1);
       if(/idrar|dansite|nitrit|keton/i.test(c.text.slice(Math.max(0, r.index-160), r.index)) && ['ph','glu','alb'].includes(m.k)) continue;
       const rr0 = LABOK[m.k]; if(rr0 && (v < rr0[0] || v > rr0[1])) continue;
@@ -3922,7 +3930,7 @@ function parseLabExtra(txt){
     const m = line.match(/^\s*([A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü0-9 .\-\/()%#²]{1,48}?)\s*[:=\t]?\s*[*↑↓HL]?\s*([<>]?)\s*(\d+(?:[.,]\d+)?)\s*([^\s\d]{0,14})?(?:\s+(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?))?/);
     if(!m) continue;
     const nm = extName(m[1]); if(nm.length < 2 || EXT_JUNK.test(nm)) continue;
-    const e = {ad:nm, v:String(pnum(m[3])), u:(m[4]||'')};
+    const e = {ad:nm, v:String(pnumK(m[3], null, m[6] ? pnum(m[6]) : undefined)), u:(m[4]||'')};
     if(m[5] && m[6]) e.ref = [pnum(m[5]), pnum(m[6])];
     out[extKey(nm)] = e;
   }
@@ -5475,7 +5483,7 @@ const dirty = {p:new Set(), d:new Set(), delP:new Set(), delD:new Set()};
 let saveT = null;
 function setStatus(t, err){ const s = $('#status'); s.textContent = t; s.className = err ? 'err' : ''; }
 function sched(){ setStatus('Kaydediliyor…'); clearTimeout(saveT); saveT = setTimeout(flush, 350); }
-function touchP(p){ dirty.p.add(p.id); sched(); }
+function touchP(p){ dirty.p.add(p.id); sched(); undoNote('p', p.id); }
 function yakNote(o, c){
   const p = c && c.p; if(!p || !o) return ''; const B = o.bil || {}, L = (Array.isArray(p.yakin) ? p.yakin : []).filter(y => B[y.id] && hasData(y.ad)); if(!L.length) return yakNo(o, c).trim();
   const gun = !c.date || c.date === today() ? 'Bugün' : trDate(c.date)+' tarihinde';
@@ -5483,7 +5491,50 @@ function yakNote(o, c){
 }
 function yakNo(o, c){ const p = c && c.p, U = (o && o.ula) || {}; if(!p) return ''; const L = (Array.isArray(p.yakin) ? p.yakin : []).filter(y => U[y.id] && U[y.id].s === 'no' && hasData(y.ad)); if(!L.length) return '';
   return ' '+L.map(y => 'Hasta yakını '+String(y.ad).trim()+(hasData(y.yk) ? ' ('+String(y.yk).trim()+')' : '')+(hasData(y.tel) ? ', tel. '+String(y.tel).trim() : '')+' '+(U[y.id].t ? 'saat '+U[y.id].t+'’de ' : '')+'arandı, ulaşılamadı').join('; ')+'.'; }
-function touchD(rec){ try{ ordTrack(rec); }catch(e){} dirty.d.add(rec.key); sched(); if(!FWD_BUSY) fwdSched(rec); }
+function touchD(rec){ try{ ordTrack(rec); }catch(e){} dirty.d.add(rec.key); sched(); if(!FWD_BUSY) fwdSched(rec); undoNote('d', rec.key); }
+/* ---------- geri al: son işlemler sırayla geri alınır (her basış bir işlem) ----------
+   Her gün / hasta kaydının son yerleşik hâli saklanır; kullanıcı bir şey değiştirince önceki hâl yığına konur.
+   Aynı kayıtta 1,5 sn içinde süren yazma tek işlem sayılır; tek tıklamayla birden çok kayıt değişirse hepsi birlikte geri alınır. */
+const UNDO = {snap:new Map(), stack:[], pend:new Map(), busy:false, ev:0, grp:0, gt:0, max:60, btn:null};
+['pointerdown','keydown','input','change','paste','drop'].forEach(t => document.addEventListener(t, () => { UNDO.ev = Date.now(); }, true));
+const undoK = (t, id) => t+':'+id;
+const undoCur = (t, id) => { if(t === 'd'){ const r = S.days.get(id); return r ? JSON.stringify(r) : null; } const p = S.patients.find(x => x.id === id); return p ? JSON.stringify(p) : null; };
+function undoSnapAll(){ for(const r of S.days.values()){ const k = undoK('d', r.key); if(!UNDO.snap.has(k) && !UNDO.pend.has(k)) UNDO.snap.set(k, JSON.stringify(r)); }
+  for(const p of S.patients){ const k = undoK('p', p.id); if(!UNDO.snap.has(k) && !UNDO.pend.has(k)) UNDO.snap.set(k, JSON.stringify(p)); } }
+function undoSettle(k){ const pd = UNDO.pend.get(k); if(!pd) return; clearTimeout(pd.tm); UNDO.pend.delete(k); const c = undoCur(pd.t, pd.id); if(c === null) UNDO.snap.delete(k); else UNDO.snap.set(k, c); }
+function undoNote(t, id){
+  if(UNDO.busy) return; const k = undoK(t, id), now = Date.now(), pd = UNDO.pend.get(k);
+  if(pd){ clearTimeout(pd.tm); pd.tm = setTimeout(() => undoSettle(k), 1500); return; }
+  if(now - UNDO.ev > 1500){ /* kullanıcıdan gelmeyen otomatik değişiklik: işlem sayılmaz, yalnız son hâl güncellenir */
+    clearTimeout(UNDO['a'+k]); UNDO['a'+k] = setTimeout(() => { if(!UNDO.pend.has(k)){ const c = undoCur(t, id); if(c === null) UNDO.snap.delete(k); else UNDO.snap.set(k, c); } }, 0); return; }
+  const prev = UNDO.snap.has(k) ? UNDO.snap.get(k) : null;
+  if(now - UNDO.gt > 300) UNDO.grp++; UNDO.gt = now;
+  UNDO.stack.push({g:UNDO.grp, t, id, prev}); if(UNDO.stack.length > UNDO.max*4) UNDO.stack.splice(0, UNDO.stack.length - UNDO.max*4);
+  UNDO.pend.set(k, {t, id, tm:setTimeout(() => undoSettle(k), 1500)}); undoBtnUpd();
+}
+const undoCount = () => new Set(UNDO.stack.map(x => x.g)).size;
+function undoLast(){
+  for(const k of [...UNDO.pend.keys()]) undoSettle(k);
+  if(!UNDO.stack.length){ undoBtnUpd(); return; }
+  const g = UNDO.stack[UNDO.stack.length-1].g, steps = []; while(UNDO.stack.length && UNDO.stack[UNDO.stack.length-1].g === g) steps.push(UNDO.stack.pop());
+  UNDO.busy = true;
+  try{
+    for(const st of steps){ const k = undoK(st.t, st.id);
+      if(st.t === 'd'){ if(st.prev === null){ S.days.delete(st.id); dirty.d.delete(st.id); dirty.delD.add(st.id); UNDO.snap.delete(k); }
+        else { const r = JSON.parse(st.prev); S.days.set(st.id, r); dirty.delD.delete(st.id); dirty.d.add(st.id); UNDO.snap.set(k, st.prev); } }
+      else { const i = S.patients.findIndex(x => x.id === st.id);
+        if(st.prev === null){ if(i >= 0) S.patients.splice(i, 1); dirty.p.delete(st.id); dirty.delP.add(st.id); UNDO.snap.delete(k); if(S.pid === st.id) S.pid = (S.patients.find(x => x.aktif !== false) || S.patients[0] || {}).id || null; }
+        else { const o = JSON.parse(st.prev); if(i >= 0) S.patients[i] = o; else S.patients.push(o); dirty.delP.delete(st.id); dirty.p.add(st.id); UNDO.snap.set(k, st.prev); } } }
+    sched(); renderAll();
+  } finally { setTimeout(() => { UNDO.busy = false; }, 50); }
+  undoBtnUpd();
+  try{ bedToast('Geri alındı'+(undoCount() ? ' · '+undoCount()+' işlem daha geri alınabilir' : '')); }catch(e){}
+}
+function undoBtnUpd(){ const b = UNDO.btn; if(!b) return; const n = undoCount(); b.disabled = !n; b.textContent = '↶ Geri al'+(n ? ' ('+n+')' : ''); }
+function undoBtn(){ const b = h('button', {type:'button', class:'undob', title:'Son işlemi geri al (Ctrl+Z). Her basış bir işlemi geri alır: iki kez basarsanız son iki işlem geri alınır.', onclick:undoLast}); UNDO.btn = b; undoBtnUpd(); return b; }
+document.addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z')){ const a = document.activeElement;
+  if(a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))) return; /* yazı alanında tarayıcının kendi geri alması */
+  e.preventDefault(); undoLast(); } });
 async function flush(manual){
   clearTimeout(saveT);
   const ps=[...dirty.p], ds=[...dirty.d], xp=[...dirty.delP], xd=[...dirty.delD];
@@ -8760,6 +8811,7 @@ function renderTop(){
   crsShow(S.view === 'crs');
   const b = $('#topBtns'); b.innerHTML = '';
   b.append(
+    undoBtn(),
     h('button', {type:'button', class:'save', title:'Tüm veriyi şimdi kaydet (Ctrl+S). Değişiklikler ayrıca kendiliğinden kaydedilir.', text:'Kaydet', onclick:() => flush(true)}),
     h('button', {type:'button', title:'Hastalardan bağımsız serbest not defteri', text:'Not defteri'+(S.notes.trim() ? ' •' : ''), onclick:() => { openNotes(); }}),
     h('button', {type:'button', title:'Tüm aktif yatakların “Nöbetçi doktor için devir önerileri” tek sayfada birleştirilir; yazdırma penceresinden yazıcıya gönderin veya “PDF olarak kaydet”i seçin', text:'🖨 Devir çıktısı', onclick:printDevir}),
@@ -10540,6 +10592,39 @@ function pdfIdent(text, name){
   if(id.ad) id.ad = tit(id.ad.replace(/\s+/g, ' '));
   return id;
 }
+/* ---------- yapıştırmada hasta kimliği kontrolü: yapıştırılan metindeki hasta adı / TC / protokol no seçili hastayla uyuşmazsa onay sorulur ---------- */
+function pasteIdMismatch(p, id){
+  if(!p || !id) return null; const d = s => String(s||'').replace(/\D/g, '');
+  if(id.tc && d(p.tc).length === 11 && !/\*/.test(p.tc||'')) return d(p.tc) === id.tc ? null : 'TC kimlik numarası farklı';
+  if(id.no && hasData(p.barkod) && d(p.barkod) === id.no) return null;
+  if(!id.ad || !hasData(p.ad)) return null;
+  const A = nameNorm(String(p.ad).replace(/\*+/g, ' ')).split(' ').filter(x => x.length > 1), raw = String(p.ad).toLocaleUpperCase('tr-TR').split(/\s+/), B = nameNorm(id.ad).split(' ').filter(x => x.length > 1);
+  if(!A.length || !B.length) return null;
+  const masked = t => raw.some(r => r.includes('*') && nameNorm(r.replace(/\*+/g, '')) === t);
+  const hit = (t, L) => L.some(x => x === t || (masked(t) && x.startsWith(t)));
+  const ok = A.every(t => hit(t, B)) || B.every(x => A.some(t => x === t || (masked(t) && x.startsWith(t))));
+  return ok ? null : 'Hasta adı farklı';
+}
+document.addEventListener('paste', e => {
+  if(S._pasteOk) return; const tg = e.target; if(!tg || !tg.closest || !tg.closest('#main') || !(tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' || tg.isContentEditable)) return;
+  const txt = (e.clipboardData || window.clipboardData || {getData:() => ''}).getData('text/plain') || ''; if(txt.length < 30) return;
+  const p = S.patients.find(x => x.id === S.pid); let id = null; try{ id = pdfIdent(txt, ''); }catch(err){ return; }
+  const why = pasteIdMismatch(p, id); if(!why) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const go = () => { S._pasteOk = true; try{ tg.focus(); const dt = new DataTransfer(); dt.setData('text/plain', txt); tg.dispatchEvent(new ClipboardEvent('paste', {clipboardData:dt, bubbles:true, cancelable:true})); document.execCommand('insertText', false, txt); } finally { S._pasteOk = false; } };
+  openModal(api => {
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'tt', text:'⚠ Hasta uyuşmazlığı — '+why})),
+      h('div', {class:'mb'},
+        h('p', {text:'Yapıştırılan veri seçili hastaya ait görünmüyor. Yanlış hastaya veri girmemek için lütfen kontrol edin.'}),
+        h('table', {class:'ttab'}, h('tr', null, h('th', {text:''}), h('th', {text:'Seçili hasta'}), h('th', {text:'Yapıştırılan veri'})),
+          h('tr', null, h('td', {text:'Ad soyad'}), h('td', {text:(p && p.ad) || '—'}), h('td', {text:id.ad || '—'})),
+          (id.tc || (p && p.tc)) ? h('tr', null, h('td', {text:'TC'}), h('td', {text:(p && p.tc) || '—'}), h('td', {text:id.tc || '—'})) : null,
+          (id.no || (p && p.barkod)) ? h('tr', null, h('td', {text:'Protokol / barkod'}), h('td', {text:(p && p.barkod) || '—'}), h('td', {text:id.no || '—'})) : null)),
+      h('div', {class:'mf'}, h('span', {class:'sp'}),
+        h('button', {type:'button', class:'btn', text:'İptal — yapıştırma', onclick:() => api.close()}),
+        h('button', {type:'button', class:'btn dng', text:'Yine de bu hastaya yapıştır', onclick:() => { api.close(); go(); }})));
+  });
+}, true);
 const idKeys = id => [id.tc ? 'tc:'+id.tc : '', id.no ? 'no:'+id.no : '', id.ad && nameNorm(id.ad).split(' ').length >= 2 ? 'ad:'+nameNorm(id.ad) : ''].filter(Boolean);
 const KSY_T = /seyir|gözlem|vizit|hekim\s*not|doktor\s*not|klinik\s*not|yoğun\s*bakım|reanimasyon|izlem|takip\s*not|servis/i;
 function ksyParse(raw, LB, files){
@@ -11576,7 +11661,7 @@ function titRecent(rec, k){ const lo = addDays(rec.date, -7); for(const r of day
   try{ for(const s0 of SECS) walk(s0.fields, false); }catch(e){} })();
 const TITK = new Set(['idans','iph','iprot','iglu','iket','ibl','iubg','initr','ile','ikan','imrbc','imwbc','iepi','isil','ikris','ibak','imaya']);
 const PREVB = new Set(["wbc", "rbc", "hb", "hct", "mcv", "mch", "mchc", "rdw", "plt", "mpv", "pctt", "pdw", "notrn", "notr", "lenf", "lenfp", "mono", "monop", "eoz", "eozp", "bazo", "bazop", "pt", "inr", "aptt", "fib", "dd", "kre", "ure", "na", "k", "cl", "ca", "mg", "fos", "alb", "tprot", "tbil", "ast", "alt", "ldh", "alp", "ggt", "amy", "lip", "glu", "tg", "kol", "ldl", "hdl", "vldl", "ph", "pco2", "hco3", "be", "po2", "po2v", "so2", "thb", "cohb", "methb", "lak", "kgna", "kgk", "kgcl", "kgca", "kgglu"]);
-function renderAll(){ renderTop(); renderBeds(); try{ requestAnimationFrame(bedsFit); }catch(e){} renderMain(); renderIdx(); saveUI(); try{ txPanel(); if(!S._txLast && txAll().some(t => !t.done)) txRemind(true); clearTimeout(S._sgT); S._sgT = setTimeout(() => { try{ rxCheck(); sugCheck(); bomCheck(); ddiCheck(); setTimeout(() => { try{ dailyCheck(false); }catch(e){} }, 900); }catch(e){} }, 600); }catch(e){} }
+function renderAll(){ try{ undoSnapAll(); }catch(e){} renderTop(); renderBeds(); try{ requestAnimationFrame(bedsFit); }catch(e){} renderMain(); renderIdx(); saveUI(); try{ txPanel(); if(!S._txLast && txAll().some(t => !t.done)) txRemind(true); clearTimeout(S._sgT); S._sgT = setTimeout(() => { try{ rxCheck(); sugCheck(); bomCheck(); ddiCheck(); setTimeout(() => { try{ dailyCheck(false); }catch(e){} }, 900); }catch(e){} }, 600); }catch(e){} }
 
 
 /* ---------- Çarşaf: tüm yatakların tek tabloda günlük özeti ---------- */
