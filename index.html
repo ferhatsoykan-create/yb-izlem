@@ -632,6 +632,7 @@ input.prevt::placeholder{color:#9aa3ad;font-style:italic}input.prevt{background:
 .afrk{display:flex;align-items:center;gap:5px;color:#556}.afrk i.kp{background:#c62828;border-radius:50%}.afrk i.kn{background:#fff;border:2px solid #9aa5b1;border-radius:50%;width:8px;height:8px}
 .afrcl{display:grid;gap:2px;font-size:12px;color:#445;max-height:140px;overflow:auto}.afrcl .pos{color:#a61b1b}
 .linkbtn.epib{color:var(--teal);font-weight:700}.epim p{margin:0 0 8px;line-height:1.5}
+.calg{display:flex;flex-wrap:wrap;gap:8px 14px}.calf{display:flex;flex-direction:column;gap:2px;flex:1 1 180px;font-size:12px;color:#555}.calf input,.calf select,.calf textarea{font-size:14px}.calsub{font-weight:600;margin:14px 0 6px}.calrow{display:flex;gap:10px;align-items:center;padding:5px 6px;border-bottom:1px solid #eee}.calrow:hover{background:#f6f9ff}.caln{flex:1;word-break:break-all}.caldrop{margin-top:8px;border:2px dashed #b8c6e0;border-radius:8px;padding:14px;text-align:center;color:#4a6290;cursor:pointer}.caldrop.on{background:#eaf2ff;border-color:#4a7bd0}.caldur{margin-left:auto;font-size:12px;font-weight:500;background:#eef3fb;border-radius:10px;padding:2px 9px;color:#355}.calok{color:#1a7f37;font-weight:600}
 </style>
 </head>
 <body class="locked">
@@ -730,8 +731,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '16.8';
+const VER = '16.9';
 const VERSIONS = [
+  ['16.9', '21.12.2026', ['“🔬 Çalışmalar” sekmesi: her çalışma (ad, etik kurul, karar no / tarihi, durum, not) için etik kurul evrakları bilgisayarda seçilen klasöre, çalışma adıyla açılan alt klasöre kaydedilir; evraklar programa / belleğe alınmaz, yalnız “Aç” ya da “İndir” deyince diskten okunur. Klasöre elle konan dosyalar da listelenir; çalışma listesi klasörde calismalar.json olarak da tutulur. Klasör desteği olmayan tarayıcıda evraklar tarayıcının disk deposuna yazılır']],
   ['16.8', '18.12.2026', ['Ekrandaki uyarılar, otomatik işlem onay pencereleri ve bildirimler büyütüldü', 'Eksitus saati = arrest saati + CPR süresi (ör. 06:15 arrest, 45 dk CPR → eksitus 07:00); “✝ Eks oldu” ve kayıtlı eksituslar buna göre düzeltilir', 'İnvaziv kateter / sonda: önceki günden gelenlerde “↻ devam ediyor” göstergesi ve yanında “✂ Çekildi” düğmesi — basılınca o gün pasif (çekildi) gösterilir, ertesi gün “yok” başlar; geri alınabilir', 'Direktif şablonunda listede olan direktife yeniden basılınca pasife alınır (bir kez daha basınca yeniden aktif)', 'Yatışın ilk 4 gününde order’da EKG yoksa “EKG çekilsin (12 derivasyon)” direktifi kendiliğinden eklenir (4. günün sonunda kesilir)']],
   ['16.7', '17.12.2026', ['“⟲ Reset” düğmesi üst menüde sürüm (v…) düğmesinin hemen soluna alındı']],
   ['16.6', '17.12.2026', ['Enfeksiyon sekmesinde “Antibiyoterapi” (kullandığı antibiyotikler) en üste alındı', 'Order: veriliş yolunun yanında “Yükleme” düğmesi — işaretli ilaç yükleme dozudur: yalnız o gün verilir, ertesi güne aktarılmaz, idame satırıyla birleşmez (satırda “⚡ yükleme” etiketi)', 'Otomatik kopyalama tekrar yaratmaz: ileriye senkron ve “Dünden kopyala” order’da zaten olan ilacı (doz / form farkı olsa da) ve yükleme dozlarını kopyalamaz; tekrar eden ilaçlar (yükleme değilse) tek satırda birleşir', 'Sağ üstte “⟲ Reset” düğmesi: onay + isteğe bağlı JSON yedeği + silme şifresi (1071) sonrası tüm veriler (hastalar, günler, notlar, ilaç arşivi, ayarlar) silinir ve program yeniden yüklenir; giriş bilgisi korunur']],
@@ -9102,7 +9104,7 @@ function renderMain(){
   if(S.view === 'car') S.view = 'form';
   if(S.view === 'arc'){ renderArchive(el); return; }
   if(S.view === 'ist'){ renderEmptyView(el, 'İstatistik', '📊'); return; }
-  if(S.view === 'cal'){ renderEmptyView(el, 'Çalışmalar', '🔬'); return; }
+  if(S.view === 'cal'){ renderStudies(el); return; }
   if(S.noStore) el.append(h('div', {class:'banner', text:'Bu pencerede kalıcı kayıt yapılamıyor (tarayıcı depolamayı engelliyor). Dosyayı bilgisayara indirip Chrome veya Edge ile açın; aksi halde pencere kapanınca veriler silinir.'}));
   const p = curP();
   if(!p){
@@ -11639,6 +11641,128 @@ setInterval(() => { try{ dailyCheck(false); }catch(e){} }, 10*60*1000);
 /* ---------- üst sekmeler: İstatistik / Çalışmalar (şimdilik boş) ---------- */
 function renderEmptyView(el, t, ic){
   el.append(h('section', {class:'card'}, h('h3', null, ic+' '+t), h('div', {class:'body'}, h('div', {class:'hint', style:'padding:40px 10px;text-align:center;font-size:15px', text:'Bu bölüm henüz boş — içerik daha sonra eklenecek.'}))));
+}
+/* ---------- Çalışmalar: her çalışmanın etik kurul evrakları bilgisayardaki bir klasörde ----------
+   Evrakların kendisi programa / belleğe alınmaz: seçilen klasörde “çalışma adı” alt klasörüne yazılır,
+   yalnız açıldığında (ya da indirildiğinde) diskten okunur. Programda yalnız küçük bir liste (ad, kurul, karar no…) tutulur.
+   Klasör erişimi olmayan tarayıcıda (Firefox / Safari) evraklar tarayıcının disk deposuna (IndexedDB) yazılır. */
+const CAL = {
+  idx:null, dir:null, perm:false, open:new Set(),
+  fsOk:() => typeof window.showDirectoryPicker === 'function',
+  async load(){ if(CAL.idx) return CAL.idx; let o = null; try{ o = await FDB.get('cal:idx'); }catch(e){} CAL.idx = (o && Array.isArray(o.list)) ? o.list : [];
+    try{ const d = await FDB.get('cal:dir'); if(d && d.h) CAL.dir = d.h; }catch(e){} if(CAL.dir) try{ CAL.perm = (await CAL.dir.queryPermission({mode:'readwrite'})) === 'granted'; }catch(e){ CAL.perm = false; }
+    return CAL.idx; },
+  async save(){ try{ await FDB.put({id:'cal:idx', kind:'calidx', at:new Date().toISOString(), list:CAL.idx}); }catch(e){ bedToast('Çalışma listesi kaydedilemedi: '+(e.message || e)); }
+    if(CAL.dir && CAL.perm) try{ const fh = await CAL.dir.getFileHandle('calismalar.json', {create:true}), w = await fh.createWritable();
+      await w.write(new Blob([JSON.stringify({app:'yb_gunluk_izlem', tur:'calismalar', kayit:new Date().toISOString(), list:CAL.idx.map(s => Object.assign({}, s, {files:undefined}))}, null, 1)], {type:'application/json'})); await w.close(); }catch(e){} },
+  async pickDir(){ if(!CAL.fsOk()){ alert('Bu tarayıcı bilgisayardaki klasöre yazmayı desteklemiyor. Chrome veya Edge kullanın; o zamana kadar evraklar tarayıcının disk deposunda tutulur.'); return false; }
+    let d; try{ d = await window.showDirectoryPicker({id:'yb_calismalar', mode:'readwrite'}); }catch(e){ return false; }
+    CAL.dir = d; CAL.perm = true; try{ await FDB.put({id:'cal:dir', kind:'caldir', h:d, at:new Date().toISOString()}); }catch(e){}
+    await CAL.save(); return true; },
+  /* klasör izni: tarayıcı her oturumda bir kez sorar (düğmeye basınca) */
+  async ensure(){ if(!CAL.dir) return false; if(CAL.perm) return true;
+    try{ CAL.perm = (await CAL.dir.requestPermission({mode:'readwrite'})) === 'granted'; }catch(e){ CAL.perm = false; } return CAL.perm; },
+  fold:s => (String(s.ad || 'Çalışma').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Çalışma')+' ['+s.id.slice(-5)+']',
+  async sub(s, create){ if(!(await CAL.ensure())) return null; try{ return await CAL.dir.getDirectoryHandle(s.dir || (s.dir = CAL.fold(s)), {create:!!create}); }catch(e){ return null; } },
+  /* klasördeki dosyalar: yalnız ad / boyut / tarih okunur, içerik okunmaz */
+  async list(s){ const out = [];
+    if(CAL.dir && CAL.perm){ const d = await CAL.sub(s, false); if(d) for await (const [n, fh] of d.entries()){ if(fh.kind !== 'file') continue; try{ const f = await fh.getFile(); out.push({n, size:f.size, at:f.lastModified, src:'dir'}); }catch(e){ out.push({n, src:'dir'}); } } }
+    for(const f of s.files || []) if(f.fid) out.push(Object.assign({src:'idb'}, f));
+    return out.sort((a, b) => String(a.n).localeCompare(String(b.n), 'tr')); },
+  async add(s, files){ let n = 0; const bad = [];
+    const d = CAL.dir ? await CAL.sub(s, true) : null;
+    for(const f of files){
+      try{ if(d){ const fh = await d.getFileHandle(f.name, {create:true}), w = await fh.createWritable(); await w.write(f); await w.close(); }
+        else { const fid = 'calf'+Date.now().toString(36)+Math.random().toString(36).slice(2, 7);
+          await FDB.put({id:fid, blob:f, name:f.name, type:f.type, size:f.size, kind:'cal', at:new Date().toISOString()});
+          (s.files || (s.files = [])).push({n:f.name, size:f.size, at:Date.now(), fid}); }
+        n++; }catch(e){ bad.push(f.name+' ('+(e.message || e)+')'); } }
+    if(CAL.dir && !d) bad.push('klasör izni verilmedi');
+    await CAL.save();
+    bedToast(n ? '📎 '+n+' evrak '+(d ? 'klasöre kaydedildi' : 'kaydedildi')+(bad.length ? ' · kaydedilemeyen: '+bad.join(', ') : '') : 'Evrak kaydedilemedi'+(bad.length ? ': '+bad.join(', ') : ''));
+    return n; },
+  async blob(s, f){ if(f.src === 'idb'){ const o = await FDB.get(f.fid); return o ? o.blob : null; }
+    const d = await CAL.sub(s, false); if(!d) return null; try{ return await (await d.getFileHandle(f.n)).getFile(); }catch(e){ return null; } },
+  async del(s, f){ if(f.src === 'idb'){ await FDB.del(f.fid); s.files = (s.files || []).filter(x => x.fid !== f.fid); }
+    else { const d = await CAL.sub(s, false); if(d) await d.removeEntry(f.n); }
+    await CAL.save(); }
+};
+const calSize = b => b == null ? '' : b < 1024 ? b+' B' : b < 1048576 ? Math.round(b / 1024)+' KB' : (b / 1048576).toFixed(1).replace('.', ',')+' MB';
+const CAL_DUR = ['Hazırlık','Etik kurula başvuruldu','Etik kurul onaylı','Veri toplama','Analiz / yazım','Tamamlandı','Yayımlandı'];
+async function renderStudies(el){
+  const wrap = h('div', {class:'calw'}); el.append(wrap);
+  wrap.append(h('div', {class:'hint', style:'padding:20px', text:'Çalışmalar yükleniyor…'}));
+  await CAL.load(); if(!wrap.isConnected) return;
+  const re = () => { if(S.view === 'cal' && wrap.isConnected){ wrap.innerHTML = ''; draw(); } };
+  const draw = () => {
+    /* klasör kartı */
+    const fc = h('section', {class:'card'}, h('h3', null, '🔬 Çalışmalar — etik kurul evrakları'));
+    const fb = h('div', {class:'body'}); fc.append(fb);
+    if(CAL.dir){
+      fb.append(h('div', {style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},
+        h('span', null, '📁 Evrak klasörü: ', h('b', {text:CAL.dir.name})),
+        CAL.perm ? h('span', {class:'calok', text:'✓ erişim açık'}) : h('button', {type:'button', class:'btn pri', text:'🔓 Klasöre erişim izni ver', title:'Tarayıcı güvenlik gereği her açılışta bir kez izin ister', onclick:async () => { await CAL.ensure(); re(); }}),
+        h('button', {type:'button', class:'btn', text:'Klasörü değiştir', onclick:async () => { if(await CAL.pickDir()) re(); }})));
+    } else if(CAL.fsOk()){
+      fb.append(h('div', {style:'display:flex;gap:10px;align-items:center;flex-wrap:wrap'},
+        h('button', {type:'button', class:'btn pri', text:'📁 Bilgisayarda evrak klasörü seç', onclick:async () => { if(await CAL.pickDir()) re(); }}),
+        h('span', {class:'hint', text:'Seçilmezse evraklar tarayıcının disk deposuna kaydedilir.'})));
+    } else fb.append(h('div', {class:'hint', text:'Bu tarayıcı klasöre yazmayı desteklemiyor (Chrome / Edge destekler); evraklar tarayıcının disk deposuna kaydediliyor.'}));
+    fb.append(h('div', {class:'hint', style:'margin-top:6px', text:'Evraklar programa yüklenmez, bellekte tutulmaz: her çalışma için klasörde ayrı bir alt klasöre yazılır ve yalnız “Aç” / “İndir” dendiğinde diskten okunur. Klasöre elle koyduğunuz dosyalar da listede görünür.'}));
+    wrap.append(fc);
+    /* yeni çalışma */
+    const nin = h('input', {type:'text', placeholder:'Yeni çalışmanın adı', style:'flex:1;min-width:220px'});
+    const addS = async () => { const ad = nin.value.trim(); if(!ad){ nin.focus(); return; }
+      const s = {id:'cal'+Date.now().toString(36)+Math.random().toString(36).slice(2, 5), ad, kurul:'', karar:'', tarih:'', durum:CAL_DUR[0], not:'', files:[], at:new Date().toISOString()};
+      CAL.idx.unshift(s); CAL.open.add(s.id); await CAL.save(); if(CAL.dir && CAL.perm) await CAL.sub(s, true); re(); };
+    nin.addEventListener('keydown', e => { if(e.key === 'Enter') addS(); });
+    wrap.append(h('section', {class:'card'}, h('div', {class:'body', style:'display:flex;gap:8px;align-items:center'}, nin, h('button', {type:'button', class:'btn pri', text:'+ Çalışma ekle', onclick:addS}))));
+    if(!CAL.idx.length) wrap.append(h('div', {class:'hint', style:'padding:24px;text-align:center', text:'Henüz çalışma yok.'}));
+    for(const s of CAL.idx) wrap.append(studyCard(s, re));
+  };
+  wrap.innerHTML = ''; draw();
+}
+function studyCard(s, re){
+  const op = CAL.open.has(s.id);
+  const card = h('section', {class:'card calc'+(op ? ' on' : '')});
+  const hd = h('h3', {style:'cursor:pointer;display:flex;gap:10px;align-items:center', onclick:() => { op ? CAL.open.delete(s.id) : CAL.open.add(s.id); re(); }},
+    h('span', {text:(op ? '▾ ' : '▸ ')+(s.ad || 'Çalışma')}),
+    s.kurul || s.karar ? h('span', {class:'hint', text:[s.kurul, s.karar ? 'karar '+s.karar : '', s.tarih].filter(Boolean).join(' · ')}) : null,
+    h('span', {class:'caldur', text:s.durum || ''}));
+  card.append(hd); if(!op) return card;
+  const b = h('div', {class:'body'}); card.append(b);
+  const fld = (k, l, o) => { const inp = o && o.sel ? h('select', null, o.sel.map(x => h('option', {value:x, text:x, selected:s[k] === x}))) : h(o && o.ta ? 'textarea' : 'input', Object.assign({type:o && o.type || 'text', rows:o && o.ta ? 3 : null}, {}));
+    inp.value = s[k] || ''; inp.addEventListener('change', async () => { s[k] = inp.value.trim(); await CAL.save(); if(k === 'ad' || k === 'durum' || k === 'kurul' || k === 'karar' || k === 'tarih') re(); });
+    return h('label', {class:'calf', style:o && o.ta ? 'flex:1 1 100%' : ''}, h('span', {text:l}), inp); };
+  b.append(h('div', {class:'calg'}, fld('ad', 'Çalışma adı'), fld('kurul', 'Etik kurul'), fld('karar', 'Karar no'), fld('tarih', 'Karar tarihi', {type:'date'}), fld('durum', 'Durum', {sel:CAL_DUR}), fld('not', 'Not', {ta:1})));
+  /* evraklar */
+  const fl = h('div', {class:'calfl'}, h('div', {class:'hint', text:'Evraklar okunuyor…'}));
+  const pick = () => { const inp = h('input', {type:'file', multiple:true, hidden:true}); inp.addEventListener('change', async () => { const fs = [...inp.files]; inp.remove(); if(fs.length && await CAL.add(s, fs)) re(); }); document.body.append(inp); inp.click(); };
+  const drop = h('div', {class:'caldrop', text:'📎 Evrak eklemek için tıklayın ya da dosyaları buraya sürükleyin', onclick:pick});
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('on'));
+  drop.addEventListener('drop', async e => { e.preventDefault(); drop.classList.remove('on'); const fs = [...(e.dataTransfer.files || [])]; if(fs.length && await CAL.add(s, fs)) re(); });
+  b.append(h('div', {class:'calsub', text:'Etik kurul evrakları'}), fl, drop,
+    h('div', {style:'display:flex;justify-content:flex-end;margin-top:10px'}, h('button', {type:'button', class:'btn', style:'color:#b00', text:'Çalışmayı listeden sil', onclick:async () => {
+      if(!confirm('“'+(s.ad || 'Çalışma')+'” listeden silinsin mi?'+(CAL.dir ? '\nKlasördeki evraklar silinmez, bilgisayarda kalır.' : '\nTarayıcıda saklanan evrakları da silinir.'))) return;
+      for(const f of s.files || []) if(f.fid) await FDB.del(f.fid); CAL.idx.splice(CAL.idx.indexOf(s), 1); CAL.open.delete(s.id); await CAL.save(); re(); }})));
+  (async () => {
+    if(CAL.dir && !CAL.perm){ fl.innerHTML = ''; fl.append(h('div', {class:'hint'}, 'Klasördeki evrakları görmek için ', h('button', {type:'button', class:'btn sm', text:'🔓 erişim izni verin', onclick:async () => { await CAL.ensure(); re(); }}))); if(!(s.files || []).length) return; }
+    const L = await CAL.list(s); if(!fl.isConnected) return; if(!(CAL.dir && !CAL.perm)) fl.innerHTML = '';
+    if(!L.length){ fl.append(h('div', {class:'hint', text:'Bu çalışmaya henüz evrak eklenmedi.'})); return; }
+    for(const f of L){
+      const opn = async dl => { const bl = await CAL.blob(s, f); if(!bl){ alert('Evrak bulunamadı (klasörden taşınmış ya da silinmiş olabilir).'); re(); return; }
+        if(dl){ download(bl, f.n); return; }
+        const u = URL.createObjectURL(bl), w = window.open(u, '_blank'); if(!w) download(bl, f.n); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+      fl.append(h('div', {class:'calrow'},
+        h('span', {class:'caln', text:'📄 '+f.n, title:f.src === 'idb' ? 'Tarayıcının disk deposunda' : 'Klasörde: '+(CAL.dir ? CAL.dir.name+' / ' : '')+(s.dir || '')}),
+        h('span', {class:'hint', text:[calSize(f.size), f.at ? new Date(f.at).toLocaleDateString('tr-TR') : ''].filter(Boolean).join(' · ')}),
+        h('button', {type:'button', class:'btn sm', text:'Aç', onclick:() => opn(false)}),
+        h('button', {type:'button', class:'btn sm', text:'İndir', onclick:() => opn(true)}),
+        h('button', {type:'button', class:'btn sm', title:'Evrakı sil', text:'×', onclick:async () => { if(!confirm('“'+f.n+'” '+(f.src === 'idb' ? 'silinsin mi?' : 'klasörden silinsin mi?'))) return; try{ await CAL.del(s, f); }catch(e){ alert('Silinemedi: '+(e.message || e)); } re(); }})));
+    }
+  })();
+  return card;
 }
 /* anemi paneli ve hormon paneli: günlük takip yok — kutular son çıkan sonucu gösterir */
 (function(){ const set = L => { for(const f of L || []){ if(f.fields) set(f.fields); else if(f.t === 'num') f.last = 1; } };
