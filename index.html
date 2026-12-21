@@ -449,19 +449,20 @@ table.txm td.g{text-align:center;color:#5a6577}.txleg{margin-top:6px;font-size:1
 .tstats .last{border-color:var(--teal)}.tstats .mn b{color:#1f5fbf}.tstats .mx b{color:#b3261e}
 .tchart{width:100%;height:auto;display:block}
 /* bölüm içi 14 günlük mini grafik paneli (sağ taraf) */
-.pchart{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,44%);gap:14px;align-items:start}
+.pchart{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,46%);gap:14px;align-items:start}
 .pchart>.pc-l{min-width:0}
 .mcp{border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;position:sticky;top:8px}
 .mcp .mch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11.5px;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
 .mcp .mch span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--mut);font-size:11px}
-.mcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px}
-.mc{border:1px solid #e3e8ee;border-radius:6px;padding:4px 6px 2px;background:var(--soft);min-width:0}
-.mc.clk{cursor:pointer}.mc.clk:hover{border-color:var(--teal);background:#fff}
-.mc .mt{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden}
-.mc .mt b{font-size:14.5px;color:var(--ink)}.mc .mt b.hi{color:var(--bad)}.mc .mt b.lo{color:#1f5fbf}.mc .mt i{font-style:normal;font-size:10px}
-.mc svg{width:100%;height:auto;display:block}
-.mc .rb{fill:#e6f4ea}.mc .gl{stroke:#e3e8ee}.mc .ln{fill:none;stroke:var(--teal);stroke-width:1.8}.mc .pt{fill:#fff;stroke:var(--teal);stroke-width:1.5}.mc .pt.last{fill:var(--teal)}
-.mc .ax{font-size:9.5px;fill:#6b7a8c}.mc .nd{font-size:10px;fill:#9aa8b8}
+.mcw{position:relative}.mcw svg{width:100%;height:auto;display:block}
+.mcw .gl{stroke:#e3e8ee}.mcw .tk{stroke:#9aa8b8}.mcw .ax{font-size:10px;fill:#6b7a8c}.mcw .axv{font-size:10.5px;font-weight:700}.mcw .nd{font-size:12px;fill:#9aa8b8}
+.mcw .sr .ln{fill:none;stroke-width:2}.mcw .sr .pt{stroke:#fff;stroke-width:1}.mcw .sr.dim{opacity:.12}.mcw .sr.hl .ln{stroke-width:3.2}.mcw .cur{stroke:#33475b;stroke-dasharray:3 3}
+.mctip{display:none;position:absolute;pointer-events:none;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:11.5px;line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;z-index:3}
+.mctip .mtd{font-weight:700;color:var(--navy);margin-bottom:2px}.mctip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.mcl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.mci{display:inline-flex;align-items:baseline;gap:4px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:2px 8px;font:inherit;font-size:11.5px;cursor:pointer;color:var(--ink)}
+.mci i{width:10px;height:10px;border-radius:2px;align-self:center}.mci b{font-size:12.5px}.mci b.hi{color:var(--bad)}.mci b.lo{color:#1f5fbf}.mci small{color:var(--mut);font-size:10px}.mci em{color:var(--mut);font-style:normal}
+.mci.off{opacity:.45;background:#fff}.mci.off i{background:#c9d1da!important}.mci.none{opacity:.5;cursor:default}.mci:hover{border-color:var(--teal)}
 @media (max-width:1100px){.pchart{grid-template-columns:1fr}.mcp{position:static}}
 .tchart .gl{stroke:#e3e8ee}.tchart .tk{stroke:#9aa8b8}.tchart .ax{font-size:11px;fill:#6b7a8c}
 .tchart .ln{fill:none;stroke:var(--teal);stroke-width:2.2}.tchart .pt{fill:#fff;stroke:var(--teal);stroke-width:2}
@@ -3025,34 +3026,49 @@ function chartLabel(lab, rec, src, k, title, unit, band){
 const MC_FIO2 = (r, p) => { try{ return PRM(r, p).fio2; }catch(e){ return undefined; } };
 const MC_GFR = (r, p) => { const g = egfrCKD(p && p.yas, ((r.data||{}).lab||{}).kre, p && p.cins === 'Kadın'); return g === null ? undefined : g; };
 function miniCharts(defs, ctx, title){
-  const D = 14, box = h('div', {class:'mcp'}), grid = h('div', {class:'mcg'});
-  box.append(h('div', {class:'mch'}, title || 'Son 14 gün', h('span', {text:'grafiğe tıklayın: ayrıntı'})), grid);
+  /* tek ortak grafik: farklı birimler nedeniyle her parametre kendi 14 günlük min–maks aralığına göre ölçeklenir (0–1); gerçek değerler etiket ve imleçte */
+  const D = 14, COL = ['#1f77b4','#d62728','#2ca02c','#ff7f0e','#9467bd','#8c564b','#e377c2','#17becf','#b8a000','#393b79','#637939','#7f7f7f'];
+  const KEY = 'yb_mc_off_'+(title || ''); let off = new Set(); try{ off = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); }catch(e){}
+  const box = h('div', {class:'mcp'}), leg = h('div', {class:'mcl'}), wrapC = h('div', {class:'mcw'}), tip = h('div', {class:'mctip'});
+  box.append(h('div', {class:'mch'}, title || 'Son 14 gün', h('span', {text:'parametreyi gizlemek/göstermek için adına tıklayın'})), wrapC, leg);
   const ser = (rec, p, df) => { const end = rec.date, st = addDays(end, -(D-1)), out = [];
     for(const r of daysOf(rec.pid)) if(r.date >= st && r.date <= end){ let v = df.fn ? df.fn(r, p) : num(getAt(r, df.src, df.k)); v = num(v);
       if(!isNaN(v)){ if(df.kilo && v > 2000) v = v/1000; out.push({d:r.date, v}); } }
     return out; };
   const NS = 'http://www.w3.org/2000/svg', el = (t, a, txt) => { const e = document.createElementNS(NS, t); for(const q in a) e.setAttribute(q, a[q]); if(txt !== undefined) e.textContent = txt; return e; };
-  const upd = () => { const rec = ctx.rec, p = ctx.p; if(!rec) return; grid.innerHTML = ''; const start = addDays(rec.date, -(D-1));
-    for(const df of defs){ const S1 = ser(rec, p, df), ref = df.ref || (df.k && REF_SRC.has(df.src) ? refOf(df.k, p) : null), last = S1[S1.length-1], prev = S1[S1.length-2];
-      const fl = last && ref ? (last.v < ref[0] ? 'lo' : last.v > ref[1] ? 'hi' : '') : '';
-      const ar = last && prev ? (last.v > prev.v ? ' ↑' : last.v < prev.v ? ' ↓' : ' →') : '';
-      const W = 200, H = 70, pl = 4, pr = 4, pt = 6, pb = 13;
-      const svg = el('svg', {viewBox:'0 0 '+W+' '+H, role:'img', 'aria-label':df.l+' son 14 gün'});
-      const X = d => pl + (dayDiff(start, d)/(D-1))*(W-pl-pr);
-      for(const i of [0, 7, 13]) svg.append(el('text', {x:X(addDays(start, i)), y:H-2, 'text-anchor':i === 0 ? 'start' : i === 13 ? 'end' : 'middle', class:'ax'}, trDate(addDays(start, i)).slice(0,5)));
-      if(S1.length){ const vs = S1.map(q => q.v); let lo = Math.min(...vs), hi = Math.max(...vs);
-        if(ref){ const rl = Math.max(ref[0], lo - (hi-lo || Math.abs(hi)*0.2 || 1)), rh = Math.min(ref[1], hi + (hi-lo || Math.abs(hi)*0.2 || 1)); if(rl < rh){ lo = Math.min(lo, rl); hi = Math.max(hi, rh); } }
-        if(lo === hi){ lo -= Math.abs(lo)*0.1 || 1; hi += Math.abs(hi)*0.1 || 1; } const pad = (hi-lo)*0.1; lo -= pad; hi += pad;
-        const Y = v => pt + (1-(v-lo)/(hi-lo))*(H-pt-pb);
-        if(ref){ const y1 = Y(Math.min(ref[1], hi)), y2 = Y(Math.max(ref[0], lo)); if(y2 > y1) svg.append(el('rect', {x:pl, y:y1, width:W-pl-pr, height:y2-y1, class:'rb'})); }
-        svg.append(el('line', {x1:pl, x2:W-pr, y1:H-pb, y2:H-pb, class:'gl'}));
-        if(S1.length > 1) svg.append(el('polyline', {points:S1.map(q => X(q.d)+','+Y(q.v)).join(' '), class:'ln'}));
-        S1.forEach((q, i) => { const c = el('circle', {cx:X(q.d), cy:Y(q.v), r:i === S1.length-1 ? 3 : 2.2, class:'pt'+(i === S1.length-1 ? ' last' : '')}); c.append(el('title', {}, trDate(q.d)+': '+fx2(q.v)+(df.u ? ' '+df.u : ''))); svg.append(c); });
-        const mn = Math.min(...vs), mx = Math.max(...vs); svg.append(el('text', {x:pl, y:pt+4, class:'ax'}, 'maks '+fx2(mx)), el('text', {x:pl, y:H-pb-3, class:'ax'}, 'min '+fx2(mn)));
-      } else { svg.append(el('line', {x1:pl, x2:W-pr, y1:H-pb, y2:H-pb, class:'gl'}), el('text', {x:W/2, y:(H-pb)/2+4, 'text-anchor':'middle', class:'nd'}, 'veri yok')); }
-      const can = !!df.src && !df.kilo;
-      grid.append(h('div', {class:'mc'+(can ? ' clk' : ''), title:can ? 'Tıklayın: '+df.l+' son 14 günün ayrıntılı grafiği' : df.l+(ref ? ' · referans '+fx2(ref[0])+' – '+fx2(ref[1]) : ''), onclick:can ? () => openTrend(ctx.rec, df.src, df.k, df.l, df.u) : null},
-        h('div', {class:'mt'}, h('span', {text:df.l+(df.u ? ' ('+df.u+')' : '')}), last ? h('b', {class:fl, text:fx2(last.v)+ar}) : h('i', {text:'—'})), svg)); }
+  let hl = null;
+  const upd = () => { const rec = ctx.rec, p = ctx.p; if(!rec) return; const start = addDays(rec.date, -(D-1));
+    const SR = defs.map((df, i) => { const S1 = ser(rec, p, df), ref = df.ref || (df.k && REF_SRC.has(df.src) ? refOf(df.k, p) : null), last = S1[S1.length-1], prev = S1[S1.length-2];
+      const vs = S1.map(q => q.v), mn = vs.length ? Math.min(...vs) : 0, mx = vs.length ? Math.max(...vs) : 0;
+      return {df, i, S1, ref, last, prev, mn, mx, col:COL[i % COL.length], fl:last && ref ? (last.v < ref[0] ? 'lo' : last.v > ref[1] ? 'hi' : '') : ''}; });
+    const W = 560, H = 270, pl = 30, pr = 12, pt = 12, pb = 26;
+    const X = d => pl + (dayDiff(start, d)/(D-1))*(W-pl-pr), Y = t => pt + (1 - (0.06 + t*0.88))*(H-pt-pb);
+    const nz = (s, v) => s.mx === s.mn ? 0.5 : (v - s.mn)/(s.mx - s.mn);
+    const svg = el('svg', {viewBox:'0 0 '+W+' '+H, role:'img', 'aria-label':(title || '')+' son 14 gün, tek grafikte'});
+    for(const [t, lb] of [[0, 'min'], [0.5, ''], [1, 'maks']]){ svg.append(el('line', {x1:pl, x2:W-pr, y1:Y(t), y2:Y(t), class:'gl'})); if(lb) svg.append(el('text', {x:pl-4, y:Y(t)+3, 'text-anchor':'end', class:'ax'}, lb)); }
+    for(let i = 0; i < D; i++){ const d = addDays(start, i), x = X(d); svg.append(el('line', {x1:x, x2:x, y1:H-pb, y2:H-pb+3, class:'tk'})); if(i % 2 === 0 || i === D-1) svg.append(el('text', {x, y:H-pb+14, 'text-anchor':'middle', class:'ax'}, trDate(d).slice(0,5))); }
+    const vis = SR.filter(s => s.S1.length && !off.has(s.df.l));
+    for(const s of vis){ const g = el('g', {class:'sr'+(hl && hl !== s.df.l ? ' dim' : '')+(hl === s.df.l ? ' hl' : ''), stroke:s.col, fill:s.col});
+      if(s.S1.length > 1) g.append(el('polyline', {points:s.S1.map(q => X(q.d)+','+Y(nz(s, q.v))).join(' '), class:'ln'}));
+      s.S1.forEach((q, j) => { const c = el('circle', {cx:X(q.d), cy:Y(nz(s, q.v)), r:j === s.S1.length-1 ? 3.6 : 2.6, class:'pt'}); c.append(el('title', {}, s.df.l+' · '+trDate(q.d)+': '+fx2(q.v)+(s.df.u ? ' '+s.df.u : ''))); g.append(c); });
+      if(hl === s.df.l){ g.append(el('text', {x:pl+2, y:Y(1)-3, class:'axv', fill:s.col}, 'maks '+fx2(s.mx)+(s.df.u ? ' '+s.df.u : '')), el('text', {x:pl+2, y:Y(0)+11, class:'axv', fill:s.col}, 'min '+fx2(s.mn))); }
+      svg.append(g); }
+    if(!vis.length) svg.append(el('text', {x:W/2, y:H/2, 'text-anchor':'middle', class:'nd'}, SR.some(s => s.S1.length) ? 'Tüm parametreler gizli' : 'Son 14 günde kayıtlı değer yok'));
+    const cur = el('line', {x1:0, x2:0, y1:pt, y2:H-pb, class:'cur', style:'display:none'}); svg.append(cur);
+    const hit = el('rect', {x:pl, y:0, width:W-pl-pr, height:H, fill:'transparent'}); svg.append(hit);
+    hit.addEventListener('mousemove', e => { const r = svg.getBoundingClientRect(), xs = (e.clientX - r.left)/r.width*W, i = Math.max(0, Math.min(D-1, Math.round((xs - pl)/(W-pl-pr)*(D-1)))), d = addDays(start, i), x = X(d);
+      cur.setAttribute('x1', x); cur.setAttribute('x2', x); cur.style.display = '';
+      const rows = vis.map(s => { const q = s.S1.find(z => z.d === d); return q ? h('div', null, h('i', {style:'background:'+s.col}), s.df.l+': ', h('b', {text:fx2(q.v)}), s.df.u ? ' '+s.df.u : '') : null; }).filter(Boolean);
+      tip.replaceChildren(h('div', {class:'mtd', text:trDate(d)}), ...(rows.length ? rows : [h('div', {text:'bu gün kayıt yok'})])); tip.style.display = 'block';
+      const wr = wrapC.getBoundingClientRect(), px = (x/W)*wr.width; tip.style.left = (px > wr.width/2 ? px - tip.offsetWidth - 10 : px + 10)+'px'; tip.style.top = '6px'; });
+    hit.addEventListener('mouseleave', () => { cur.style.display = 'none'; tip.style.display = 'none'; });
+    wrapC.replaceChildren(svg, tip);
+    leg.replaceChildren(...SR.map(s => { const ar = s.last && s.prev ? (s.last.v > s.prev.v ? ' ↑' : s.last.v < s.prev.v ? ' ↓' : ' →') : '', o = off.has(s.df.l), none = !s.S1.length;
+      return h('button', {type:'button', class:'mci'+(o ? ' off' : '')+(none ? ' none' : ''), title:(none ? 'Son 14 günde değer yok' : (o ? 'Göster' : 'Gizle')+' · son: '+trDate(s.last.d)+(s.S1.length ? ' · 14 gün min '+fx2(s.mn)+' / maks '+fx2(s.mx) : ''))+(s.ref ? ' · referans '+fx2(s.ref[0])+' – '+fx2(s.ref[1]) : ''),
+        onclick:() => { o ? off.delete(s.df.l) : off.add(s.df.l); try{ localStorage.setItem(KEY, JSON.stringify([...off])); }catch(e){} upd(); },
+        ondblclick:s.df.src && !s.df.kilo ? () => openTrend(ctx.rec, s.df.src, s.df.k, s.df.l, s.df.u) : null,
+        onmouseenter:() => { if(!o && !none){ hl = s.df.l; upd(); } }, onmouseleave:() => { if(hl){ hl = null; upd(); } }},
+        h('i', {style:'background:'+s.col}), h('span', {text:s.df.l}), s.last ? h('b', {class:s.fl, text:fx2(s.last.v)+ar}) : h('em', {text:'—'}), s.df.u ? h('small', {text:s.df.u}) : null); }));
   };
   upd(); CALCS.push({el:box, upd});
   return box;
