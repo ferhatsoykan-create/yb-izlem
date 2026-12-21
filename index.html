@@ -457,7 +457,7 @@ table.txm td.g{text-align:center;color:#5a6577}.txleg{margin-top:6px;font-size:1
 .mcp .mch span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--mut);font-size:11px}
 .mcw{position:relative}.mcw svg{width:100%;height:auto;display:block}
 .mcw .gl{stroke:#e3e8ee}.mcw .tk{stroke:#9aa8b8}.mcw .ax{font-size:10px;fill:#6b7a8c}.mcw .axv{font-size:10.5px;font-weight:700}.mcw .nd{font-size:12px;fill:#9aa8b8}
-.mcw .sr .ln{fill:none;stroke-width:2}.mcw .sr .pt{stroke:#fff;stroke-width:1}.mcw .sr.dim,.mcw .lbl.dim{opacity:.12}.mcw .lbt{font-size:10.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px}.mcw .sr.hl .ln{stroke-width:3.2}.mcw .cur{stroke:#33475b;stroke-dasharray:3 3}
+.mcw .sr .ln{fill:none;stroke-width:2}.mcw .sr .pt{stroke:#fff;stroke-width:1}.mcw .sr.dim,.mcw .lbl.dim{opacity:.12}.mcw .txv{stroke:#b3261e;stroke-opacity:.28;stroke-width:1;stroke-dasharray:2 3}.mcw .txn{font-size:9.5px;font-weight:700;fill:#fff}.mcw .txh{font-size:9px;font-weight:700}.mctip .mtx{margin-top:3px;padding-top:3px;border-top:1px solid var(--line);color:#b3261e}.mcw .lbt{font-size:10.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px}.mcw .sr.hl .ln{stroke-width:3.2}.mcw .cur{stroke:#33475b;stroke-dasharray:3 3}
 .mctip{display:none;position:absolute;pointer-events:none;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:11.5px;line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;z-index:3}
 .mctip .mtd{font-weight:700;color:var(--navy);margin-bottom:2px}.mctip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .mcl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -3026,7 +3026,7 @@ function chartLabel(lab, rec, src, k, title, unit, band){
 /* bölümün sağında son 14 günün mini grafikleri — defs: {l, u, src, k} veya {l, u, fn:(r, p) => sayı, ref:[alt, üst]} */
 const MC_FIO2 = (r, p) => { try{ return PRM(r, p).fio2; }catch(e){ return undefined; } };
 const MC_GFR = (r, p) => { const g = egfrCKD(p && p.yas, ((r.data||{}).lab||{}).kre, p && p.cins === 'Kadın'); return g === null ? undefined : g; };
-function miniCharts(defs, ctx, title){
+function miniCharts(defs, ctx, title, txOn){
   /* tek ortak grafik: farklı birimler nedeniyle her parametre kendi 14 günlük min–maks aralığına göre ölçeklenir (0–1); gerçek değerler etiket ve imleçte */
   const D = 14, COL = ['#1f77b4','#d62728','#2ca02c','#ff7f0e','#9467bd','#8c564b','#e377c2','#17becf','#b8a000','#393b79','#637939','#7f7f7f'];
   const KEY = 'yb_mc_off_'+(title || ''); let off = new Set(); try{ off = new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); }catch(e){}
@@ -3042,12 +3042,25 @@ function miniCharts(defs, ctx, title){
     const SR = defs.map((df, i) => { const S1 = ser(rec, p, df), ref = df.ref || (df.k && REF_SRC.has(df.src) ? refOf(df.k, p) : null), last = S1[S1.length-1], prev = S1[S1.length-2];
       const vs = S1.map(q => q.v), mn = vs.length ? Math.min(...vs) : 0, mx = vs.length ? Math.max(...vs) : 0;
       return {df, i, S1, ref, last, prev, mn, mx, col:COL[i % COL.length], fl:last && ref ? (last.v < ref[0] ? 'lo' : last.v > ref[1] ? 'hi' : '') : ''}; });
-    const W = 600, H = 280, pl = 30, pr = 84, pt = 12, pb = 26;
+    /* kan ürünü replasmanı (Transfüzyon kayıtlarından) — gün başına ürün ve ünite */
+    const TXT = [['ES', 'ES', '#b3261e', ['ES']], ['TDP', 'TDP', '#d98a00', ['TDP']], ['PLT', 'Trombosit', '#7b3fa0', ['Trombosit süspansiyonu', 'Aferez trombosit']], ['Kriyo', 'Kriyopresipitat', '#1f6fb3', ['Kriyopresipitat']], ['TK', 'Tam kan', '#8c2d2d', ['Tam kan']], ['Diğer', 'Diğer kan ürünü', '#6b7a8c', null]];
+    const TX = {}; if(txOn){ let rows = []; try{ rows = txHistory(rec.pid); }catch(e){}
+      for(const r of rows){ if(r.date < start || r.date > rec.date) continue; const t = TXT.find(x => x[3] && x[3].includes(r.urun)) || TXT[TXT.length-1], u = num(r.unite);
+        ((TX[r.date] = TX[r.date] || {})[t[0]] = (TX[r.date][t[0]] || 0) + (isNaN(u) ? 1 : u)); } }
+    const TXR = TXT.filter(t => Object.values(TX).some(o => o[t[0]]));
+    const H0 = 280, W = 600, pl = 34, pr = 84, pt = 12, pb = 26 + (TXR.length ? 8 + TXR.length*14 : 0), H = H0 + (pb - 26);
     const X = d => pl + (dayDiff(start, d)/(D-1))*(W-pl-pr), Y = t => pt + (1 - (0.06 + t*0.88))*(H-pt-pb);
     const nz = (s, v) => s.mx === s.mn ? 0.5 : (v - s.mn)/(s.mx - s.mn);
     const svg = el('svg', {viewBox:'0 0 '+W+' '+H, role:'img', 'aria-label':(title || '')+' son 14 gün, tek grafikte'});
     for(const [t, lb] of [[0, 'min'], [0.5, ''], [1, 'maks']]){ svg.append(el('line', {x1:pl, x2:W-pr, y1:Y(t), y2:Y(t), class:'gl'})); if(lb) svg.append(el('text', {x:pl-4, y:Y(t)+3, 'text-anchor':'end', class:'ax'}, lb)); }
     for(let i = 0; i < D; i++){ const d = addDays(start, i), x = X(d); svg.append(el('line', {x1:x, x2:x, y1:H-pb, y2:H-pb+3, class:'tk'})); if(i % 2 === 0 || i === D-1) svg.append(el('text', {x, y:H-pb+14, 'text-anchor':'middle', class:'ax'}, trDate(d).slice(0,5))); }
+    if(TXR.length){ const y0 = H - pb + 26 + 4;
+      svg.append(el('text', {x:pl, y:y0-1, class:'ax txh'}, 'Kan ürünü replasmanı (ünite)'));
+      TXR.forEach((t, r) => { const y = y0 + 4 + r*14; svg.append(el('text', {x:pl-4, y:y+8, 'text-anchor':'end', class:'ax', fill:t[2]}, t[0]), el('line', {x1:pl, x2:W-pr, y1:y+5, y2:y+5, class:'gl'})); });
+      for(const d in TX){ const x = X(d); svg.append(el('line', {x1:x, x2:x, y1:pt, y2:H-pb, class:'txv'}));
+        TXR.forEach((t, r) => { const n = TX[d][t[0]]; if(!n) return; const y = y0 + 4 + r*14, g = el('g', {});
+          g.append(el('rect', {x:x-12, y:y-1, width:24, height:12, rx:3, fill:t[2]}), el('text', {x, y:y+8, 'text-anchor':'middle', class:'txn'}, fx2(n)));
+          g.append(el('title', {}, trDate(d)+': '+t[1]+' '+fx2(n)+' Ü')); svg.append(g); }); } }
     const vis = SR.filter(s => s.S1.length && !off.has(s.df.l));
     for(const s of vis){ const g = el('g', {class:'sr'+(hl && hl !== s.df.l ? ' dim' : '')+(hl === s.df.l ? ' hl' : ''), stroke:s.col, fill:s.col});
       if(s.S1.length > 1) g.append(el('polyline', {points:s.S1.map(q => X(q.d)+','+Y(nz(s, q.v))).join(' '), class:'ln'}));
@@ -3069,6 +3082,7 @@ function miniCharts(defs, ctx, title){
     hit.addEventListener('mousemove', e => { const r = svg.getBoundingClientRect(), xs = (e.clientX - r.left)/r.width*W, i = Math.max(0, Math.min(D-1, Math.round((xs - pl)/(W-pl-pr)*(D-1)))), d = addDays(start, i), x = X(d);
       cur.setAttribute('x1', x); cur.setAttribute('x2', x); cur.style.display = '';
       const rows = vis.map(s => { const q = s.S1.find(z => z.d === d); return q ? h('div', null, h('i', {style:'background:'+s.col}), s.df.l+': ', h('b', {text:fx2(q.v)}), s.df.u ? ' '+s.df.u : '') : null; }).filter(Boolean);
+      if(TX[d]) rows.push(h('div', {class:'mtx'}, 'Kan ürünü: ', h('b', {text:TXR.filter(t => TX[d][t[0]]).map(t => t[1]+' '+fx2(TX[d][t[0]])+' Ü').join(', ')})));
       tip.replaceChildren(h('div', {class:'mtd', text:trDate(d)}), ...(rows.length ? rows : [h('div', {text:'bu gün kayıt yok'})])); tip.style.display = 'block';
       const wr = wrapC.getBoundingClientRect(), px = (x/W)*wr.width; tip.style.left = (px > wr.width/2 ? px - tip.offsetWidth - 10 : px + 10)+'px'; tip.style.top = '6px'; });
     hit.addEventListener('mouseleave', () => { cur.style.display = 'none'; tip.style.display = 'none'; });
@@ -5289,7 +5303,7 @@ const LAYOUT = [
     P_('afr', null, {h:'AFR / enfeksiyon belirteçleri', lead:['Enfeksiyon belirteçleri: ','']}),
     P_('kul', null, {h:'Kültür üremeleri'})]},
   {id:'sh', title:'Hematoloji — tahlil paneli, antitrombotik', parts:[
-    Object.assign(P_('lab', ['kgr','hpan','hkoa','hane','hhem','ys','hem'], {h:'Hematoloji tahlil paneli', lead:['Hematolojik tetkiklerde ','']}), {chartT:'Hematoloji — son 14 gün', chart:[
+    Object.assign(P_('lab', ['kgr','hpan','hkoa','hane','hhem','ys','hem'], {h:'Hematoloji tahlil paneli', lead:['Hematolojik tetkiklerde ','']}), {chartT:'Hematoloji ve kan ürünü replasmanı — son 14 gün', chartTx:1, chart:[
       {l:'WBC', u:'×10³/µL', src:'afr', k:'wbc', kilo:1, ref:[4, 10]}, {l:'Hb', u:'g/dL', src:'lab', k:'hb'}, {l:'PLT', u:'×10³/µL', src:'trf', k:'plt', kilo:1, ref:[150, 400]},
       {l:'INR', u:'', src:'trf', k:'inr'}, {l:'Fibrinojen', u:'mg/dL', src:'lab', k:'fib'}]}),
     TL_('pro', 'list', ['asa','plv','yoak','dmah','fib','vc'], 'Antitrombotik / tromboprofilaksi', {h:'Antitrombotik ve profilaksi', lead:['Profilakside ',' uygulanmaktadır']})]},
@@ -9102,7 +9116,7 @@ function renderMain(){
           if(pt.h || !sw){ sw = tint(h('div')); body.append(sw); }
           if(pt.h) sw.append(h('div', {class:'subh', text:pt.h}));
           sw.append(renderFields(pt.fields, objOf(rec, pt.src), ctx));
-          if(pt.chart){ const L = h('div', {class:'pc-l'}); L.append(...sw.childNodes); sw.classList.add('pchart'); sw.append(L, miniCharts(pt.chart, ctx, pt.chartT)); sw = null; }
+          if(pt.chart){ const L = h('div', {class:'pc-l'}); L.append(...sw.childNodes); sw.classList.add('pchart'); sw.append(L, miniCharts(pt.chart, ctx, pt.chartT, pt.chartTx)); sw = null; }
         }
         if(s.chart){ const L = h('div', {class:'pc-l'}); L.append(...body.childNodes); body.append(h('div', {class:'pchart'}, L, miniCharts(s.chart, ctx, s.chartT))); }
         body.querySelectorAll('.mbox').forEach(b => { if(!b.querySelector('.fields > *')) b.remove(); });
