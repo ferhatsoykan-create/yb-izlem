@@ -203,7 +203,8 @@ textarea{resize:vertical;min-height:34px;display:block}
 .t-grp.dense>.hint{font-size:10.5px;margin-top:2px}
 .abxb{display:grid;gap:10px}.abxpar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.abxp{font-size:12.5px;display:flex;align-items:center;gap:4px}
 .abxcr{font-weight:700;color:var(--teal)}.abxcr.low{color:#c0141c}
-.fields input.multi,input.multi{letter-spacing:-.2px;font-size:11.5px;background:#fffbea}
+.fields input.multi,input.multi{letter-spacing:-.2px;font-size:11.5px;background:#fffbea;-webkit-text-fill-color:transparent;caret-color:transparent;box-sizing:border-box}
+.mstk{position:absolute;box-sizing:border-box;border:solid transparent;display:flex;flex-direction:column;justify-content:center;pointer-events:none;font-size:11.5px;line-height:13px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden}
 .t-kgtab.full{grid-column:1/-1;flex-basis:100%;width:100%;max-width:none}
 .fbrk .hxb{margin-left:10px;font-size:11.5px;font-weight:600}
 .airev{display:flex;flex-direction:column;gap:6px;margin:2px 0 8px}.airst{font-size:12.5px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:#f7f8fa}.airst.on{background:#e6f4f3;border-color:var(--teal)}.airst.ex{background:#fbeaea;border-color:var(--bad)}
@@ -6976,15 +6977,25 @@ function renderField(f, obj, ctx){
         ux(); inp.addEventListener('input', ux); const pr0 = inp.refUpd; inp.refUpd = () => { if(pr0) pr0(); ux(); };
       }
       let last = inp.value;
-      /* aynı güne ait birden çok ölçüm: kutuda "3,2 - 3,8" (odaklanınca düzenlenebilir tek değer) */
+      /* aynı güne ait birden çok ölçüm: kutu yüksekliği büyür, değerler alt alta (odaklanınca düzenlenebilir tek değer) */
       if(f.t === 'num' && ctx.rec && src && !f.ser){
         const ma = () => { const L = ctx.rec.data.lab || {}, k = src+'.'+f.k, a = (L._multi||{})[k] || (L._mlp||{})[k], cur = num(obj[f.k]);
           return (a && a.length > 1 && !isNaN(cur) && a.some(x => Math.abs(x - cur) < 1e-9)) ? a : null; };
+        let ov = null, ro = null;
+        const place = () => { if(!ov || !ov.isConnected) return; const cs = getComputedStyle(inp);
+          Object.assign(ov.style, {left:inp.offsetLeft+'px', top:inp.offsetTop+'px', width:inp.offsetWidth+'px', height:inp.offsetHeight+'px',
+            paddingLeft:cs.paddingLeft, paddingRight:cs.paddingRight, borderWidth:cs.borderWidth, textAlign:cs.textAlign, color:cs.color, fontWeight:cs.fontWeight,
+            alignItems:cs.textAlign === 'right' || cs.textAlign === 'end' ? 'flex-end' : cs.textAlign === 'center' ? 'center' : 'flex-start'}); };
+        const mclear = () => { inp.classList.remove('multi'); inp.style.minWidth = ''; inp.style.height = ''; if(ro){ ro.disconnect(); ro = null; } if(ov){ ov.remove(); ov = null; } };
         const mshow = () => { const a = ma();
-          if(a && document.activeElement !== inp){ const t = a.map(fx2).join(' - '); inp.value = t; inp.classList.add('multi'); inp.style.minWidth = Math.ceil(t.length*0.6+1.2)+'em';
-            inp.title = 'Gün içinde '+a.length+' ölçüm: '+t+(f.u ? ' '+f.u : '')+' — hesaplarda ve notta '+fx2(num(obj[f.k]))+' kullanılır. Düzenlemek için tıklayın.'+(LABREF[f.k] ? '\n'+refTxt(f.k, ctx.p) : ''); }
-          else if(inp.classList.contains('multi')){ inp.classList.remove('multi'); inp.style.minWidth = ''; } };
-        inp.addEventListener('focus', () => { if(inp.classList.contains('multi')){ inp.classList.remove('multi'); inp.style.minWidth = ''; inp.value = obj[f.k] || ''; last = inp.value; } });
+          if(a && document.activeElement !== inp){ const L = a.map(fx2), t = L.join(' / '); inp.value = t; inp.classList.add('multi');
+            inp.style.minWidth = Math.ceil(Math.max(...L.map(x => x.length))*0.62+1.6)+'em'; inp.style.height = (a.length*13+8)+'px';
+            const par = inp.parentElement; if(par && getComputedStyle(par).position === 'static') par.style.position = 'relative';
+            if(!ov){ ov = h('div', {class:'mstk', 'aria-hidden':'true'}); inp.after(ov); if(window.ResizeObserver){ ro = new ResizeObserver(place); ro.observe(inp); } }
+            ov.replaceChildren(...L.map(x => h('span', {text:x}))); place(); requestAnimationFrame(place);
+            inp.title = 'Gün içinde '+a.length+' ölçüm: '+L.join(', ')+(f.u ? ' '+f.u : '')+' — hesaplarda ve notta '+fx2(num(obj[f.k]))+' kullanılır. Düzenlemek için tıklayın.'+(LABREF[f.k] ? '\n'+refTxt(f.k, ctx.p) : ''); }
+          else if(inp.classList.contains('multi') || ov) mclear(); };
+        inp.addEventListener('focus', () => { if(inp.classList.contains('multi')){ mclear(); inp.value = obj[f.k] || ''; last = inp.value; } });
         inp.addEventListener('blur', () => setTimeout(mshow, 0));
         const pr = inp.refUpd; inp.refUpd = () => { if(pr) pr(); mshow(); };
         setTimeout(mshow, 0);
