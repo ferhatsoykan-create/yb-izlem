@@ -457,7 +457,7 @@ table.txm td.g{text-align:center;color:#5a6577}.txleg{margin-top:6px;font-size:1
 .mcp .mch span{font-weight:400;text-transform:none;letter-spacing:0;color:var(--mut);font-size:11px}
 .mcw{position:relative}.mcw svg{width:100%;height:auto;display:block}
 .mcw .gl{stroke:#e3e8ee}.mcw .tk{stroke:#9aa8b8}.mcw .ax{font-size:10px;fill:#6b7a8c}.mcw .axv{font-size:10.5px;font-weight:700}.mcw .nd{font-size:12px;fill:#9aa8b8}
-.mcw .sr .ln{fill:none;stroke-width:2}.mcw .sr .pt{stroke:#fff;stroke-width:1}.mcw .sr.dim{opacity:.12}.mcw .sr.hl .ln{stroke-width:3.2}.mcw .cur{stroke:#33475b;stroke-dasharray:3 3}
+.mcw .sr .ln{fill:none;stroke-width:2}.mcw .sr .pt{stroke:#fff;stroke-width:1}.mcw .sr.dim,.mcw .lbl.dim{opacity:.12}.mcw .lbt{font-size:10.5px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px}.mcw .sr.hl .ln{stroke-width:3.2}.mcw .cur{stroke:#33475b;stroke-dasharray:3 3}
 .mctip{display:none;position:absolute;pointer-events:none;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:11.5px;line-height:1.45;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;z-index:3}
 .mctip .mtd{font-weight:700;color:var(--navy);margin-bottom:2px}.mctip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .mcl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -3042,7 +3042,7 @@ function miniCharts(defs, ctx, title){
     const SR = defs.map((df, i) => { const S1 = ser(rec, p, df), ref = df.ref || (df.k && REF_SRC.has(df.src) ? refOf(df.k, p) : null), last = S1[S1.length-1], prev = S1[S1.length-2];
       const vs = S1.map(q => q.v), mn = vs.length ? Math.min(...vs) : 0, mx = vs.length ? Math.max(...vs) : 0;
       return {df, i, S1, ref, last, prev, mn, mx, col:COL[i % COL.length], fl:last && ref ? (last.v < ref[0] ? 'lo' : last.v > ref[1] ? 'hi' : '') : ''}; });
-    const W = 560, H = 270, pl = 30, pr = 12, pt = 12, pb = 26;
+    const W = 600, H = 280, pl = 30, pr = 84, pt = 12, pb = 26;
     const X = d => pl + (dayDiff(start, d)/(D-1))*(W-pl-pr), Y = t => pt + (1 - (0.06 + t*0.88))*(H-pt-pb);
     const nz = (s, v) => s.mx === s.mn ? 0.5 : (v - s.mn)/(s.mx - s.mn);
     const svg = el('svg', {viewBox:'0 0 '+W+' '+H, role:'img', 'aria-label':(title || '')+' son 14 gün, tek grafikte'});
@@ -3054,6 +3054,15 @@ function miniCharts(defs, ctx, title){
       s.S1.forEach((q, j) => { const c = el('circle', {cx:X(q.d), cy:Y(nz(s, q.v)), r:j === s.S1.length-1 ? 3.6 : 2.6, class:'pt'}); c.append(el('title', {}, s.df.l+' · '+trDate(q.d)+': '+fx2(q.v)+(s.df.u ? ' '+s.df.u : ''))); g.append(c); });
       if(hl === s.df.l){ g.append(el('text', {x:pl+2, y:Y(1)-3, class:'axv', fill:s.col}, 'maks '+fx2(s.mx)+(s.df.u ? ' '+s.df.u : '')), el('text', {x:pl+2, y:Y(0)+11, class:'axv', fill:s.col}, 'min '+fx2(s.mn))); }
       svg.append(g); }
+    /* çizgi sonunda parametre adı — çakışmayı önlemek için dikey olarak aralanır */
+    { const LB = vis.map(s => { const q = s.S1[s.S1.length-1]; return {s, x:X(q.d), y:Y(nz(s, q.v)), ly:Y(nz(s, q.v))}; }).sort((a, b) => a.y - b.y), gap = 11, top = pt+4, bot = H-pb;
+      for(let i = 0; i < LB.length; i++){ if(i && LB[i].ly < LB[i-1].ly + gap) LB[i].ly = LB[i-1].ly + gap; }
+      for(let i = LB.length-1; i >= 0; i--){ const lim = i === LB.length-1 ? bot : LB[i+1].ly - gap; if(LB[i].ly > lim) LB[i].ly = lim; if(LB[i].ly < top) LB[i].ly = top; }
+      const lx = W-pr+8;
+      for(const L of LB){ const g = el('g', {class:'lbl'+(hl && hl !== L.s.df.l ? ' dim' : '')});
+        g.append(el('polyline', {points:L.x+','+L.y+' '+(W-pr+2)+','+L.y+' '+(lx-2)+','+L.ly, stroke:L.s.col, fill:'none', 'stroke-width':1, 'stroke-dasharray':L.x < W-pr-1 ? '2 2' : ''}),
+          el('text', {x:lx, y:L.ly+3.5, fill:L.s.col, class:'lbt'}, L.s.df.l));
+        svg.append(g); } }
     if(!vis.length) svg.append(el('text', {x:W/2, y:H/2, 'text-anchor':'middle', class:'nd'}, SR.some(s => s.S1.length) ? 'Tüm parametreler gizli' : 'Son 14 günde kayıtlı değer yok'));
     const cur = el('line', {x1:0, x2:0, y1:pt, y2:H-pb, class:'cur', style:'display:none'}); svg.append(cur);
     const hit = el('rect', {x:pl, y:0, width:W-pl-pr, height:H, fill:'transparent'}); svg.append(hit);
