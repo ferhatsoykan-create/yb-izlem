@@ -740,8 +740,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '17.1';
+const VER = '17.2';
 const VERSIONS = [
+  ['17.2', '22.12.2026', ['Order’da her ilacın başlat / kes / pasif, doz ve silme kararlarının zamanı kaydedilir (tarih sütununun üzerinde beklenince görünür)', 'JSON birleştirme: aynı ilaçta çelişki varsa en son karar uygulanır; kesilmiş ilaç, sonradan yeniden başlatılmadıkça kesilmiş kalır ve sonraki günlere geri gelmez; daha sonra silinen ilaç eski dosyadan geri dönmez']],
   ['17.1', '22.12.2026', ['İnvaziv kateter / sonda / dren: çekilmemiş ve elle değiştirilmemiş her kayıt sonraki bütün günlerde aynı şekilde devam eder (“↻ devam ediyor”); bir günde tek bir kateteri değiştirmek diğerlerinin devamını durdurmaz', 'Eski kayıtlarda boş kalmış günler, program açılınca önceki günden tamamlanır; elle “Yok” yapılan ya da çekilen kateter geri gelmez', 'Ek kateter / dren satırlarında da “↻ devam ediyor” göstergesi']],
   ['17.0', '22.12.2026', ['Temel laboratuvar değerleri: non-HDL’den sonra HbA1c; fibrinojenden sonra troponin I, CK-MB ve NT-proBNP (Endokrin, Kardiyovasküler ve “Hormon paneli ve özel tetkikler” ile ortak kayıt; bugün çalışılmadıysa son sonuç tarihiyle görünür)', 'HbA1c kutusunun altında sonucun kendi tarihi yazar (önceki günden taşınan değer “bugün” görünmez)']],
   ['16.9', '22.12.2026', ['Order: her ilacın karşısında “Başlandı – kesildi” sütunu', 'Order: kesilen ilaçlar (önceki günlerde kesilenler dahil) listenin en altında “Kesilen ilaçlar” grubunda; ↺ ile yeniden başlatılır', 'Enfeksiyon: order’daki antibiyotiklerin başlama tarihi, planlanan süresi (buradan girilebilir), kaçıncı gün olduğu ve kesilme tarihi; kesilen antibiyotikler altta ayrı listelenir']],
@@ -2512,22 +2513,50 @@ function rxCheck(){
 }
 /* ---------- order geri al (gün başına adım adım) ---------- */
 const OUNDO = {}, OLAST = {}, OUT = {};
+/* ---------- ilaç karar izi: kt = son başlat / kes / pasif / aktif kararının zamanı, dt = son doz / yol / süre değişikliği, _delT = silinme zamanı.
+   JSON birleştirmede çelişki olursa en son karar uygulanır. Günü geldiği için kendiliğinden pasife geçme karar sayılmaz. ---------- */
+const nowTS = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return fmtD(d)+'T'+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds()); };
+const DOZ_F = ['doz','yol','saat','sure','yuk'];
+function ordStamp(o, prev, date, force){
+  const PL = ((prev || {}).list || []).filter(x => hasData(x.ad)), used = new Set(), t = nowTS(); let n = 0;
+  for(const x of (o.list || [])){ if(!hasData(x.ad)) continue;
+    const y = (x._id && PL.find(z => z._id === x._id && !used.has(z))) || PL.find(z => !used.has(z) && (!z._id || !x._id) && ordNm(z.ad) === ordNm(x.ad) && (z.bas || '') === (x.bas || ''));
+    if(!y){ if(force || (x.bas || date) === date){ x.kt = x.dt = t; n++; } continue; }
+    used.add(y);
+    const auto = x.durum === 'Pasif' && y.durum !== 'Pasif' && ordState(y, date).over;
+    if(!auto && ((x.durum || 'Aktif') !== (y.durum || 'Aktif') || (x.kes || '') !== (y.kes || ''))){ x.kt = t; n++; }
+    if(DOZ_F.some(f => (x[f] || '') !== (y[f] || ''))){ x.dt = t; n++; } }
+  const pd = new Set((prev || {})._del || []);
+  for(const id of o._del || []) if(!pd.has(id)){ (o._delT = isObj(o._delT) ? o._delT : {})[id] = t; n++; }
+  return n;
+}
+/* Enfeksiyon sekmesindeki elle antibiyotik listesi (Karar: Devam / Kes / Sonlandır) */
+const ABXLAST = {};
+function abxTrack(rec){
+  const L = (rec.data.abx || {}).list, k = rec.key; if(!Array.isArray(L)) return;
+  if(ABXLAST[k] !== undefined && !FWD_BUSY){ const P = JSON.parse(ABXLAST[k]);
+    for(const x of L){ if(!hasData(x.ad)) continue; const y = P.find(z => ordNm(z.ad) === ordNm(x.ad) && (z.bas || '') === (x.bas || ''));
+      if(y ? (y.durum || '') !== (x.durum || '') || (y.bit || '') !== (x.bit || '') : (x.bas || rec.date) === rec.date) x.kt = nowTS(); } }
+  ABXLAST[k] = JSON.stringify(L);
+}
 function ordTrack(rec){
   if(!rec || !rec.data || !rec.key) return;
-  const k = rec.key, x = JSON.stringify(rec.data.ord || {});
+  try{ abxTrack(rec); }catch(e){ console.error(e); }
+  const k = rec.key; let x = JSON.stringify(rec.data.ord || {});
   if(OLAST[k] === undefined){ OLAST[k] = x; return; }
   if(OLAST[k] === x) return;
+  if(!FWD_BUSY) try{ if(ordStamp(rec.data.ord || {}, JSON.parse(OLAST[k]), rec.date)) x = JSON.stringify(rec.data.ord || {}); }catch(e){ console.error(e); }
   const st = OUNDO[k] || (OUNDO[k] = []), now = Date.now();
   const ae = document.activeElement, typing = !!ae && /^(?:INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
   if(!(typing && st.length && now - (OUT[k]||0) < 1500)){ st.push(OLAST[k]); if(st.length > 40) st.shift(); }
   OUT[k] = now; OLAST[k] = x;
 }
-function ordBase(rec){ if(rec && rec.key) OLAST[rec.key] = JSON.stringify(rec.data.ord || {}); }
+function ordBase(rec){ if(rec && rec.key){ OLAST[rec.key] = JSON.stringify(rec.data.ord || {}); ABXLAST[rec.key] = JSON.stringify((rec.data.abx || {}).list || []); } }
 function ordUndo(rec){
   const st = OUNDO[rec.key]; if(!st || !st.length) return false;
-  const x = st.pop(), o = rec.data.ord || (rec.data.ord = {});
+  const o = rec.data.ord || (rec.data.ord = {}), was = clone(o);
   for(const k of Object.keys(o)) delete o[k];
-  Object.assign(o, JSON.parse(x)); OLAST[rec.key] = x; OUT[rec.key] = 0;
+  Object.assign(o, JSON.parse(st.pop())); ordStamp(o, was, rec.date, true); OLAST[rec.key] = JSON.stringify(o);   /* geri alma da bir karardır */ OUT[rec.key] = 0;
   touchD(rec); return true;
 }
 /* ---------- damar yolu: IV infüzyon / bolus nereden gidecek (CVP → HD kateteri → periferik) ---------- */
@@ -5544,7 +5573,8 @@ function undoLast(){
   try{
     for(const st of steps){ const k = undoK(st.t, st.id);
       if(st.t === 'd'){ if(st.prev === null){ S.days.delete(st.id); dirty.d.delete(st.id); dirty.delD.add(st.id); UNDO.snap.delete(k); }
-        else { const r = JSON.parse(st.prev); S.days.set(st.id, r); dirty.delD.delete(st.id); dirty.d.add(st.id); UNDO.snap.set(k, st.prev); } }
+        else { const r = JSON.parse(st.prev), was = S.days.get(st.id); if(was) try{ if(r.data.ord) ordStamp(r.data.ord, was.data.ord, r.date, true); }catch(e){ console.error(e); }
+          S.days.set(st.id, r); ordBase(r); dirty.delD.delete(st.id); dirty.d.add(st.id); UNDO.snap.set(k, JSON.stringify(r)); } }
       else { const i = S.patients.findIndex(x => x.id === st.id);
         if(st.prev === null){ if(i >= 0) S.patients.splice(i, 1); dirty.p.delete(st.id); dirty.delP.add(st.id); UNDO.snap.delete(k); if(S.pid === st.id) S.pid = (S.patients.find(x => x.aktif !== false) || S.patients[0] || {}).id || null; }
         else { const o = JSON.parse(st.prev); if(i >= 0) S.patients[i] = o; else S.patients.push(o); dirty.delP.delete(st.id); dirty.p.add(st.id); UNDO.snap.set(k, st.prev); } } }
@@ -6588,12 +6618,12 @@ function ordPastCut(p, date, arr){
   return [...M.values()].sort((a, b) => (b.kes || b.son).localeCompare(a.kes || a.son) || String(a.it.ad).localeCompare(String(b.it.ad), 'tr'));
 }
 function ordRestart(ctx, arr, last){
-  const n = clone(last); delete n._rx; delete n._auto; delete n._ppi; delete n._id; delete n._h0; delete n._bf; n.durum = 'Aktif'; n.kes = ''; n.sure = ''; n.bas = ctx.date; n.acik = [n.acik, 'Yeniden başlandı '+trDate(ctx.date)].filter(hasData).join(' · ');
+  const n = clone(last); delete n._rx; delete n._auto; delete n._ppi; delete n._id; delete n._h0; delete n._bf; delete n.kt; delete n.dt; n.durum = 'Aktif'; n.kes = ''; n.sure = ''; n.bas = ctx.date; n.acik = [n.acik, 'Yeniden başlandı '+trDate(ctx.date)].filter(hasData).join(' · ');
   const ix = arr.findIndex(x => !hasData(x.ad)); if(ix >= 0) arr.splice(ix, 1); arr.push(n);
 }
 /* order satırındaki “Başlandı – kesildi” sütunu */
 function ordDates(bas, kes, date, o){
-  o = o || {}; const el = h('span', {class:'odt'}, h('span', {title:'Başlama tarihi', text:trDate(bas) || '—'}), ' – ');
+  o = o || {}; const el = h('span', {class:'odt', title:o.kt ? 'Son karar: '+trDate(o.kt.slice(0, 10))+' '+o.kt.slice(11, 16) : null}, h('span', {title:'Başlama tarihi', text:trDate(bas) || '—'}), ' – ');
   if(o.rem) el.append(h('span', {class:'dk', title:'Kesildi olarak işaretlenmeden listeden çıkarılmış; order’da görüldüğü son gün', text:trDate(o.son)}));
   else if(kes && kes <= date) el.append(h('span', {class:'dk', title:'Kesilme tarihi', text:trDate(kes)}));
   else if(o.ks) el.append(h('span', {class:'dk', text:'kesildi'}));
@@ -6844,7 +6874,7 @@ function fwdSync(rec0){
       if(!L.data.ord) L.data.ord = {}; const lo = L.data.ord, LL = Array.isArray(lo.list) ? lo.list : (lo.list = []);
       for(const y of LL) if(hasData(y.ad) && !y._id){ const m = ordMatch(SL, y, x => LL.some(z => z !== y && z._id === x._id)); y._id = m ? m._id : uid(); if(y._h0 === undefined) y._h0 = hsh(y); }
       const ldel = Array.isArray(lo._del) ? lo._del : (lo._del = []);
-      for(const id of (so._del || [])){ const j = LL.findIndex(y => y._id === id); if(j >= 0 && LL[j]._h0 === hsh(LL[j])){ LL.splice(j, 1); chg = true; } if(!ldel.includes(id)){ ldel.push(id); chg = true; } }
+      for(const id of (so._del || [])){ const j = LL.findIndex(y => y._id === id); if(j >= 0 && LL[j]._h0 === hsh(LL[j])){ LL.splice(j, 1); chg = true; } if(!ldel.includes(id)){ ldel.push(id); if((so._delT || {})[id]) (lo._delT = lo._delT || {})[id] = so._delT[id]; chg = true; } }
       for(const x of SL){ const y = LL.find(z => z._id === x._id);
         if(!y){ if(ldel.includes(x._id) || ordState(x, L.date).k === 'ks' || x.yuk === 'Yükleme' || ordDupOf(LL, x, L.date)) continue; const c = clone(x); c._h0 = hsh(c); LL.push(c); chg = true; continue; }
         if(x.yuk === 'Yükleme' || (y.yuk || '') !== (x.yuk || '')) continue;
@@ -7829,7 +7859,7 @@ function renderField(f, obj, ctx){
             RDC.has(it) ? h('i', {class:'otag rn '+RDC.get(it).k, title:RDC.get(it).msg, text:RDC.get(it).k === 'lo' ? '⬆ GFR düzeldi — doz' : RDC.get(it).k === 'hi' ? '⚠ renal doz yüksek' : '⚠ renal doz'}) : null, it.kendi ? h('i', {class:'okendi', title:'Hastanın kendi ilacı', text:'🏠 Kendi ilacı'}) : null, it.yuk === 'Yükleme' ? h('i', {class:'otag yk', title:'Yükleme dozu — yalnız bu gün; ertesi güne aktarılmaz', text:'⚡ yükleme'}) : null),
           h('span', {class:'od'}, it.doz||'', multiT && tm ? h('small', {text:' · '+tm}) : null),
           h('span', null, it.yol ? h('i', {class:'oy', text:YOLK[it.yol]||it.yol}) : null),
-          hasData(it.ad) ? ordDates(it.bas, it.kes, ctx.date, {ks:old, sd:stt.k === 'sd', pas:it.durum === 'Pasif'}) : h('span', {class:'odt'}),
+          hasData(it.ad) ? ordDates(it.bas, it.kes, ctx.date, {kt:it.kt, ks:old, sd:stt.k === 'sd', pas:it.durum === 'Pasif'}) : h('span', {class:'odt'}),
           h('span', {class:'oi'}, h('i', {class:'ordinfo '+stt.k, text:stt.info.replace(/ · /g,' · ')}), hasData(it.acik) ? h('small', {text:' '+it.acik}) : null),
           h('span', {class:'oacts'},
             act('✎', open ? 'Düzenlemeyi kapat' : 'Düzenle', () => { if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); }),
@@ -7851,7 +7881,7 @@ function renderField(f, obj, ctx){
         if(!pastHid) for(const c of past){ const x = c.it, pm = String(x.ad).match(/^(.*?)\s*\(([^()]*(?:\([^()]*\))?[^()]*)\)\s*$/);
           g.append(h('div', {class:'ordr ord-ks cutrow past', title:'Önceki günlerde kesildi — ayrıntı için o günün order’ına bakın'}, h('span', {class:'on'}),
             h('span', {class:'oa'}, h('b', {text:pm ? pm[1] : x.ad}), pm ? h('small', {text:' '+pm[2]}) : null), h('span', {class:'od', text:x.doz || ''}),
-            h('span', null, x.yol ? h('i', {class:'oy', text:YOLK[x.yol] || x.yol}) : null), ordDates(c.bas, c.kes, ctx.date, c),
+            h('span', null, x.yol ? h('i', {class:'oy', text:YOLK[x.yol] || x.yol}) : null), ordDates(c.bas, c.kes, ctx.date, Object.assign({kt:x.kt}, c)),
             h('span', {class:'oi'}, h('i', {class:'ordinfo ks', text:c.rem ? 'Listeden çıkarıldı' : c.sure ? 'Süresi doldu' : 'Kesildi'}), hasData(x.acik) ? h('small', {text:' '+x.acik}) : null),
             h('span', {class:'oacts'}, h('button', {type:'button', class:'ob', title:'Bugün yeniden başlat', text:'↺', onclick:e => { e.stopPropagation(); ordRestart(ctx, arr, x); ctx.changed(); ctx.rerender(); bedToast('↺ '+x.ad+' bugün yeniden başlandı'); }})))); } }
       if(S.ordSel){ const L0 = arr.filter(x => hasData(x.ad));
@@ -11936,6 +11966,61 @@ function mergeVal(a, b, preferB){
   }
   return preferB ? b : a;
 }
+/* ---------- order birleştirme: çelişkide en son karar uygulanır; kesilmiş ilaç, sonradan açıkça yeniden başlatılmadıkça kesik kalır ---------- */
+const itCut = (x, date) => /^(?:Kesildi|Kes|Sonlandır)$/.test(x.durum || '') || !!(x.kes && x.kes <= date);
+/* karar zamanı; eski kayıtlarda (iz yok) kesilen için kesilme, süren için başlama tarihi */
+const decT = (x, date) => x.kt || (itCut(x, date) ? x.kes || x.bit || date : x.bas || '');
+function mergeDrug(a, b, date, F){
+  const m = mergeVal(a, b, true), ca = itCut(a, date), cb = itCut(b, date), later = k => (a[k] || '') > (b[k] || '') ? a : b;
+  let w;
+  if(ca !== cb){ const c = ca ? a : b, o = ca ? b : a; w = o.durum !== 'Pasif' && decT(o, date) > decT(c, date) ? o : c; }
+  else if(a.kt || b.kt) w = later('kt');
+  else if(ca) w = (a[F] || '9') <= (b[F] || '9') ? a : b;
+  else { w = b;   /* iz yok: JSON esas; ancak süresi uzatılmış ilaç “süre doldu” pasifinde kalmaz */
+    if(b.durum === 'Pasif' && (a.durum || 'Aktif') === 'Aktif' && /süresi doldu/.test(String(b.acik || '')) && a.dt && !ordState(Object.assign({}, a, {durum:'Aktif'}), date).over) w = a; }
+  m.durum = w.durum || (F === 'bit' ? 'Devam' : 'Aktif'); m[F] = w[F] || ''; if(w.kt) m.kt = w.kt; else delete m.kt;
+  if(F === 'bit') delete m.kes;
+  if(a.dt || b.dt){ const d = later('dt'); for(const f of DOZ_F) if(f in d) m[f] = d[f]; m.dt = d.dt; }
+  return m;
+}
+function mergeDrugList(A, B, date, F, da, db){
+  A = (A || []).filter(x => hasData(x.ad)); B = (B || []).filter(x => hasData(x.ad));
+  const used = new Set(), out = [], pair = new Map(), free = x => !used.has(x), same = (x, y) => ordNm(x.ad) === ordNm(y.ad) && (x.yuk || '') === (y.yuk || '');
+  /* biri kesildikten sonra diğeri yeni kür olarak başlamışsa ayrı satır kalır */
+  const apart = (x, y) => { const cx = itCut(x, date), cy = itCut(y, date); if(cx === cy) return false; const c = cx ? x : y, o = cx ? y : x; return !!(o.bas && c[F] && o.bas !== c.bas && o.bas >= c[F]); };
+  for(const f of [(x, y) => x._id && x._id === y._id, (x, y) => same(x, y) && (x.bas || '') === (y.bas || ''), (x, y) => same(x, y) && !apart(x, y)])
+    for(const y of B){ if(pair.has(y)) continue; const x = A.find(x => free(x) && f(x, y)); if(x){ used.add(x); pair.set(y, x); } }
+  const back = new Map([...pair].map(([y, x]) => [x, y])), revive = new Set();
+  /* öbür tarafta silinmiş ilaç: silme daha yeniyse listeye dönmez (kesilmiş kayıt geçmiş olarak kalır) */
+  const gone = (x, d) => { if(!x._id || !(d._del || []).includes(x._id)) return false; if(itCut(x, date) || (x.kt || '') > ((d._delT || {})[x._id] || '')){ revive.add(x._id); return false; } return true; };
+  for(const x of A){ if(back.has(x)) out.push(mergeDrug(x, back.get(x), date, F)); else if(!gone(x, db)) out.push(clone(x)); }
+  for(const y of B) if(!pair.has(y) && !gone(y, da)) out.push(clone(y));
+  return {list:out, revive};
+}
+function mergeDayData(a, b, date){
+  const m = mergeVal(a, b, true), oa = a.ord || {}, ob = b.ord || {};
+  if(Array.isArray(oa.list) && Array.isArray(ob.list)){ const R = mergeDrugList(oa.list, ob.list, date, 'kes', oa, ob); m.ord.list = R.list;
+    const T = Object.assign({}, oa._delT || {}); for(const [k, v] of Object.entries(ob._delT || {})) if(!(T[k] > v)) T[k] = v;
+    for(const id of R.revive) delete T[id]; if(Object.keys(T).length) m.ord._delT = T; else delete m.ord._delT;
+    if(Array.isArray(m.ord._del)) m.ord._del = m.ord._del.filter(id => !R.revive.has(id)); }
+  const xa = (a.abx || {}).list, xb = (b.abx || {}).list;
+  if(Array.isArray(xa) && Array.isArray(xb)) m.abx.list = mergeDrugList(xa, xb, date, 'bit', {}, {}).list;
+  return m;
+}
+/* bir günde kesilmiş ilaç, sonraki günlerin eski kopyalarında sürüyor görünüyorsa oralarda da kesilir */
+function drugSettle(pid, seen){
+  const D = daysOf(pid), lst = (r, s) => ((r.data[s] || {}).list || []).filter(x => x && hasData(x.ad));
+  for(const [sec, F] of [['ord', 'kes'], ['abx', 'bit']]){ const C = [];
+    for(const r of D){ const L = lst(r, sec), ids = new Set(L.map(x => x._id).filter(Boolean)); for(const x of L) if(itCut(x, r.date)) C.push({r, ids, x, nm:ordNm(x.ad), kes:x[F] || r.date, t:decT(x, r.date)}); }
+    if(!C.length) continue;
+    for(const r of D) for(const y of lst(r, sec)){ if(itCut(y, r.date)) continue;
+      const c = C.filter(c => c.r !== r && r.date >= c.kes && ((c.x._id && c.x._id === y._id) || (c.nm === ordNm(y.ad) && (c.x.yuk || '') === (y.yuk || '') && !(y._id && c.ids.has(y._id)))) &&
+        ((y.bas || '') < c.kes || y.bas === c.x.bas) && (y.durum === 'Pasif' || c.t >= decT(y, r.date))).sort((p, q) => p.t < q.t ? 1 : -1)[0];
+      if(!c) continue;
+      if(sec === 'abx') r.data.abx.list.splice(r.data.abx.list.indexOf(y), 1);
+      else { y.durum = 'Kesildi'; y.kes = c.kes; if(c.x.kt) y.kt = c.x.kt; else delete y.kt; }
+      seen.add(pid+'|'+ordNm(y.ad)); dirty.d.add(r.key); } }
+}
 /* yatış durumu (yatıyor / taburcu-arşiv / eksitus) — birleştirmede en güncel durum esas alınır */
 /* kendiliğinden açılmış (_autoNew) ve elle veri girilmemiş gün, yatışın devam ettiğine kanıt sayılmaz */
 const realDay = r => !(r.data && r.data._autoNew) || leafN([r.data.vit, r.data.lab, r.data.afr, r.data.kgaz]) > 0;
@@ -11961,14 +12046,14 @@ async function importArchives(files){
   /* JSON’lar üretim (dışa aktarma) tarihine göre eskiden yeniye işlenir: en güncel dosya en son uygulanır ve çelişkide kazanır */
   ins.sort((a, b) => String(a.d.exported || '').localeCompare(String(b.d.exported || '')));
   let np = 0, mp = 0, nd = 0, md = 0, notes = '';
-  const st = {pAdd:[], dAdd:[], dc:[], re:[]};
-  if(!confirm(ins.length+' arşiv dosyası ('+ins.map(x => x.name).join(', ')+') bu bilgisayardaki verilerle akıllı olarak birleştirilecek: aynı hasta (kimlik / hasta no / ad + yatış) tek hastada toplanır, aynı gün kayıtlarında boş alanlar doldurulur, listeler (order, kültür, konsültasyon…) birleştirilir; dosyalar üretim tarihine göre eskiden yeniye işlenir ve çelişen değerlerde JSON (en güncel dosya) esas alınır. Devam edilsin mi?')) return;
+  const st = {pAdd:[], dAdd:[], dc:[], re:[]}, mpid = new Set(), kesik = new Set();
+  if(!confirm(ins.length+' arşiv dosyası ('+ins.map(x => x.name).join(', ')+') bu bilgisayardaki verilerle akıllı olarak birleştirilecek: aynı hasta (kimlik / hasta no / ad + yatış) tek hastada toplanır, aynı gün kayıtlarında boş alanlar doldurulur, listeler (order, kültür, konsültasyon…) birleştirilir; dosyalar üretim tarihine göre eskiden yeniye işlenir ve çelişen değerlerde JSON (en güncel dosya) esas alınır; ilaçlarda en son verilen karar (başlat / kes) uygulanır, kesilmiş ilaç kesilmiş kalır. Devam edilsin mi?')) return;
   for(const {d} of ins){
     const idMap = new Map(), xT = String(d.exported || '');
     for(const p of d.patients.filter(p => p && typeof p.id === 'string')){
       let cur = S.patients.find(x => x.id === p.id); const k = patKey(p);
       if(!cur && k) cur = S.patients.find(x => patKey(x) === k);
-      if(cur){ idMap.set(p.id, cur.id); const loc = statOf(cur, daysOf(cur.id).filter(realDay).map(r => r.date)), inc = statOf(p, d.days.filter(r => r && r.pid === p.id && r.data && realDay(r)).map(r => r.date));
+      if(cur){ idMap.set(p.id, cur.id); mpid.add(cur.id); const loc = statOf(cur, daysOf(cur.id).filter(realDay).map(r => r.date)), inc = statOf(p, d.days.filter(r => r && r.pid === p.id && r.data && realDay(r)).map(r => r.date));
         const m = mergeVal(cur, Object.assign({}, p, {id:cur.id}), true); Object.assign(cur, m);
         /* yatış durumu: JSON üretildikten sonra burada değiştirilmediyse JSON’daki durum esas */
         const w = (loc.t && xT && loc.t > xT) ? loc : inc; applyStat(cur, w); if(w === inc && loc.akt !== inc.akt) (inc.akt ? st.re : st.dc).push(cur);
@@ -11978,7 +12063,7 @@ async function importArchives(files){
     for(const r0 of d.days.filter(r => r && typeof r.pid === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.data && typeof r.data === 'object')){
       const pid = idMap.get(r0.pid) || r0.pid, key = dkey(pid, r0.date), r = Object.assign({}, r0, {pid, key}); migrate(r);
       const ex = S.days.get(key);
-      if(ex){ ex.data = mergeVal(ex.data, r.data, true); dirty.d.add(key); md++; }
+      if(ex){ ex.data = mergeDayData(ex.data, r.data, r0.date); dirty.d.add(key); md++; }
       else { S.days.set(key, r); dirty.d.add(key); nd++; }
     }
     if(typeof d.notes === 'string' && d.notes.trim() && !S.notes.includes(d.notes.trim())) notes += '\n\n'+d.notes.trim();
@@ -11986,7 +12071,10 @@ async function importArchives(files){
   }
   if(notes){ S.notes = (S.notes + notes).slice(0, NOTE_MAX); S.notesDirty = true; }
   /* kesilen / başlanan tedaviler ve çıkarılan kateterler sonraki günlere de işlenir */
+  try{ for(const id of mpid) drugSettle(id, kesik); }catch(e){ console.error(e); }
   try{ for(const p of S.patients){ const D = daysOf(p.id); if(D.length > 1) fwdSync(D[0]); } }catch(e){ console.error(e); }
+  try{ for(const id of mpid) drugSettle(id, kesik); }catch(e){ console.error(e); }
+  for(const r of S.days.values()) ordBase(r);   /* birleştirme yeni karar sayılmaz */
   /* aynı yatakta birden çok aktif hasta → eski olan arşive (onayla) */
   const nm = p => (hasData(p.ad) ? String(p.ad).trim() : 'isimsiz')+' (yatış '+(p.yatis ? trDate(p.yatis) : '—')+', son kayıt '+(lastD(p) ? trDate(lastD(p)) : '—')+')';
   const byBed = new Map(); for(const p of S.patients) if(p.aktif !== false && hasData(p.yatak)){ const k = String(p.yatak).trim(); (byBed.get(k) || byBed.set(k, []).get(k)).push(p); }
@@ -12000,7 +12088,7 @@ async function importArchives(files){
   if(S.pid && S.patients.some(p => p.id === S.pid && p.aktif === false)){ const a = S.patients.filter(p => p.aktif !== false).sort((x,y) => bedNo(x)-bedNo(y)); if(a.length){ S.pid = a[0].id; renderAll(); } }
   const nAct = S.patients.filter(p => p.aktif !== false).length;
   alert('Birleştirme tamam: '+np+' yeni hasta, '+mp+' hasta birleştirildi; '+nd+' yeni gün kaydı, '+md+' gün kaydı birleştirildi.'+(notes ? ' Not defterleri eklendi.' : '')+
-    (st.dc.length ? '\nTaburcu / arşive alınan: '+st.dc.length+' hasta.' : '')+(st.re.length ? '\nYeniden yatışı aktif edilen: '+st.re.length+' hasta.' : '')+'\nŞu an yatan: '+nAct+' hasta.');
+    (st.dc.length ? '\nTaburcu / arşive alınan: '+st.dc.length+' hasta.' : '')+(st.re.length ? '\nYeniden yatışı aktif edilen: '+st.re.length+' hasta.' : '')+(kesik.size ? '\nSonraki günlerde sürüyor görünen '+kesik.size+' kesilmiş ilaç, kesilmiş olarak düzeltildi.' : '')+'\nŞu an yatan: '+nAct+' hasta.');
 }
 /* ---------- JSON yükleme ---------- */
 $('#fImp').addEventListener('change', async e => {
