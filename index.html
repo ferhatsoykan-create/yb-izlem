@@ -739,8 +739,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '16.9';
+const VER = '17.0';
 const VERSIONS = [
+  ['17.0', '22.12.2026', ['Temel laboratuvar değerleri: non-HDL’den sonra HbA1c; fibrinojenden sonra troponin I, CK-MB ve NT-proBNP (Endokrin, Kardiyovasküler ve “Hormon paneli ve özel tetkikler” ile ortak kayıt; bugün çalışılmadıysa son sonuç tarihiyle görünür)', 'HbA1c kutusunun altında sonucun kendi tarihi yazar (önceki günden taşınan değer “bugün” görünmez)']],
   ['16.9', '22.12.2026', ['Order: her ilacın karşısında “Başlandı – kesildi” sütunu', 'Order: kesilen ilaçlar (önceki günlerde kesilenler dahil) listenin en altında “Kesilen ilaçlar” grubunda; ↺ ile yeniden başlatılır', 'Enfeksiyon: order’daki antibiyotiklerin başlama tarihi, planlanan süresi (buradan girilebilir), kaçıncı gün olduğu ve kesilme tarihi; kesilen antibiyotikler altta ayrı listelenir']],
   ['16.8', '18.12.2026', ['Ekrandaki uyarılar, otomatik işlem onay pencereleri ve bildirimler büyütüldü', 'Eksitus saati = arrest saati + CPR süresi (ör. 06:15 arrest, 45 dk CPR → eksitus 07:00); “✝ Eks oldu” ve kayıtlı eksituslar buna göre düzeltilir', 'İnvaziv kateter / sonda: önceki günden gelenlerde “↻ devam ediyor” göstergesi ve yanında “✂ Çekildi” düğmesi — basılınca o gün pasif (çekildi) gösterilir, ertesi gün “yok” başlar; geri alınabilir', 'Direktif şablonunda listede olan direktife yeniden basılınca pasife alınır (bir kez daha basınca yeniden aktif)', 'Yatışın ilk 4 gününde order’da EKG yoksa “EKG çekilsin (12 derivasyon)” direktifi kendiliğinden eklenir (4. günün sonunda kesilir)']],
   ['16.7', '17.12.2026', ['“⟲ Reset” düğmesi üst menüde sürüm (v…) düğmesinin hemen soluna alındı']],
@@ -4797,6 +4798,7 @@ const SECS = [
       {k:'tg', t:'num', l:'Trigliserid', u:'mg/dL', w:'xs', nl:'trigliserid '},{k:'kol', t:'num', l:'T. kolesterol', u:'mg/dL', w:'xs', nl:'total kolesterol '},
       {k:'ldl', t:'num', l:'LDL', u:'mg/dL', w:'xs', nl:'LDL '},{k:'hdl', t:'num', l:'HDL', u:'mg/dL', w:'xs', nl:'HDL '},{k:'vldl', t:'num', l:'VLDL', u:'mg/dL', w:'xs', nl:'VLDL '},
       {k:'nhdl', t:'calc', l:'non-HDL', u:'mg/dL', nl:'non-HDL ', fn:o => { const a = num(o.kol), b = num(o.hdl); return isNaN(a) || isNaN(b) ? '' : String(Math.round(a - b)); }},
+      {k:'hba1c', ref:'gli', t:'num', l:'HbA1c', u:'%', w:'xs', last:1},
       {k:'_brh', t:'brk', l:'Hemogram'},
       {k:'wbc', ref:'afr', t:'num', l:'WBC', u:'×10³/µL', w:'xs'},{k:'notrn', t:'num', l:'NEU', u:'×10³/µL', w:'xs', nn:1},{k:'notr', t:'num', l:'NEU %', u:'%', w:'xs', nl:'nötrofil '},
       {k:'lenf', t:'num', l:'LYM', u:'×10³/µL', w:'xs', nn:1},{k:'mono', t:'num', l:'MON', u:'×10³/µL', w:'xs', nn:1},{k:'eoz', t:'num', l:'EOS', u:'×10³/µL', w:'xs', nn:1},{k:'bazo', t:'num', l:'BASO', u:'×10³/µL', w:'xs', nn:1},
@@ -4806,7 +4808,9 @@ const SECS = [
       {k:'_brk', t:'brk', l:'Koagülasyon ve enfeksiyon'},
       {k:'inr', ref:'trf', t:'num', l:'INR', w:'xs'},{k:'pt', t:'num', l:'PT', u:'sn', w:'xs', nn:1},{k:'aptt', t:'num', l:'aPTT', u:'sn', w:'xs', nn:1},
       {k:'crp', ref:'afr', t:'num', l:'CRP', u:'mg/dL', w:'xs'},{k:'pct', ref:'afr', t:'num', l:'Prokalsitonin', u:'ng/mL', w:'xs'},
-      {k:'fib', t:'num', l:'Fibrinojen', u:'mg/dL', w:'xs'},{k:'dd', t:'num', l:'D-dimer', u:'mg/L', w:'xs', nn:1, hint:'D-dimer (di-dimer) — e-Dosya / tahlil metninden kendiliğinden alınır'},
+      {k:'fib', t:'num', l:'Fibrinojen', u:'mg/dL', w:'xs'},
+      {k:'trop', t:'num', l:'Troponin I', u:'ng/L', w:'xs', last:1, nn:1},{k:'ckmb', t:'num', l:'CK-MB', u:'U/L', w:'xs', last:1, nn:1},{k:'probnp', t:'num', l:'NT-proBNP', u:'pg/mL', w:'xs', last:1, nn:1},
+      {k:'dd', t:'num', l:'D-dimer', u:'mg/L', w:'xs', nn:1, hint:'D-dimer (di-dimer) — e-Dosya / tahlil metninden kendiliğinden alınır'},
       {k:'_brg', t:'brk', l:'Kan gazı paneli'},
       {k:'kgl', t:'kgtab', full:1, nn:1, l:'Kan gazı ölçümleri — tarih / saat sırasıyla'},
       {k:'kgtur', t:'seg', l:'Kan gazı', o:['Arteriyel','Venöz'], nl:'kan gazı '},
@@ -7175,7 +7179,9 @@ function renderField(f, obj, ctx){
             inp.title = 'Son değer '+fx2(pv.v)+(f.u?' '+f.u:'')+' ('+trDate(pv.date)+')'+(LABREF[f.k] ? ' — '+refTxt(f.k, ctx.p)+(fl ? (fl==='hi' ? ' — YÜKSEK' : ' — DÜŞÜK') : '') : '')+'. Bugünkü sonucu yazınca değişir.';
             const g = Math.round((new Date(ctx.rec.date) - new Date(pv.date))/864e5);
             tdt.textContent = '📅 '+trDate(pv.date)+(g > 0 ? '\n'+g+' gün önce' : ''); tdt.className = 'tdt old'; }
-          else { inp.placeholder = f.ph||''; inp.classList.remove('lvabn', 'lvlo'); tdt.textContent = has ? '📅 '+trDate(ctx.rec.date)+' · bugün' : 'çalışılmadı'; tdt.className = 'tdt'+(has?' now':' none'); }
+          else { inp.placeholder = f.ph||''; inp.classList.remove('lvabn', 'lvlo'); tdt.textContent = has ? '📅 '+trDate(ctx.rec.date)+' · bugün' : 'çalışılmadı'; tdt.className = 'tdt'+(has?' now':' none');
+            /* HbA1c ertesi güne taşınır: bugünün değil, sonucun kendi tarihi gösterilir */
+            if(has && src === 'gli' && f.k === 'hba1c' && obj.hba1ct && obj.hba1ct < ctx.rec.date){ const g = dayDiff(obj.hba1ct, ctx.rec.date); tdt.textContent = '📅 '+trDate(obj.hba1ct)+'\n'+g+' gün önce'; tdt.className = 'tdt old'; } }
           try{ replMark(inp, f.k, ctx, pv ? pv.date : ctx.rec.date); }catch(e){}
         };
         ul(); inp.addEventListener('input', ul); const prf = inp.refUpd; inp.refUpd = () => { if(prf) prf(); ul(); };
