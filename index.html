@@ -132,7 +132,7 @@ textarea{resize:vertical;min-height:34px;display:block}
 .alert{border-radius:6px;padding:9px 12px;margin:8px 0;border:1px solid;display:flex;gap:10px;align-items:center;flex:1 1 100%}
 .alert .at{flex:1}
 .ordl2{border:1px solid var(--line,#dde3ea);border-radius:8px;overflow:hidden;background:#fff}
-.ordr{display:grid;grid-template-columns:22px minmax(150px,2.2fr) minmax(110px,1.4fr) 54px minmax(110px,1.6fr) auto;gap:8px;align-items:center;padding:3px 8px;min-height:30px;font-size:13px;border-top:1px solid #eef1f5;cursor:pointer}
+.ordr{display:grid;grid-template-columns:22px minmax(150px,2.2fr) minmax(110px,1.4fr) 54px 172px minmax(110px,1.6fr) 152px;gap:8px;align-items:center;padding:3px 8px;min-height:30px;font-size:13px;border-top:1px solid #eef1f5;cursor:pointer}
 .ordr:nth-child(even){background:#fafbfd}.ordr:hover{background:#eef6f6}.ordr.op{background:var(--tealbg)}
 .ordr>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ordr small{color:var(--mut);font-size:11.5px}.ordr .on{color:var(--mut);font-size:11px;text-align:right}
@@ -142,7 +142,10 @@ textarea{resize:vertical;min-height:34px;display:block}
 .oacts{display:flex;gap:2px;justify-content:flex-end}.ob{border:0;background:none;padding:2px 4px;border-radius:4px;font-size:13px;line-height:1;opacity:.55;cursor:pointer}.ob:hover{opacity:1;background:#e3e9f0}.ob.dng:hover{background:var(--badbg)}.ob.on{opacity:1;background:var(--warnbg)}
 .ordr.ord-ks b{text-decoration:line-through}.ordr.yeni .oa b,.ordr.yeni .od{color:var(--bad,#b3261e);font-weight:800}.ordr.ord-ks{opacity:.6}.ordr.ord-sd{background:var(--badbg)}
 .ordedit{padding:6px 10px 8px 32px;background:#f6fafa;border-top:1px dashed var(--teal)}
-@media(max-width:900px){.ordr{grid-template-columns:20px 1fr auto;}.ordr>span:nth-child(3),.ordr>span:nth-child(4),.ordr>span:nth-child(5){display:none}}
+@media(max-width:900px){.ordr{grid-template-columns:20px 1fr auto;}.ordr>span:nth-child(3),.ordr>span:nth-child(4),.ordr>span:nth-child(6),.ordr.ordhd>.odt{display:none}.ordr>.odt{grid-row:2;grid-column:2 / -1}}
+.ordr:not(.ordhd) .odt{font-size:12px;font-variant-numeric:tabular-nums;color:#33475b}.ordr .odt .dk{color:#b3261e;font-weight:700}.ordr .odt .dv{color:#2e7d32}.ordr .odt .dp{color:#8a5a00}
+.ordgh.cutg{background:#e4e7eb;color:#4b5866;margin-top:12px}.ordgh.cutg .ogc{background:#7d8894}.ordgh.cutg .linkbtn{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
+.ordr.cutrow,.ordr.cutrow:hover{background:#f6f7f8;opacity:1}.ordr.cutrow .oa b,.ordr.cutrow .od{color:#6b7785!important;font-weight:600}.ordr.cutrow.past{cursor:default}
 .ordl .repi{padding:8px 10px}.ordl .reph{flex-wrap:wrap;gap:6px}.ordinfo{font-size:12px;padding:2px 8px;border-radius:10px;background:#e8f0fa;color:#1f3a5f}.ordinfo.ps{background:var(--warnbg);color:var(--warn)}.ordinfo.ks{background:#eceff3;color:#5b6b7e}.ordinfo.sd{background:var(--badbg);color:var(--bad)}.ord-ks{opacity:.62}.ordbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .subh{font-size:11.5px;font-weight:600;color:var(--teal);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px;padding-top:8px;border-top:1px dashed var(--line)}
 .subh:first-child{margin-top:0;padding-top:0;border-top:0}
@@ -627,7 +630,8 @@ input.prevt::placeholder{color:#9aa3ad;font-style:italic}input.prevt{background:
 .kanc{display:flex;gap:6px;align-items:center;cursor:pointer}.kanl{font-size:12px;color:var(--navy);font-weight:600}.kanr small{font-size:11.5px;color:#556}
 .nucb{margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.nucl{margin:4px 0 8px 18px;padding:0;font-size:13px;line-height:1.6}
 .ordmir{border:1px solid #cfe0ec;background:#f5fafd;border-radius:7px;padding:6px 10px;margin-bottom:6px}.omh{display:flex;gap:8px;align-items:center;font-size:12.5px}.omh .linkbtn{margin-left:auto}
-.omt{display:grid;gap:2px;margin-top:4px}.omr{display:grid;grid-template-columns:minmax(160px,2fr) minmax(80px,1fr) 70px minmax(90px,1fr);gap:8px;font-size:12.5px;padding:2px 0;border-top:1px dashed #dde6ee}.omr.pas{opacity:.55}.omr.ks{opacity:.45;text-decoration:line-through}.omr .oy{font-size:11px;color:#556}
+.omt{display:grid;gap:2px;margin-top:4px}.omr{display:grid;grid-template-columns:minmax(160px,2fr) minmax(80px,1fr) 70px minmax(90px,1fr);gap:8px;font-size:12.5px;padding:2px 0;border-top:1px dashed #dde6ee}.abxt{border-collapse:collapse;width:100%;font-size:12.5px;margin-top:4px}.abxt th{text-align:left;font-size:11px;color:var(--mut);font-weight:600;padding:3px 8px 3px 0;border-bottom:1px solid #cfe0ec}.abxt td{padding:4px 8px 4px 0;border-top:1px dashed #dde6ee;vertical-align:middle;font-variant-numeric:tabular-nums}.abxt input.pl{width:46px!important;padding:2px 5px;text-align:right}.abxt .over{color:#b3261e;font-weight:700}.abxt tr.pas td:not(.k){opacity:.6}.abxt tr.ks b{text-decoration:line-through;color:#6b7785}.abxt .dk{color:#b3261e;font-weight:700}.abxt tr.sec td{font-weight:700;font-size:11.5px;color:#4b5866;background:#e9edf1;border-top:0;padding-left:8px}.abxw{overflow-x:auto}
+.omr.pas{opacity:.55}.omr.ks{opacity:.45;text-decoration:line-through}.omr .oy{font-size:11px;color:#556}
 .afrbw{margin-bottom:4px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.g-afr .afrbw,.afrbw:has(.afrmini){order:99;margin-left:auto;flex:1 1 560px;max-width:900px;align-self:flex-start}.afrbw .afrmini{width:100%}.g-afr{position:relative}.afrbw .afrmini{order:-1}.afrmini{width:640px;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px;cursor:zoom-in}.afrmini:hover{border-color:#1e63c6}.afrmh{display:flex;justify-content:space-between;align-items:baseline;font-size:12px}.afrmh small{color:var(--mut)}.afrmini .afrsvg{border:0}.afrlg.sm{font-size:11px;gap:3px 10px;margin:2px 0 0}.afrlg.sm span{display:flex;align-items:center;gap:3px}.afrlg.sm i{width:9px;height:9px}.kdel{display:flex;flex-direction:column;gap:4px;max-height:55vh;overflow:auto}.kdr{display:flex;gap:8px;align-items:center;padding:5px 8px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:13px}.kdr.pos{border-color:#e7a1a1;background:#fff5f5}.kdh{background:#f4f6f9}.kdp{margin-top:8px;border-style:dashed}.kdelb{margin-right:6px}.afrsvg{background:#fff;border:1px solid var(--line);border-radius:8px}.afrlg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:12.5px}.afrlg label{display:flex;align-items:center;gap:5px;cursor:pointer}.afrlg label.off{opacity:.45}.afrlg i{width:12px;height:12px;border-radius:3px;display:inline-block}.afrlg small{color:var(--mut)}
 .afrk{display:flex;align-items:center;gap:5px;color:#556}.afrk i.kp{background:#c62828;border-radius:50%}.afrk i.kn{background:#fff;border:2px solid #9aa5b1;border-radius:50%;width:8px;height:8px}
 .afrcl{display:grid;gap:2px;font-size:12px;color:#445;max-height:140px;overflow:auto}.afrcl .pos{color:#a61b1b}
@@ -730,8 +734,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '16.8';
+const VER = '16.9';
 const VERSIONS = [
+  ['16.9', '22.12.2026', ['Order: her ilacın karşısında “Başlandı – kesildi” sütunu', 'Order: kesilen ilaçlar (önceki günlerde kesilenler dahil) listenin en altında “Kesilen ilaçlar” grubunda; ↺ ile yeniden başlatılır', 'Enfeksiyon: order’daki antibiyotiklerin başlama tarihi, planlanan süresi (buradan girilebilir), kaçıncı gün olduğu ve kesilme tarihi; kesilen antibiyotikler altta ayrı listelenir']],
   ['16.8', '18.12.2026', ['Ekrandaki uyarılar, otomatik işlem onay pencereleri ve bildirimler büyütüldü', 'Eksitus saati = arrest saati + CPR süresi (ör. 06:15 arrest, 45 dk CPR → eksitus 07:00); “✝ Eks oldu” ve kayıtlı eksituslar buna göre düzeltilir', 'İnvaziv kateter / sonda: önceki günden gelenlerde “↻ devam ediyor” göstergesi ve yanında “✂ Çekildi” düğmesi — basılınca o gün pasif (çekildi) gösterilir, ertesi gün “yok” başlar; geri alınabilir', 'Direktif şablonunda listede olan direktife yeniden basılınca pasife alınır (bir kez daha basınca yeniden aktif)', 'Yatışın ilk 4 gününde order’da EKG yoksa “EKG çekilsin (12 derivasyon)” direktifi kendiliğinden eklenir (4. günün sonunda kesilir)']],
   ['16.7', '17.12.2026', ['“⟲ Reset” düğmesi üst menüde sürüm (v…) düğmesinin hemen soluna alındı']],
   ['16.6', '17.12.2026', ['Enfeksiyon sekmesinde “Antibiyoterapi” (kullandığı antibiyotikler) en üste alındı', 'Order: veriliş yolunun yanında “Yükleme” düğmesi — işaretli ilaç yükleme dozudur: yalnız o gün verilir, ertesi güne aktarılmaz, idame satırıyla birleşmez (satırda “⚡ yükleme” etiketi)', 'Otomatik kopyalama tekrar yaratmaz: ileriye senkron ve “Dünden kopyala” order’da zaten olan ilacı (doz / form farkı olsa da) ve yükleme dozlarını kopyalamaz; tekrar eden ilaçlar (yükleme değilse) tek satırda birleşir', 'Sağ üstte “⟲ Reset” düğmesi: onay + isteğe bağlı JSON yedeği + silme şifresi (1071) sonrası tüm veriler (hastalar, günler, notlar, ilaç arşivi, ayarlar) silinir ve program yeniden yüklenir; giriş bilgisi korunur']],
@@ -4745,11 +4750,12 @@ const SECS = [
         {k:'ad', t:'tx', l:'Antibiyotik', w:'m'},
         {k:'doz', t:'tx', l:'Doz', w:'s'},
         {k:'bas', t:'date', l:'Başlangıç', w:'s'},
+        {k:'plan', t:'num', l:'Planlanan süre', u:'gün', w:'xs'},
         {k:'gun', t:'calc', l:'Kaçıncı gün', big:1, fn:(o,c)=>dayNo(o.bas, (o.durum!=='Devam' && o.bit) ? o.bit : c.date)},
         {k:'durum', t:'seg', l:'Karar', o:['Devam','Kes','Sonlandır'], on:(o,c)=>{
           if(o.durum==='Kes'||o.durum==='Sonlandır') o.bit = c.date; else { o.durum='Devam'; o.bit=''; }
         }},
-        {k:'bit', t:'date', l:'Bitiş', w:'s', showIf:o=>o.durum==='Kes'||o.durum==='Sonlandır'}
+        {k:'bit', t:'date', l:'Kesilme tarihi', w:'s', showIf:o=>o.durum==='Kes'||o.durum==='Sonlandır'}
       ]}
   ]},
   {id:'rrt', title:'RRT / plazmaferez', fields:[
@@ -6530,10 +6536,53 @@ function openPastOrd(ctx, arr){
             L.splice(L.indexOf(e), 1); ctx.changed(); bedToast('↩ '+e.ad+' ana order’a taşındı'); draw(); }})))); }
       body.append(tb); };
     api.onclose = () => ctx.rerender();
-    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'🗂 Eski order'}), h('div', {class:'tt', text:'Kesilen (stoplanan) ve pasif ilaçlar — aldığı tarih aralıklarıyla; kesilen ilaç ertesi gün buraya taşınır'})), body,
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'🗂 Eski order'}), h('div', {class:'tt', text:'Kesilen (stoplanan) ve pasif ilaçlar — aldığı tarih aralıklarıyla; kesilenler order listesinin en altında da görünür'})), body,
       h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn pri', text:'Kapat', onclick:() => api.close()})));
     draw();
   });
+}
+/* ilaç kürleri: tüm günlerin order kayıtlarından her ilacın başlama / kesilme tarihi. kes = kesildiği gün; rem = kesilmeden listeden çıkarılmış (son = görüldüğü son gün) */
+const ordCKey = it => { if(ordCat(it) !== 'abx') return ordNm(it.ad); const k = drugKey(it); return (k.length >= 3 ? k : ordNm(it.ad))+(it.yol === 'İnhalasyon' ? '|inh' : ''); };
+const ordOneOff = it => it.yol === 'Direktif' || it.yuk === 'Yükleme' || Array.isArray(it._lt) || /— yükleme$/.test(it.ad) || ordCat(it) === 'kan';
+function ordCourses(p, date){
+  const C = [], byId = new Map(), byKey = new Map();
+  for(const r of daysOf(p.id)){ if(r.date > date) continue;
+    const L = (((r.data||{}).ord||{}).list||[]).filter(x => hasData(x.ad) && !ordOneOff(x)), rest = [];
+    const put = (x, c, viaId) => { const ks = ordState(x, r.date).k === 'ks', key = ordCKey(x);
+      if(c && !ks && x.bas && (c.kes ? x.bas >= c.kes : x.bas > addDays(c.son, 1))) c = null;   /* yeniden başlanmış: ayrı kür */
+      if(!c){ c = {bas:x.bas || r.date, kes:''}; C.push(c); }
+      else if(x.bas && (viaId || x.bas < c.bas)) c.bas = x.bas;
+      c.key = key; c.it = x; c.son = r.date; c.kes = ks ? (x.kes || c.kes || r.date) : '';
+      byKey.set(key, c); if(x._id) byId.set(x._id, c); };
+    for(const x of L){ const c = x._id && byId.get(x._id); if(c && c.son !== r.date) put(x, c, true); else rest.push(x); }
+    for(const x of rest){ const c = byKey.get(ordCKey(x)); put(x, c && c.son !== r.date ? c : null, false); }
+  }
+  for(const c of C){ if(c.kes || c.son >= date) continue;
+    const n = parseInt(c.it.sure, 10), end = n > 0 ? addDays(c.bas, n - 1) : '';
+    const a = (Array.isArray(p.ordArs) ? p.ordArs : []).find(q => q.kes && q.kes <= date && q.kes > c.son && (q.id === c.it._id || ordNm(q.ad) === ordNm(c.it.ad)));
+    if(a) c.kes = a.kes; else if(end && end < date && end <= c.son){ c.kes = addDays(end, 1); c.sure = true; } else c.rem = true; }
+  return C;
+}
+/* o günün listesinde artık bulunmayan, önceki günlerde kesilmiş ilaçlar (en son kesilen üstte) */
+function ordPastCut(p, date, arr){
+  const cur = arr.filter(x => hasData(x.ad)); if(!cur.length) return [];
+  const ids = new Set(cur.map(x => x._id).filter(Boolean)), keys = new Set(cur.filter(x => !ordOneOff(x)).map(ordCKey)), M = new Map();
+  for(const c of ordCourses(p, date)){ if(c.son >= date || ids.has(c.it._id) || keys.has(c.key)) continue; M.set(c.key, c); }
+  return [...M.values()].sort((a, b) => (b.kes || b.son).localeCompare(a.kes || a.son) || String(a.it.ad).localeCompare(String(b.it.ad), 'tr'));
+}
+function ordRestart(ctx, arr, last){
+  const n = clone(last); delete n._rx; delete n._auto; delete n._ppi; delete n._id; delete n._h0; delete n._bf; n.durum = 'Aktif'; n.kes = ''; n.sure = ''; n.bas = ctx.date; n.acik = [n.acik, 'Yeniden başlandı '+trDate(ctx.date)].filter(hasData).join(' · ');
+  const ix = arr.findIndex(x => !hasData(x.ad)); if(ix >= 0) arr.splice(ix, 1); arr.push(n);
+}
+/* order satırındaki “Başlandı – kesildi” sütunu */
+function ordDates(bas, kes, date, o){
+  o = o || {}; const el = h('span', {class:'odt'}, h('span', {title:'Başlama tarihi', text:trDate(bas) || '—'}), ' – ');
+  if(o.rem) el.append(h('span', {class:'dk', title:'Kesildi olarak işaretlenmeden listeden çıkarılmış; order’da görüldüğü son gün', text:trDate(o.son)}));
+  else if(kes && kes <= date) el.append(h('span', {class:'dk', title:'Kesilme tarihi', text:trDate(kes)}));
+  else if(o.ks) el.append(h('span', {class:'dk', text:'kesildi'}));
+  else if(kes) el.append(h('span', {class:'dp', title:'Kesilmesi planlanan tarih', text:trDate(kes)}));
+  else el.append(h('span', {class:o.pas || o.sd ? 'dp' : 'dv', text:bas > date ? 'başlayacak' : o.sd ? 'süre doldu' : o.pas ? 'pasif' : 'devam'}));
+  return el;
 }
 const ORDOPEN = new WeakSet();
 const DEL_PW = '1071';
@@ -7673,21 +7722,28 @@ function renderField(f, obj, ctx){
       let RDZ = null; if(ctx.rec && ctx.p) try{ RDZ = renalDoseCheck(ctx.rec, ctx.p); }catch(e){}
       const shT = t => { const a = String(t||'').split(/\s*,\s*/).filter(Boolean); return a.length > 1 && a.every(x => /:00$/.test(x)) ? a.map(x => x.slice(0,2)).join('-') : a.join(', '); };
       const YOLK = {'IV bolus':'IV','IV infüzyon':'IV inf','NG / OG':'NG','İnhalasyon':'İnh','Topikal':'Top'};
-      const cut = arr.filter(it => hasData(it.ad) && ordState(it, ctx.date).k === 'ks' && it.kes && it.kes < ctx.date);
-      if(arr.some(it => hasData(it.ad))) g.append(h('div', {class:'ordr ordhd'}, h('span', {text:'#'}), h('span', {text:'İlaç'}), h('span', {text:'Doz · saat'}), h('span', {text:'Yol'}), h('span', {text:'Durum · açıklama'}), h('span')));
+      /* kesilen ilaçlar listenin en altında tek grupta: bugünün listesindekiler + önceki günlerde kesilenler */
+      const isCut = it => hasData(it.ad) && ordState(it, ctx.date).k === 'ks', cut = arr.filter(isCut);
+      let past = []; if(ctx.p) try{ past = ordPastCut(ctx.p, ctx.date, arr); }catch(e){ console.error(e); }
+      const pastHid = S.fold.has('ordcut:hid');
+      const cutHead = () => h('div', {class:'ordgh cutg'}, h('span', {class:'ogc'}), 'Kesilen ilaçlar ('+(cut.length + past.length)+')',
+        past.length ? h('button', {type:'button', class:'linkbtn', text:pastHid ? '▾ Önceki günlerde kesilenleri göster ('+past.length+')' : '▴ Önceki günlerde kesilenleri gizle', onclick:() => { if(pastHid) S.fold.delete('ordcut:hid'); else S.fold.add('ordcut:hid'); saveUI(); ctx.rerender(); }}) : null);
+      if(arr.some(it => hasData(it.ad))) g.append(h('div', {class:'ordr ordhd'}, h('span', {text:'#'}), h('span', {text:'İlaç'}), h('span', {text:'Doz · saat'}), h('span', {text:'Yol'}), h('span', {class:'odt', text:'Başlandı – kesildi'}), h('span', {text:'Durum · açıklama'}), h('span')));
       const low0 = x => String(x||'').trim().toLocaleLowerCase('tr-TR');
       const prevR = ctx.p ? daysOf(ctx.p.id).filter(r => r.date < ctx.date && r.data.ord && Array.isArray(r.data.ord.list)).pop() : null;
       const pmap = new Map(prevR ? prevR.data.ord.list.filter(x => hasData(x.ad)).map(x => [low0(x.ad), x]) : []);
       const ixs = arr.map((it, ix) => ix), gseen = new Set();
       const VAS = ctx.rec ? vascOf(ctx.rec) : null, RDC = (ctx.rec && ctx.p) ? (() => { try{ return renalDoseCheck(ctx.rec, ctx.p); }catch(e){ return new Map(); } })() : new Map();
       if(VAS && arr.some(x => hasData(x.ad) && IVY_RE.test(x.yol||'') && ordState(x, ctx.date).k !== 'ks')) g.append(h('div', {class:'vasln '+VAS.lv, text:'🩸 IV infüzyon / bolus tedaviler: '+VAS.t+(VAS.lv === 'cvp' ? '' : VAS.lv === 'hd' ? '' : ' — mümkünse CVP takılması')+' · tercih sırası: CVP → HD kateteri → periferik damar yolu'}));
-      ixs.sort((a, b) => { const ca = OCAT.findIndex(c => c[0] === (hasData(arr[a].ad) ? ordCat(arr[a]) : 'zz')), cb = OCAT.findIndex(c => c[0] === (hasData(arr[b].ad) ? ordCat(arr[b]) : 'zz'));
+      ixs.sort((a, b) => { const ka = isCut(arr[a]), kb = isCut(arr[b]); if(ka !== kb) return ka ? 1 : -1;
+        if(ka && (arr[a].kes || '') !== (arr[b].kes || '')) return (arr[a].kes || '') < (arr[b].kes || '') ? 1 : -1;
+        const ca = OCAT.findIndex(c => c[0] === (hasData(arr[a].ad) ? ordCat(arr[a]) : 'zz')), cb = OCAT.findIndex(c => c[0] === (hasData(arr[b].ad) ? ordCat(arr[b]) : 'zz'));
         return ((ca < 0 ? 99 : ca) - (cb < 0 ? 99 : cb)) || (hasData(arr[a].ad) && hasData(arr[b].ad) ? String(arr[a].ad).trim().localeCompare(String(arr[b].ad).trim(), 'tr', {sensitivity:'base', numeric:true}) : 0) || (a - b); });
       ixs.forEach(ix => { const it = arr[ix];
         const old = cut.includes(it);
-        if(old) return;   /* dünden önce kesilen (üzeri çizili) ilaçlar “Eski order” kutusunda */
         const stt = ordState(it, ctx.date), cat = hasData(it.ad) ? ordCat(it) : '';
-        if(cat && !gseen.has(cat)){ gseen.add(cat); const cn = OCAT.find(c => c[0] === cat); const cnt = arr.filter(x => hasData(x.ad) && ordCat(x) === cat && !cut.includes(x)).length;
+        if(old){ if(!gseen.has('_cut')){ gseen.add('_cut'); g.append(cutHead()); } }
+        else if(cat && !gseen.has(cat)){ gseen.add(cat); const cn = OCAT.find(c => c[0] === cat); const cnt = arr.filter(x => hasData(x.ad) && ordCat(x) === cat && !cut.includes(x)).length;
           g.append(h('div', {class:'ordgh cat-'+cat}, h('span', {class:'ogc'}), cn[1]+' ('+cnt+')')); }
         const po = hasData(it.ad) ? pmap.get(low0(it.ad)) : null;
         const dzch = !!(po && stt.k !== 'ks' && ((po.doz||'').trim() !== (it.doz||'').trim() || (po.yol||'') !== (it.yol||'')));
@@ -7700,13 +7756,14 @@ function renderField(f, obj, ctx){
         const selm = !!S.ordSel, chk = selm ? h('input', {type:'checkbox', title:'Toplu silme için seç'}) : null;
         if(chk){ chk.checked = ORDSEL.has(it); chk.addEventListener('click', e => { e.stopPropagation(); if(chk.checked) ORDSEL.add(it); else ORDSEL.delete(it); const b = document.getElementById('ordSelDel'); if(b) b.textContent = '🗑 Seçilenleri sil ('+arr.filter(x => ORDSEL.has(x)).length+')'; row.classList.toggle('sel', chk.checked); }); }
         const rdz = RDZ && RDZ.get(it);
-        const row = h('div', {class:'ordr ord-'+stt.k+(rdz ? ' rdblink' : '')+(cat ? ' cat-'+cat : '')+(it._lt ? ' labrow' : '')+(open?' op':'')+(yeni?' yeni':'')+(dzch?' dzch':'')+(selm && ORDSEL.has(it) ? ' sel' : ''), title:selm ? 'Seçmek için kutuyu işaretleyin' : 'Düzenlemek için tıklayın', onclick:() => { if(selm){ chk.click(); return; } if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); ctx.rerender(); }},
+        const row = h('div', {class:'ordr ord-'+stt.k+(rdz ? ' rdblink' : '')+(cat && !old ? ' cat-'+cat : '')+(old ? ' cutrow' : '')+(it._lt ? ' labrow' : '')+(open?' op':'')+(yeni?' yeni':'')+(dzch?' dzch':'')+(selm && ORDSEL.has(it) ? ' sel' : ''), title:selm ? 'Seçmek için kutuyu işaretleyin' : 'Düzenlemek için tıklayın', onclick:() => { if(selm){ chk.click(); return; } if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); ctx.rerender(); }},
           selm ? h('span', {class:'on'}, chk) : h('span', {class:'on', text:String(ix+1)}),
           h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), et ? h('small', {text:' '+et}) : null, yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (günlük revize edilir)', text:'⚙ oto'}) : null,
             (VAS && hasData(it.ad) && stt.k !== 'ks' && IVY_RE.test(it.yol||'')) ? (VAS.lv === 'per' && CENT_RE.test(it.ad) ? h('i', {class:'otag vy bad', title:'Santral yol gerektiren ilaç — santral kateter yok; CVP takılması önerilir', text:'⚠ Periferik — santral yol gerekli'}) : h('i', {class:'otag vy '+VAS.lv, title:'Bu ilaç: '+VAS.t, text:'↳ '+VAS.sh})) : null,
             RDC.has(it) ? h('i', {class:'otag rn '+RDC.get(it).k, title:RDC.get(it).msg, text:RDC.get(it).k === 'lo' ? '⬆ GFR düzeldi — doz' : RDC.get(it).k === 'hi' ? '⚠ renal doz yüksek' : '⚠ renal doz'}) : null, it.kendi ? h('i', {class:'okendi', title:'Hastanın kendi ilacı', text:'🏠 Kendi ilacı'}) : null, it.yuk === 'Yükleme' ? h('i', {class:'otag yk', title:'Yükleme dozu — yalnız bu gün; ertesi güne aktarılmaz', text:'⚡ yükleme'}) : null),
           h('span', {class:'od'}, it.doz||'', multiT && tm ? h('small', {text:' · '+tm}) : null),
           h('span', null, it.yol ? h('i', {class:'oy', text:YOLK[it.yol]||it.yol}) : null),
+          hasData(it.ad) ? ordDates(it.bas, it.kes, ctx.date, {ks:old, sd:stt.k === 'sd', pas:it.durum === 'Pasif'}) : h('span', {class:'odt'}),
           h('span', {class:'oi'}, h('i', {class:'ordinfo '+stt.k, text:stt.info.replace(/ · /g,' · ')}), hasData(it.acik) ? h('small', {text:' '+it.acik}) : null),
           h('span', {class:'oacts'},
             act('✎', open ? 'Düzenlemeyi kapat' : 'Düzenle', () => { if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); }),
@@ -7724,8 +7781,14 @@ function renderField(f, obj, ctx){
         g.append(row);
         if(open) g.append(h('div', {class:'ordedit'}, renderFields(f.fields, it, ctx)));
       });
-      if(cut.length && ctx.p) g.append(h('button', {type:'button', class:'linkbtn', text:'🗂 Önceden kesilen '+cut.length+' ilaç “Eski order” kutusuna taşındı — aç', onclick:() => openPastOrd(ctx, arr)}));
-      if(S.ordSel){ const L0 = arr.filter(x => hasData(x.ad) && !cut.includes(x));
+      if(past.length){ if(!gseen.has('_cut')) g.append(cutHead());
+        if(!pastHid) for(const c of past){ const x = c.it, pm = String(x.ad).match(/^(.*?)\s*\(([^()]*(?:\([^()]*\))?[^()]*)\)\s*$/);
+          g.append(h('div', {class:'ordr ord-ks cutrow past', title:'Önceki günlerde kesildi — ayrıntı için o günün order’ına bakın'}, h('span', {class:'on'}),
+            h('span', {class:'oa'}, h('b', {text:pm ? pm[1] : x.ad}), pm ? h('small', {text:' '+pm[2]}) : null), h('span', {class:'od', text:x.doz || ''}),
+            h('span', null, x.yol ? h('i', {class:'oy', text:YOLK[x.yol] || x.yol}) : null), ordDates(c.bas, c.kes, ctx.date, c),
+            h('span', {class:'oi'}, h('i', {class:'ordinfo ks', text:c.rem ? 'Listeden çıkarıldı' : c.sure ? 'Süresi doldu' : 'Kesildi'}), hasData(x.acik) ? h('small', {text:' '+x.acik}) : null),
+            h('span', {class:'oacts'}, h('button', {type:'button', class:'ob', title:'Bugün yeniden başlat', text:'↺', onclick:e => { e.stopPropagation(); ordRestart(ctx, arr, x); ctx.changed(); ctx.rerender(); bedToast('↺ '+x.ad+' bugün yeniden başlandı'); }})))); } }
+      if(S.ordSel){ const L0 = arr.filter(x => hasData(x.ad));
         g.append(h('div', {class:'ordselbar'}, h('b', {text:'Toplu silme: '}),
           h('button', {type:'button', class:'btn', text:'Tümünü seç', onclick:() => { L0.forEach(x => ORDSEL.add(x)); ctx.rerender(); }}),
           h('button', {type:'button', class:'btn', text:'Kesilenleri seç', onclick:() => { L0.filter(x => ordState(x, ctx.date).k === 'ks').forEach(x => ORDSEL.add(x)); ctx.rerender(); }}),
@@ -11028,7 +11091,37 @@ function openRepl(ctx, arr){
   });
 }
 /* ---------- order ↔ sekme paralel görünüm (antibiyotik, sıvı, elektrolit) ---------- */
+/* Enfeksiyon sekmesi: antibiyotiklerin başlama, planlanan süre ve kesilme bilgisi (order ile aynı kayıt) */
+function abxMirror(ctx, f){
+  const rec = ctx.rec, date = rec.date, short = x => String(x.ad).replace(/\s*\((?:[^()]|\([^()]*\))*\)\s*$/, '') || x.ad;
+  const L = (((rec.data.ord || {}).list) || []).filter(x => hasData(x.ad) && x.yol !== 'Direktif' && ordCat(x) === 'abx');
+  const on = L.filter(x => ordState(x, date).k !== 'ks'), off = L.filter(x => ordState(x, date).k === 'ks').map(x => ({it:x, bas:x.bas, kes:x.kes}));
+  let C = []; if(ctx.p) try{ C = ordCourses(ctx.p, date).filter(c => ordCat(c.it) === 'abx' && !L.includes(c.it) && (c.kes || (c.rem && L.length && !on.some(x => ordCKey(x) === c.key)))); }catch(e){ console.error(e); }
+  const cut = off.concat(C).sort((a, b) => (b.kes || b.son || '').localeCompare(a.kes || a.son || ''));
+  const box = h('div', {class:'f full ordmir'}, h('div', {class:'omh'}, h('b', {text:'📋 '+f.l+' ('+on.filter(x => ordState(x, date).k === 'ak' && x.durum !== 'Pasif').length+' aktif)'}), h('span', {class:'hint', text:' order ile anlık eş'}),
+    h('button', {type:'button', class:'linkbtn', text:'Order’a git →', onclick:() => setTab('td')})));
+  if(!on.length && !cut.length){ box.append(h('div', {class:'hint', text:'Order’da bu gruba ait ilaç yok.'})); return box; }
+  const tb = h('table', {class:'abxt'}, h('tr', null, ...['Antibiyotik','Doz','Yol','Başlandı','Planlanan süre','Kaçıncı gün','Kesildi'].map(t => h('th', {text:t}))));
+  const plan = x => { const i = h('input', {type:'text', inputmode:'numeric', class:'pl', value:x.sure || '', placeholder:'—', title:'Kaç gün alması planlandı — order’daki “Kaç gün alacak” ile aynı; süre dolunca ilaç pasife alınır'});
+    i.addEventListener('change', () => { const v = i.value.trim(), n = parseInt(v, 10), g = dayDiff(x.bas || date, date) + 1;
+      if(v && !(/^\d{1,3}$/.test(v) && n > 0)){ i.value = x.sure || ''; bedToast('Planlanan süre gün sayısı olmalı'); return; }
+      if(v && n < g && !confirm(short(x)+' bugün '+g+'. gününde; '+n+' günlük süre dolmuş olacağı için ilaç pasife alınacak. Devam edilsin mi?')){ i.value = x.sure || ''; return; }
+      const exp = ordState(x, date).k === 'sd'; x.sure = v ? String(n) : '';
+      if(exp && x.durum === 'Pasif' && ordState(x, date).k !== 'sd' && /süresi doldu/.test(String(x.acik || ''))){ x.durum = 'Aktif'; x.acik = String(x.acik).split(' · ').filter(t => !/^(?:⚙ )?Otomatik pasif: süresi doldu/.test(t)).join(' · '); bedToast('▶ '+short(x)+': süre uzatıldı, yeniden aktif'); }
+      ctx.changed(); ctx.rerender(); });
+    const n = parseInt(x.sure, 10); return h('span', null, i, ' gün', n > 0 ? h('small', {class:'hint', text:' (son gün '+trDate(addDays(x.bas || date, n - 1))+')'}) : null); };
+  for(const x of on){ const st = ordState(x, date), pas = x.durum === 'Pasif', yk = ordOneOff(x);
+    tb.append(h('tr', {class:pas ? 'pas' : ''}, h('td', null, h('b', {text:short(x)})), h('td', {text:x.doz || ''}), h('td', {text:x.yol || ''}), h('td', {text:trDate(x.bas) || '—'}),
+      h('td', {class:'k'}, yk ? 'yükleme dozu' : plan(x)), h('td', {class:st.k === 'sd' ? 'over' : '', text:x.bas > date ? 'başlayacak' : dayNo(x.bas, date)+(st.k === 'sd' ? ' — süre doldu' : '')}),
+      h('td', {class:'k', text:x.kes ? trDate(x.kes)+' kesilecek' : st.k === 'sd' ? 'süre doldu, kesilmeli' : pas ? 'pasif' : 'devam ediyor'}))); }
+  if(cut.length){ tb.append(h('tr', {class:'sec'}, h('td', {colspan:'7', text:'Kesilen antibiyotikler ('+cut.length+')'})));
+    for(const c of cut){ const x = c.it, n = parseInt(x.sure, 10), son = c.kes ? addDays(c.kes, -1) : c.son, g = c.bas && son ? Math.max(1, dayDiff(c.bas, son) + 1) : 0;
+      tb.append(h('tr', {class:'ks'}, h('td', null, h('b', {text:short(x)})), h('td', {text:x.doz || ''}), h('td', {text:x.yol || ''}), h('td', {text:trDate(c.bas) || '—'}), h('td', {text:n > 0 ? n+' gün' : '—'}),
+        h('td', {text:g ? g+' gün aldı' : '—'}), h('td', {class:'dk', text:c.kes ? trDate(c.kes)+(c.sure ? ' (süre doldu)' : '') : c.rem ? 'listeden çıkarıldı (son '+trDate(c.son)+')' : 'kesildi'}))); } }
+  box.append(h('div', {class:'abxw'}, tb)); return box;
+}
 function ordMirror(ctx, f){
+  if(f.cat === 'abx') return abxMirror(ctx, f);
   const rec = ctx.rec, L = (((rec.data.ord || {}).list) || []).filter(x => hasData(x.ad) && x.yol !== 'Direktif' && !(ordState(x, rec.date).k === 'ks' && x.kes && x.kes < rec.date));
   const pick = x => { const c = ordCat(x); if(f.cat && c !== f.cat) return false;
     if(f.flt === 'mayi') return MAYI_RE.test(x.ad) && !ELE_RE.test(x.ad); if(f.flt === 'ele') return !(MAYI_RE.test(x.ad) && !ELE_RE.test(x.ad)); return true; };
