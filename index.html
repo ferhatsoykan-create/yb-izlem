@@ -641,6 +641,7 @@ input.prevt::placeholder{color:#9aa3ad;font-style:italic}input.prevt{background:
 .afrk{display:flex;align-items:center;gap:5px;color:#556}.afrk i.kp{background:#c62828;border-radius:50%}.afrk i.kn{background:#fff;border:2px solid #9aa5b1;border-radius:50%;width:8px;height:8px}
 .afrcl{display:grid;gap:2px;font-size:12px;color:#445;max-height:140px;overflow:auto}.afrcl .pos{color:#a61b1b}
 .linkbtn.epib{color:var(--teal);font-weight:700}.epim p{margin:0 0 8px;line-height:1.5}
+.katq{flex-wrap:wrap}.katq input[type=text]{flex:1 1 110px;min-width:110px}
 </style>
 </head>
 <body class="locked">
@@ -739,8 +740,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '17.0';
+const VER = '17.1';
 const VERSIONS = [
+  ['17.1', '22.12.2026', ['İnvaziv kateter / sonda / dren: çekilmemiş ve elle değiştirilmemiş her kayıt sonraki bütün günlerde aynı şekilde devam eder (“↻ devam ediyor”); bir günde tek bir kateteri değiştirmek diğerlerinin devamını durdurmaz', 'Eski kayıtlarda boş kalmış günler, program açılınca önceki günden tamamlanır; elle “Yok” yapılan ya da çekilen kateter geri gelmez', 'Ek kateter / dren satırlarında da “↻ devam ediyor” göstergesi']],
   ['17.0', '22.12.2026', ['Temel laboratuvar değerleri: non-HDL’den sonra HbA1c; fibrinojenden sonra troponin I, CK-MB ve NT-proBNP (Endokrin, Kardiyovasküler ve “Hormon paneli ve özel tetkikler” ile ortak kayıt; bugün çalışılmadıysa son sonuç tarihiyle görünür)', 'HbA1c kutusunun altında sonucun kendi tarihi yazar (önceki günden taşınan değer “bugün” görünmez)']],
   ['16.9', '22.12.2026', ['Order: her ilacın karşısında “Başlandı – kesildi” sütunu', 'Order: kesilen ilaçlar (önceki günlerde kesilenler dahil) listenin en altında “Kesilen ilaçlar” grubunda; ↺ ile yeniden başlatılır', 'Enfeksiyon: order’daki antibiyotiklerin başlama tarihi, planlanan süresi (buradan girilebilir), kaçıncı gün olduğu ve kesilme tarihi; kesilen antibiyotikler altta ayrı listelenir']],
   ['16.8', '18.12.2026', ['Ekrandaki uyarılar, otomatik işlem onay pencereleri ve bildirimler büyütüldü', 'Eksitus saati = arrest saati + CPR süresi (ör. 06:15 arrest, 45 dk CPR → eksitus 07:00); “✝ Eks oldu” ve kayıtlı eksituslar buna göre düzeltilir', 'İnvaziv kateter / sonda: önceki günden gelenlerde “↻ devam ediyor” göstergesi ve yanında “✂ Çekildi” düğmesi — basılınca o gün pasif (çekildi) gösterilir, ertesi gün “yok” başlar; geri alınabilir', 'Direktif şablonunda listede olan direktife yeniden basılınca pasife alınır (bir kez daha basınca yeniden aktif)', 'Yatışın ilk 4 gününde order’da EKG yoksa “EKG çekilsin (12 derivasyon)” direktifi kendiliğinden eklenir (4. günün sonunda kesilir)']],
@@ -5136,7 +5138,8 @@ const SECS = [
     ]},
     {k:'_ars', t:'katars', l:'', nn:1},
     {k:'diger', t:'rep', c:1, item:'Ek kateter / dren', add:'Kateter / dren ekle', init:c=>({tar:c.date}),
-      onDel:(it, c) => { if(c.p && hasData(it.ad)){ (Array.isArray(c.p.katArs) ? c.p.katArs : (c.p.katArs = [])).push({id:'k'+Date.now().toString(36), ad:it.ad, yer:it.not || '', tak:it.tar || '', cik:c.date}); touchP(c.p); } }, fields:[
+      tit:(it, c) => hasData(it.ad) && it.tar && c && it.tar < c.date ? it.ad.trim()+' · ↻ devam ediyor' : '',
+      onDel:(it, c) => { if(it._id && c.rec){ const fb = c.rec.data._fb || (c.rec.data._fb = {}); (fb.kd || (fb.kd = {}))[it._id] = 1; } if(c.p && hasData(it.ad)){ (Array.isArray(c.p.katArs) ? c.p.katArs : (c.p.katArs = [])).push({id:'k'+Date.now().toString(36), ad:it.ad, yer:it.not || '', tak:it.tar || '', cik:c.date}); touchP(c.p); } }, fields:[
       {k:'ad', t:'tx', l:'Adı / yeri', w:'m'},{k:'tar', t:'date', l:'Takılma tarihi', w:'s'},
       {k:'gun', t:'calc', l:'Kaç gündür', big:1, fn:(o,c)=>dayNo(o.tar, c.date)},{k:'not', t:'tx', l:'Not', w:'m'}
     ]}
@@ -6779,15 +6782,60 @@ function autoNewDay(p, date){
 }
 /* ---------- ileriye senkron: geçmiş bir günde yapılan order / kateter / solunum ayarı değişikliği, sonraki günlerde
    o bölüm elle değiştirilmemişse aynen taşınır; silinen order sonraki günlerden de silinir, eklenen order kesilinceye kadar yenilenir ---------- */
-let FWD_BUSY = false; const FWD_T = new Map(), FWD_SEC = ['kat','sol'];
+let FWD_BUSY = false; const FWD_T = new Map(), FWD_SEC = ['sol'];
 const hsh = v => { const s = JSON.stringify(v === undefined ? null : v, (k, x) => k === '_h0' || k === '_fb' ? undefined : x) || ''; let h = 0; for(let i = 0; i < s.length; i++) h = (h*31 + s.charCodeAt(i)) | 0; return String(h); };
 const ordK = it => ordNm(it.ad || '')+'|'+(it.bas || '');
 /* aynı ad + başlangıçlı birden çok satırda (ör. yükleme + idame) eşleşme doz ve yükleme işaretiyle de yapılır */
 const ordMatch = (L, y, used) => { const c = L.filter(x => ordK(x) === ordK(y) && !(used && used(x))); if(c.length <= 1) return c[0]; return c.find(x => (x.doz || '') === (y.doz || '') && (x.yuk || '') === (y.yuk || '')) || c.find(x => (x.yuk || '') === (y.yuk || '')) || null; };
+/* kateter / sonda / dren: her kalem ve alan (var-yok, takılma tarihi, yer) ayrı izlenir — çekilmemiş ve o gün elle değiştirilmemiş kayıt
+   sonraki her günde aynen sürer. _fb.kb / _fb.kg = önceki günden gelen son hâl, _fb.kd = o gün silinen ek kateterler */
+const katObj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+const katSt = v => !v || v.on === undefined ? '' : v.on ? (v.cik ? 'c' : '1') : '0';
+const katSnap = v => ({s:katSt(v), d:(v && v.d) || '', n:(v && v.n) || ''});
+const katExp = v => { const q = katSnap(v); if(q.s === 'c') q.s = '0'; return q; };
+const katKey = x => String(x.ad || '').trim().toLocaleLowerCase('tr-TR')+'|'+(x.tar || '');
+const katIds = K => { for(const x of (Array.isArray(K.diger) ? K.diger : [])) if(x && !x._id && hasData(x.ad)) x._id = uid(); };
+const katPick = x => ({ad:x.ad || '', tar:x.tar || '', not:x.not || ''});
+function katBase(rec){ const K = katObj(rec.data.kat), fb = rec.data._fb || (rec.data._fb = {}); fb.kb = {}; fb.kg = {}; fb.kd = {}; delete fb.kat; katIds(K);
+  for(const [k, v] of Object.entries(katObj(K.dev))) if(v) fb.kb[k] = katSnap(v);
+  for(const x of (Array.isArray(K.diger) ? K.diger : [])) if(x && x._id) fb.kg[x._id] = katPick(x); }
+function katFwd(S0, L, p){
+  if(!S0.data.kat) return false; const K0 = katObj(S0.data.kat), fb = L.data._fb || (L.data._fb = {}), same = fb.kat !== undefined && fb.kat === hsh(L.data.kat), old = !fb.kb;
+  const D0 = katObj(K0.dev), G0 = (Array.isArray(K0.diger) ? K0.diger : []).filter(x => x && hasData(x.ad)); katIds(K0);
+  const del0 = katObj((S0.data._fb || {}).kd), was = JSON.stringify([L.data.kat, fb]);
+  if(!L.data.kat){ if(!Object.keys(D0).length && !G0.length) return false; L.data.kat = {}; }
+  const K = L.data.kat; if(!K.dev || typeof K.dev !== 'object') K.dev = {}; if(!Array.isArray(K.diger)) K.diger = [];
+  const kb = fb.kb || (fb.kb = {}), kg = fb.kg || (fb.kg = {}), kd = fb.kd || (fb.kd = {}); delete fb.kat;
+  const ars = (ad, tak, d) => !!(p && Array.isArray(p.katArs) && p.katArs.some(a => a && String(a.ad || '').trim() === String(ad || '').trim() && (a.tak || '') === (tak || '') && a.cik && a.cik <= d));
+  const nm = k => { const f = ((SECS.find(x => x.id === 'kat') || {}).fields || []).find(x => x.k === 'dev'), i = f && f.items.find(x => x[0] === k); return i ? i[1] : k; };
+  for(const k of Object.keys(D0)){ if(!D0[k]) continue; const e = katExp(D0[k]), c = K.dev[k], q = katSnap(c), bos = !q.s && !q.d && !q.n; let b = kb[k];
+    if(!b){ /* eski kayıt: boş ya da hiç dokunulmamışsa önceki günü izler; farklıysa elle değiştirilmiş sayılır */
+      b = bos ? (e.s === '1' && ars(nm(k), e.d, L.date) ? e : q) : old && same ? q : Object.assign({}, e);
+      if(q.s === '1' && e.s === '0' && q.d === e.d && ars(nm(k), e.d, S0.date)) b = q; }
+    const y = Object.assign({}, b);
+    for(const a of ['s','d','n']){ if(q[a] === e[a]){ y[a] = e[a]; continue; } if(q[a] !== b[a]) continue;
+      if(a === 's' && !e.s) continue;
+      const t = K.dev[k] || (K.dev[k] = {}); if(a === 's'){ t.on = e.s === '1'; delete t.cik; } else t[a] = e[a]; y[a] = e[a]; }
+    kb[k] = y; }
+  for(const id of Object.keys(kg)) if(!K.diger.some(y => y && y._id === id)) kd[id] = 1;
+  for(const id of Object.keys(del0)){ const j = K.diger.findIndex(y => y && y._id === id); if(j >= 0 && kg[id] && JSON.stringify(katPick(K.diger[j])) === JSON.stringify(kg[id])) K.diger.splice(j, 1); kd[id] = 1; }
+  for(const x of G0){ const e = katPick(x); let y = K.diger.find(z => z && z._id === x._id);
+    if(!y){ y = K.diger.find(z => z && hasData(z.ad) && katKey(z) === katKey(x) && !G0.some(g => g._id === z._id)); if(y){ if(y._id && kg[y._id]){ kg[x._id] = kg[y._id]; delete kg[y._id]; } y._id = x._id; } }
+    if(!y){ if(kd[x._id] || ars(x.ad, x.tar, L.date)) continue; K.diger.push(clone(x)); kg[x._id] = e; continue; }
+    const q = katPick(y), b = Object.assign({}, kg[x._id] || (old && same ? q : e));
+    for(const a of ['ad','tar','not']){ if(q[a] === e[a]) b[a] = e[a]; else if(q[a] === b[a]){ y[a] = e[a]; b[a] = e[a]; } }
+    kg[x._id] = b; }
+  katIds(K);
+  return JSON.stringify([L.data.kat, fb]) !== was;
+}
+/* kayıtlı bütün günlerde kateter devamlılığını tamamlar (açılışta) */
+function katFwdAll(){ let n = 0; for(const p of S.patients){ const D = daysOf(p.id); for(let i = 0; i < D.length - 1; i++) try{ if(katFwd(D[i], D[i + 1], p)){ dirty.d.add(D[i].key); dirty.d.add(D[i + 1].key); n++; } }catch(e){ console.error(e); } } return n; }
+/* başka güne geçerken bekleyen ileri taşımalar hemen işlenir */
+function fwdFlush(pid){ for(const [k, t] of [...FWD_T]){ const r = S.days.get(k); if(!r || r.pid !== pid || r.date >= S.date) continue; clearTimeout(t); FWD_T.delete(k); try{ fwdSync(r); }catch(e){ console.error(e); } } }
 function fwdSched(rec){ if(!rec || !rec.pid) return; clearTimeout(FWD_T.get(rec.key)); FWD_T.set(rec.key, setTimeout(() => { FWD_T.delete(rec.key); try{ fwdSync(rec); }catch(e){ console.error(e); } }, 700)); }
-function fwdBase(rec){ const fb = rec.data._fb || (rec.data._fb = {}); for(const s of FWD_SEC) fb[s] = hsh(rec.data[s]); for(const it of ((rec.data.ord||{}).list || [])) if(hasData(it.ad)) it._h0 = hsh(it); }
+function fwdBase(rec){ const fb = rec.data._fb || (rec.data._fb = {}); for(const s of FWD_SEC) fb[s] = hsh(rec.data[s]); katBase(rec); for(const it of ((rec.data.ord||{}).list || [])) if(hasData(it.ad)) it._h0 = hsh(it); }
 function fwdSync(rec0){
-  const D = daysOf(rec0.pid); let i = D.indexOf(rec0); if(i < 0 || i === D.length - 1) return 0;
+  const D = daysOf(rec0.pid), P0 = S.patients.find(x => x.id === rec0.pid); let i = D.indexOf(rec0); if(i < 0 || i === D.length - 1) return 0;
   FWD_BUSY = true; let n = 0;
   try{
     for(; i < D.length - 1; i++){ const S0 = D[i], L = D[i + 1]; let chg = false;
@@ -6801,16 +6849,18 @@ function fwdSync(rec0){
         if(!y){ if(ldel.includes(x._id) || ordState(x, L.date).k === 'ks' || x.yuk === 'Yükleme' || ordDupOf(LL, x, L.date)) continue; const c = clone(x); c._h0 = hsh(c); LL.push(c); chg = true; continue; }
         if(x.yuk === 'Yükleme' || (y.yuk || '') !== (x.yuk || '')) continue;
         if(y._h0 !== undefined && y._h0 === hsh(y) && hsh(x) !== hsh(y)){ for(const k of Object.keys(y)) if(!(k in x)) delete y[k]; Object.assign(y, clone(x)); y._h0 = hsh(y); chg = true; } }
+      if(katFwd(S0, L, P0)) chg = true;
       const fb = L.data._fb || (L.data._fb = {});
       for(const sec of FWD_SEC){ if(!S0.data[sec]) continue; const cur = hsh(L.data[sec]);
         if(fb[sec] === undefined){ fb[sec] = cur; continue; }
-        if(fb[sec] === cur && hsh(S0.data[sec]) !== cur){ const v = clone(S0.data[sec]); if(sec === 'sol') delete v.hyl; if(sec === 'kat' && v.dev) for(const q of Object.values(v.dev)) if(q && q.cik){ q.on = false; delete q.cik; } L.data[sec] = v; fb[sec] = hsh(v); chg = true; } }
+        if(fb[sec] === cur && hsh(S0.data[sec]) !== cur){ const v = clone(S0.data[sec]); if(sec === 'sol') delete v.hyl; L.data[sec] = v; fb[sec] = hsh(v); chg = true; } }
       if(chg){ touchD(L); n++; } }
   } finally { FWD_BUSY = false; }
   return n;
 }
 function newDay(pid, date){
   const prev = daysOf(pid).filter(r => r.date < date).pop();
+  if(prev && prev.data.kat) katIds(katObj(prev.data.kat));
   const data = carriedData(prev, date);
   const rec = {key:dkey(pid,date), pid, date, data, from: prev ? prev.date : null};
   try{ if(prev){ for(const x of ((prev.data.ord||{}).list || [])) if(hasData(x.ad) && !x._id) x._id = uid(); for(const y of ((data.ord||{}).list || [])) if(hasData(y.ad) && !y._id){ const m = ordMatch(((prev.data.ord||{}).list || []).filter(x => hasData(x.ad)), y); if(m) y._id = m._id; } } fwdBase(rec); }catch(e){}
@@ -7578,7 +7628,7 @@ function renderField(f, obj, ctx){
               if(hasData(it) && !delOK((f.item||'Kayıt')+' '+(ix+1)+' silinecek.')) return;
               if(f.onDel) f.onDel(it, ctx);
               arr.splice(ix,1); ctx.changed(); ctx.rerender(); }}));
-            const up = () => { const t = f.tit ? f.tit(it) : ''; tb.textContent = (f.item||'Kayıt')+' '+(ix+1)+(t ? ' — '+t : ''); }; up(); if(f.tit) CALCS.push({el:tb, upd:up}); return rh; })(),
+            const up = () => { const t = f.tit ? f.tit(it, ctx) : ''; tb.textContent = (f.item||'Kayıt')+' '+(ix+1)+(t ? ' — '+t : ''); }; up(); if(f.tit) CALCS.push({el:tb, upd:up}); return rh; })(),
           f.warn ? (() => { const w = h('div', {class:'sxmis'}), up = () => { const t = f.warn(it) || ''; w.textContent = t; w.style.display = t ? '' : 'none'; }; up(); CALCS.push({el:w, upd:up}); return w; })() : null,
           renderFields(f.fields, it, ctx)));
       });
@@ -9210,7 +9260,7 @@ function renderMain(){
     if(tl.length) pcard.append(h('div', {class:'body psumb'}, tl.map(([a, b]) => h('div', null, h('b', {text:a+': '}), one(b))))); }
   el.append(pcard);
   /* tarih çubuğu */
-  autoNewDay(p, S.date);
+  fwdFlush(p.id); autoNewDay(p, S.date);
   const recs = daysOf(p.id), rec = S.days.get(dkey(p.id, S.date));
   const dinp = h('input', {type:'date', style:'width:150px'}); dinp.value = S.date;
   dinp.addEventListener('change', () => { if(dinp.value){ S.date = dinp.value; renderAll(); } });
@@ -12003,6 +12053,7 @@ $('#fImp').addEventListener('change', async e => {
     setStatus(lsOk ? 'IndexedDB kullanılamıyor — yalnızca yedek depoya kaydediliyor' : 'KALICI KAYIT YOK', true);
   }
   setTimeout(() => { let n = 0; for(const p of S.patients) if(autoNewDay(p, today())) n++; if(n){ renderAll(); bedToast('📅 '+n+' hasta için bugünün izlemi önceki günden kendiliğinden açıldı'); } }, 0);
+  katFwdAll();
   migrateAll(); for(const r of S.days.values()){ let c = fixCrp(r); if(extMigrate(r)) c = true; const so = (r.data||{}).sol; if(so && so.vm && so.vm.g === 4 && !turs(so).length){ so.tur = 'NIMV'; c = true; } if(c) touchD(r); } if(dirty.d.size) sched();
   /* kaldığı yerden devam */
   let ui = null; try{ ui = JSON.parse(localStorage.getItem(UIK) || 'null'); }catch(e){}
