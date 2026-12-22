@@ -114,6 +114,7 @@ textarea{resize:vertical;min-height:34px;display:block}
 .tli.on .tgl .ts{background:var(--teal);color:#fff;font-weight:600}
 .tli.on .tgl .tn{font-weight:600}
 .tli input{flex:1;min-width:90px}
+.idr{font-weight:500;font-size:11px;color:var(--warn);white-space:normal}
 .tli .ref{flex:1 1 100%;font-size:11px;color:var(--warn);padding:0 6px 2px}
 .rep{display:flex;flex-direction:column;gap:8px}
 .repi{border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--soft)}
@@ -740,8 +741,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '17.2';
+const VER = '17.3';
 const VERSIONS = [
+  ['17.3', '22.12.2026', ['Sedasyon / analjezi ve inotrop / vazopressör infüzyonlarında ilaç adından sonra parantez içinde referans ve maksimum doz aralığı (order listesi, order şablonları, nörolojik ve kardiyovasküler sekmeleri); üzerinde beklenince kaynak görünür', 'Sedasyon ve analjezide hastanın kilosuna göre referans ve maksimum doz karşılığı', 'Nöbet için başlanan midazolam infüzyonunda sedasyon aralığı gösterilmez; kayıtlı ilaç adları değişmez']],
   ['17.2', '22.12.2026', ['Order’da her ilacın başlat / kes / pasif, doz ve silme kararlarının zamanı kaydedilir (tarih sütununun üzerinde beklenince görünür)', 'JSON birleştirme: aynı ilaçta çelişki varsa en son karar uygulanır; kesilmiş ilaç, sonradan yeniden başlatılmadıkça kesilmiş kalır ve sonraki günlere geri gelmez; daha sonra silinen ilaç eski dosyadan geri dönmez']],
   ['17.1', '22.12.2026', ['İnvaziv kateter / sonda / dren: çekilmemiş ve elle değiştirilmemiş her kayıt sonraki bütün günlerde aynı şekilde devam eder (“↻ devam ediyor”); bir günde tek bir kateteri değiştirmek diğerlerinin devamını durdurmaz', 'Eski kayıtlarda boş kalmış günler, program açılınca önceki günden tamamlanır; elle “Yok” yapılan ya da çekilen kateter geri gelmez', 'Ek kateter / dren satırlarında da “↻ devam ediyor” göstergesi']],
   ['17.0', '22.12.2026', ['Temel laboratuvar değerleri: non-HDL’den sonra HbA1c; fibrinojenden sonra troponin I, CK-MB ve NT-proBNP (Endokrin, Kardiyovasküler ve “Hormon paneli ve özel tetkikler” ile ortak kayıt; bugün çalışılmadıysa son sonuç tarihiyle görünür)', 'HbA1c kutusunun altında sonucun kendi tarihi yazar (önceki günden taşınan değer “bugün” görünmez)']],
@@ -1125,23 +1127,48 @@ let SHOW_ABBR = null; /* muayene penceresi çizilirken: o adımda gösterilmiş 
 
 /* ---------- sedasyon / analjezi referans dozları ---------- */
 const REF = {
-  mid:{t:'0,02–0,1 mg/kg/saat', lo:0.02, hi:0.1, u:'mg/saat', x:'kâğıt çizelgenizde 0,03–0,2'},
-  prop:{t:'5–50 mcg/kg/dk (0,3–3 mg/kg/saat)', lo:0.3, hi:3, u:'mg/saat'},
-  dex:{t:'0,2–1,5 mcg/kg/saat', lo:0.2, hi:1.5, u:'mcg/saat'},
-  ketS:{t:'0,4–2,5 mg/kg/saat (sedasyon dozu)', lo:0.4, hi:2.5, u:'mg/saat'},
-  fen:{t:'0,7–10 mcg/kg/saat', lo:0.7, hi:10, u:'mcg/saat'},
-  rem:{t:'0,5–15 mcg/kg/saat', lo:0.5, hi:15, u:'mcg/saat'},
-  mor:{t:'2–30 mg/saat'},
-  ketA:{t:'0,1–0,4 mg/kg/saat (analjezi dozu)', lo:0.1, hi:0.4, u:'mg/saat'},
   par:{t:'1 g IV, 6 saatte bir; en çok 4 g/gün'},
   tra:{t:'50–100 mg, 4–6 saatte bir; en çok 400 mg/gün'}
 };
+/* infüzyon doz aralıkları: ilaç adından sonra parantez içinde gösterilir (yalnız görünüm; kayıtlı ilaç adı değişmez).
+   lo–hi: referans, mx: maksimum, u: birim, k: kiloya göre karşılığın birimi, s: kaynak / not. re, infNorm() çıktısında aranır; sıra önemlidir (noradrenalin adrenalinden önce).
+   VZMAX’taki ilaçlarda mx oradaki maksimum ile aynı tutulmalıdır. */
+const INFD = {
+  mid:{re:/midazolam|dormicum/, lo:0.02, hi:0.1, mx:0.2, u:'mg/kg/saat', k:'mg/saat', s:'Referans: SCCM ağrı-ajitasyon-deliryum kılavuzu (2013); maksimum: midazolam KÜB/SmPC (0,03–0,2)'},
+  prop:{re:/propofol|diprivan/, lo:0.3, hi:3, mx:4, u:'mg/kg/saat', k:'mg/saat', s:'Referans: SCCM kılavuzu (5–50 mcg/kg/dk); maksimum: propofol SmPC (4 mg/kg/saat üzeri önerilmez — PRIS)'},
+  dex:{re:/deksmedetomidin|dexmedetomidin|precedex|dexdor/, lo:0.2, hi:1.4, mx:1.4, u:'mcg/kg/saat', k:'mcg/saat', s:'Deksmedetomidin SmPC'},
+  ketS:{lo:0.4, hi:2.5, mx:2.5, u:'mg/kg/saat', k:'mg/saat', s:'Sedasyon dozu; yayımlanmış yoğun bakım serilerindeki aralık — resmî bir üst sınır yok'},
+  ketA:{lo:0.1, hi:0.4, mx:0.4, u:'mg/kg/saat', k:'mg/saat', s:'Analjezi dozu; SCCM kılavuzu (0,05–0,4)'},
+  ket:{re:/(?<![a-z])ketamin|ketalar/, t:'analjezi 0,1–0,4 · sedasyon 0,4–2,5; maks. 2,5 mg/kg/saat', s:'Analjezi: SCCM kılavuzu; sedasyon: yayımlanmış yoğun bakım serileri — resmî bir üst sınır yok'},
+  rem:{re:/remifentanil|ultiva/, lo:0.5, hi:15, mx:44, u:'mcg/kg/saat', k:'mcg/saat', s:'Referans: SCCM kılavuzu (≈ 0,008–0,25 mcg/kg/dk); maksimum: remifentanil SmPC (0,74 mcg/kg/dk). 12 mcg/kg/saat ile sedasyon yetersizse sedatif ekleyin'},
+  fen:{re:/(?<![a-z])fentanil|(?<![a-z])fentanyl/, lo:0.7, hi:10, mx:10, u:'mcg/kg/saat', k:'mcg/saat', s:'SCCM kılavuzu'},
+  mor:{re:/(?<![a-z])morfin/, lo:2, hi:30, mx:30, u:'mg/saat', s:'SCCM kılavuzu'},
+  nor:{re:/noradrenalin|norepinefrin|cardenor|levophed/, lo:0.05, hi:0.5, mx:1.6, u:'mcg/kg/dk', s:'Referans: şok derlemeleri; maksimum: programdaki Cardenor üst sınırı. ≥ 1 mcg/kg/dk yüksek doz kabul edilir; Türkiye KÜB’de verilen günlük üst miktar ≈ 0,67 mcg/kg/dk (baz)'},
+  adr:{re:/adrenalin|epinefrin/, lo:0.05, hi:0.5, mx:0.5, u:'mcg/kg/dk', s:'Referans: şok derlemeleri; FDA etiketi septik şokta 2 mcg/kg/dk’ya kadar'},
+  vazo:{re:/vazopressin|vasopressin|pitressin|empressin/, lo:0.01, hi:0.04, mx:0.04, u:'Ü/dk', s:'Şok derlemeleri; olağan 0,03. Avrupa SmPC üst sınırı 0,03 (üzeri yalnız acil durumda), FDA etiketi 0,07'},
+  terl:{re:/terlipressin|glypressin/, t:'infüzyon 2–12; maks. 12 mg/gün', s:'Sürekli infüzyon (HRS); EMA değerlendirme raporu'},
+  fenil:{re:/fenilefrin|phenylephrine/, lo:0.5, hi:6, mx:6, u:'mcg/kg/dk', s:'FDA etiketi (vazodilatör şok)'},
+  dop:{re:/dopamin/, lo:2, hi:20, mx:20, u:'mcg/kg/dk', s:'Şok derlemeleri / FDA etiketi (etiketteki mutlak sınır 50)'},
+  dob:{re:/dobutamin|dobutrex|dobuject/, lo:2, hi:20, mx:20, u:'mcg/kg/dk', s:'Şok derlemeleri; SmPC: çoğu hastada 2,5–10, tek tük olguda 40’a kadar'},
+  mil:{re:/milrinon|corotrope|primacor/, lo:0.375, hi:0.75, mx:0.75, u:'mcg/kg/dk', s:'Milrinon SmPC (en çok 1,13 mg/kg/gün); böbrek yetmezliğinde azaltın'},
+  levo:{re:/levosimendan|simdax/, lo:0.05, hi:0.2, mx:0.2, u:'mcg/kg/dk', s:'Simdax ürün bilgisi, 24 saat'},
+  izo:{re:/izoproterenol|izoprenalin|isuprel/, lo:2, hi:10, mx:20, u:'mcg/dk', s:'StatPearls (bradiaritmi 2–10; en yüksek 20)'},
+  per:{re:/perlinganit|nitrogliserin|gliseril ?trinitrat/, lo:10, hi:200, mx:400, u:'mcg/dk', s:'Gliseril trinitrat SmPC (400 yalnız bazı cerrahi durumlarda)'}
+};
+const infNorm = x => String(x||'').replace(/[İIı]/g, 'i').toLowerCase();
+function infTxt(k){ const d = INFD[k]; if(!d) return ''; const n = x => String(x).replace('.', ',');
+  return '('+(d.t || n(d.lo)+'–'+n(d.hi)+'; maks. '+n(d.mx)+' '+d.u)+')'; }
+/* order satırı için: yalnız infüzyonlar; nöbet (status) şablonundan gelenlerde sedasyon aralığı geçerli değildir */
+function infKey(it){
+  if(!it || !hasData(it.ad) || (it.rt && it.rt.s === 'aed') || !/inf/.test(infNorm((it.yol||'')+' '+it.ad)) || /yükleme/i.test(it.ad)) return '';
+  const a = infNorm(it.ad); return Object.keys(INFD).find(k => INFD[k].re && INFD[k].re.test(a)) || '';
+}
+function infEl(k){ return INFD[k] ? h('span', {class:'idr', title:'Referans aralık; maksimum doz (erişkin) — '+INFD[k].s, text:' '+infTxt(k)}) : null; }
 function refText(key, kilo){
-  const r = REF[key]; if(!r) return '';
-  let t = 'Referans (en az – en çok): '+r.t;
-  if(r.lo && !isNaN(kilo) && kilo > 0) t += ' → '+fmtN(kilo)+' kg için '+fmtN(r.lo*kilo)+'–'+fmtN(r.hi*kilo)+' '+r.u;
-  if(r.x) t += ' · '+r.x;
-  return t;
+  const d = INFD[key];
+  if(d){ if(!d.k || isNaN(kilo) || !(kilo > 0)) return '';
+    return fmtN(kilo)+' kg için '+fmtN(d.lo*kilo)+'–'+fmtN(d.hi*kilo)+'; maks. '+fmtN(d.mx*kilo)+' '+d.k; }
+  const r = REF[key]; return r ? 'Referans (en az – en çok): '+r.t : '';
 }
 
 /* ---------- GKS ve GKS<6 ek sorgulama ---------- */
@@ -4671,10 +4698,10 @@ const SECS = [
     {k:'list', t:'tl', c:1, lab:['Hayır','Evet'], ph:'doz / hız', items:[
       {k:'d5', l:'%5 Dekstroz'},{k:'d10', l:'%10 Dekstroz'},{k:'d20', l:'%20 Dekstroz'},{k:'d30', l:'%30 Dekstroz'},
       {k:'ins', l:'İnsülin', ph:'Ü/saat'},{k:'sf', l:'SF'},{k:'izo', l:'İzolayt'},{k:'rl', l:'RL'},
-      {k:'ninax', l:'Ninax'},{k:'vazo', l:'Vazopressin'},
-      {k:'nor', l:'Cardenor', ph:'0.05–1.6 mcg/kg/dk'},{k:'adr', l:'Adrenalin', ph:'0.05–0.5 mcg/kg/dk'},
-      {k:'dop', l:'Dopamin', ph:'5–20 mcg/kg/dk'},{k:'dob', l:'Dobutamin', ph:'5–20 mcg/kg/dk'},
-      {k:'per', l:'Perlinganit'}
+      {k:'ninax', l:'Ninax'},{k:'vazo', l:'Vazopressin', dr:'vazo', ph:'Ü/dk'},
+      {k:'nor', l:'Cardenor', dr:'nor', ph:'mcg/kg/dk'},{k:'adr', l:'Adrenalin', dr:'adr', ph:'mcg/kg/dk'},
+      {k:'dop', l:'Dopamin', dr:'dop', ph:'mcg/kg/dk'},{k:'dob', l:'Dobutamin', dr:'dob', ph:'mcg/kg/dk'},
+      {k:'per', l:'Perlinganit', dr:'per'}
     ]},
     {k:'diger', t:'tx', l:'Diğer infüzyon', c:1, w:'l'}
   ]},
@@ -6238,27 +6265,27 @@ function renalDoseAlerts(rec, p, add){
 const PICK_TPL = {
   koah:{t:'🫁 KOAH tedavi şablonu', L:[{ad:'İprasal nebül', doz:'4×1 nebül', u:'1 nebül', yol:'İnhalasyon'},{ad:'Cortair nebül 0,5 mg', doz:'2×1 nebül', u:'1 nebül', yol:'İnhalasyon'}]},
   sed:{t:'😴 Sedasyon / analjezi şablonu', L:[
-    {ad:'Dormicum (midazolam) IV infüzyon', doz:'', yol:'IV infüzyon', acik:'genellikle 0,02–0,1 mg/kg/saat; RASS hedefli titre'},
-    {ad:'Propofol IV infüzyon', doz:'', yol:'IV infüzyon', acik:'genellikle 0,3–3 mg/kg/saat (5–50 µg/kg/dk); trigliserid ve PRIS takibi'},
-    {ad:'Precedex (deksmedetomidin) IV infüzyon', doz:'', yol:'IV infüzyon', acik:'genellikle 0,2–1,4 µg/kg/saat; bradikardi / hipotansiyon takibi'},
-    {ad:'Ketamin IV infüzyon', doz:'', yol:'IV infüzyon', acik:'genellikle 0,1–0,5 mg/kg/saat (analjezik) – 1–2 mg/kg/saat (sedatif)'},
-    {ad:'Fentanil IV infüzyon', doz:'', yol:'IV infüzyon', acik:'genellikle 0,7–10 µg/kg/saat; CPOT / BPS hedefli'},
-    {ad:'Remifentanil IV infüzyon', doz:'', yol:'IV infüzyon', acik:'genellikle 0,05–0,25 µg/kg/dk; kesilince hızlı etki kaybı'}]},
+    {ad:'Dormicum (midazolam) IV infüzyon', doz:'', yol:'IV infüzyon', acik:'RASS hedefli titre'},
+    {ad:'Propofol IV infüzyon', doz:'', yol:'IV infüzyon', acik:'trigliserid ve PRIS takibi'},
+    {ad:'Precedex (deksmedetomidin) IV infüzyon', doz:'', yol:'IV infüzyon', acik:'bradikardi / hipotansiyon takibi'},
+    {ad:'Ketamin IV infüzyon', doz:'', yol:'IV infüzyon', acik:'doz amaca göre (analjezi / sedasyon)'},
+    {ad:'Fentanil IV infüzyon', doz:'', yol:'IV infüzyon', acik:'CPOT / BPS hedefli'},
+    {ad:'Remifentanil IV infüzyon', doz:'', yol:'IV infüzyon', acik:'kesilince hızlı etki kaybı'}]},
   vaso:{t:'💉 Vazopressör / inotrop şablonu', L:[
     {hd:'Vazopressörler'},
-    {flu:1, ad:'Noradrenalin (Cardenor) 4 mg/4 ml amp', re:/noradrenalin|norepinefrin|cardenor|levophed/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon (santral)', acik:'ilk seçenek (septik şok); 0,05–0,5 mcg/kg/dk (dirençte ≤1); örn. 8 mg / 100 ml SF-D5 = 80 mcg/ml; OAB hedefi ≥65'},
-    {flu:1, ad:'Adrenalin 1 mg/1 ml amp', re:/adrenalin|epinefrin/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon (santral)', acik:'noradrenaline ek / anafilaksi / düşük debi; 0,01–0,5 mcg/kg/dk; laktat ve taşikardiyi artırabilir'},
-    {flu:1, ad:'Vazopressin 20 IU/ml amp', re:/vazopressin|vasopressin|pitressin/i, doz:'', u:'U/dk', yol:'IV infüzyon (santral)', acik:'0,03 U/dk sabit (0,01–0,04); noradrenalin ≥0,25 mcg/kg/dk ise ek; titre edilmez'},
+    {flu:1, ad:'Noradrenalin (Cardenor) 4 mg/4 ml amp', re:/noradrenalin|norepinefrin|cardenor|levophed/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon (santral)', acik:'ilk seçenek (septik şok); örn. 8 mg / 100 ml SF-D5 = 80 mcg/ml; OAB hedefi ≥65'},
+    {flu:1, ad:'Adrenalin 1 mg/1 ml amp', re:/adrenalin|epinefrin/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon (santral)', acik:'noradrenaline ek / anafilaksi / düşük debi; laktat ve taşikardiyi artırabilir'},
+    {flu:1, ad:'Vazopressin 20 IU/ml amp', re:/vazopressin|vasopressin|pitressin/i, doz:'', u:'U/dk', yol:'IV infüzyon (santral)', acik:'olağan 0,03 U/dk sabit; noradrenalin ≥0,25 mcg/kg/dk ise ek; titre edilmez'},
     {flu:1, ad:'Terlipressin (Glypressin) 1 mg flakon', re:/terlipressin|glypressin/i, doz:'', u:'mg', yol:'IV bolus / infüzyon', acik:'HRS: 1 mg 4–6 saatte bir veya 2–12 mg/gün infüzyon; varis kanaması 2 mg 4 saatte bir; iskemi açısından izle'},
-    {flu:1, ad:'Fenilefrin 10 mg/1 ml amp', re:/fenilefrin|phenylephrine/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon / bolus', acik:'saf alfa-1; taşiaritmide alternatif; 0,5–6 mcg/kg/dk; bolus 50–200 mcg'},
-    {flu:1, ad:'Dopamin 200 mg/5 ml amp', re:/dopamin|dopamine/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon', acik:'2–20 mcg/kg/dk; bradikardik hipotansiyonda; aritmi riski nedeniyle septik şokta tercih edilmez'},
+    {flu:1, ad:'Fenilefrin 10 mg/1 ml amp', re:/fenilefrin|phenylephrine/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon / bolus', acik:'saf alfa-1; taşiaritmide alternatif; bolus 50–200 mcg'},
+    {flu:1, ad:'Dopamin 200 mg/5 ml amp', re:/dopamin|dopamine/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon', acik:'bradikardik hipotansiyonda; aritmi riski nedeniyle septik şokta tercih edilmez'},
     {flu:1, ad:'Efedrin 50 mg/1 ml amp', re:/efedrin|ephedrine/i, doz:'', u:'mg', yol:'IV bolus', acik:'5–10 mg bolus; geçici (anestezi / sedasyon ilişkili) hipotansiyon'},
     {flu:1, ad:'Midodrin (Gutron) 2,5 mg tb', re:/midodrin|gutron/i, doz:'', u:'mg', yol:'PO / NG', acik:'vazopressör azaltma döneminde 3×5–10 mg (en fazla 3×20 mg); ortostatik / HRS'},
     {hd:'İnotroplar / inodilatörler'},
-    {flu:1, ad:'Dobutamin 250 mg/20 ml flakon', re:/dobutamin|dobutrex|dobuject/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon', acik:'2–20 mcg/kg/dk; düşük kalp debisi / kardiyojenik şok; hipotansiyon ve taşikardi yapabilir'},
-    {flu:1, ad:'Milrinon (Corotrope) 10 mg/10 ml amp', re:/milrinon|corotrope|primacor/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon', acik:'0,375–0,75 mcg/kg/dk (yükleme 50 mcg/kg isteğe bağlı, hipotansiyonda yapma); böbrek yetmezliğinde doz azalt'},
-    {flu:1, ad:'Levosimendan (Simdax) 12,5 mg/5 ml flakon', re:/levosimendan|simdax/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon (24 saat)', acik:'0,05–0,2 mcg/kg/dk, 24 saat; yükleme genelde yapılmaz; hipotansiyon / hipokalemi izle'},
-    {flu:1, ad:'İzoproterenol (izoprenalin) 0,2 mg/1 ml amp', re:/izoproterenol|izoprenalin|isuprel/i, doz:'', u:'mcg/dk', yol:'IV infüzyon', acik:'1–10 mcg/dk; atropine dirençli bradikardi, torsades (pace hazırlanana kadar)'}
+    {flu:1, ad:'Dobutamin 250 mg/20 ml flakon', re:/dobutamin|dobutrex|dobuject/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon', acik:'düşük kalp debisi / kardiyojenik şok; hipotansiyon ve taşikardi yapabilir'},
+    {flu:1, ad:'Milrinon (Corotrope) 10 mg/10 ml amp', re:/milrinon|corotrope|primacor/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon', acik:'yükleme 50 mcg/kg isteğe bağlı, hipotansiyonda yapma; böbrek yetmezliğinde doz azalt'},
+    {flu:1, ad:'Levosimendan (Simdax) 12,5 mg/5 ml flakon', re:/levosimendan|simdax/i, doz:'', u:'mcg/kg/dk', yol:'IV infüzyon (24 saat)', acik:'24 saat; yükleme genelde yapılmaz; hipotansiyon / hipokalemi izle'},
+    {flu:1, ad:'İzoproterenol (izoprenalin) 0,2 mg/1 ml amp', re:/izoproterenol|izoprenalin|isuprel/i, doz:'', u:'mcg/dk', yol:'IV infüzyon', acik:'atropine dirençli bradikardi, torsades (pace hazırlanana kadar)'}
   ]},
   besl:{t:'🍼 Beslenme şablonu — parenteral (IV) ve enteral (oral / NG / PEG)', L:[
     {hd:'Parenteral — üç bölmeli torba (santral ven)'},
@@ -6373,7 +6400,7 @@ function openPick(ctx, arr, key){
         const q = h('input', {type:'text', inputmode:RT(t) ? 'decimal' : 'numeric', placeholder:RT(t) ? (t.u === 'ml/saat' ? 'hız' : 'doz') : 'günde ×', title:RT(t) ? 'Başlangıç dozu / hız (sayı yazılırsa birim eklenir: örn. 0,1 → 0,1 '+(t.u || '')+')' : 'Günde kaç kez (sayı) — veya doğrudan doz yazın', value:FQ.get(t) || '', style:'width:74px;text-align:center'});
         q.addEventListener('input', () => FQ.set(t, q.value)); q.addEventListener('keydown', e => { if(e.key === 'Enter'){ if(add(t)){ ctx.changed(); msg(); draw(); } } });
         tb.append(h('div', {class:'pickr'+(ex ? ' on' : '')},
-          h('div', {class:'pn'}, h('b', {text:(ex ? '✓ ' : '')+t.ad}), h('small', {text:' '+[t.yol, t.u ? 'birim: '+t.u : '', t.acik].filter(Boolean).join(' · ')}), ex ? h('div', {class:'hint', text:'Order’da: '+(ex.doz || 'doz yok')+(ex.durum === 'Pasif' ? ' (pasif)' : '')}) : null),
+          h('div', {class:'pn'}, h('b', {text:(ex ? '✓ ' : '')+t.ad}), infEl(infKey(t)), h('small', {text:' '+[t.yol, t.u ? 'birim: '+t.u : '', t.acik].filter(Boolean).join(' · ')}), ex ? h('div', {class:'hint', text:'Order’da: '+(ex.doz || 'doz yok')+(ex.durum === 'Pasif' ? ' (pasif)' : '')}) : null),
           h('label', {class:'pq'}, q, h('span', {class:'hint', text:RT(t) ? ' '+(t.u || '') : ' kez / gün'})),
           h('button', {type:'button', class:'btn sm'+(ex ? '' : ' pri'), text:ex ? '✎ Dozu revize et' : '+ Ekle', onclick:() => { if(add(t)){ ctx.changed(); msg(); draw(); } }})));
       }
@@ -7631,7 +7658,7 @@ function renderField(f, obj, ctx){
           const c = st[it.k] = st[it.k] || {}; c.on = !c.on;
           if(c.on && !nd) FOCUS = f.k+'.'+it.k;
           ctx.changed(); ctx.rerender(); }},
-          h('span',{class:'tn',text:it.l}), h('span',{class:'ts',text:s.on?L[1]:L[0]})));
+          h('span',{class:'tn'}, it.l, infEl(it.dr || it.ref)), h('span',{class:'ts',text:s.on?L[1]:L[0]})));
         if(s.on && !nd){
           const inp = h('input', {type:'text', placeholder:it.ph||f.ph||'doz', autocomplete:'off'});
           inp.value = s.d || '';
@@ -7854,7 +7881,7 @@ function renderField(f, obj, ctx){
         const rdz = RDZ && RDZ.get(it);
         const row = h('div', {class:'ordr ord-'+stt.k+(rdz ? ' rdblink' : '')+(cat && !old ? ' cat-'+cat : '')+(old ? ' cutrow' : '')+(it._lt ? ' labrow' : '')+(open?' op':'')+(yeni?' yeni':'')+(dzch?' dzch':'')+(selm && ORDSEL.has(it) ? ' sel' : ''), title:selm ? 'Seçmek için kutuyu işaretleyin' : 'Düzenlemek için tıklayın', onclick:() => { if(selm){ chk.click(); return; } if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); ctx.rerender(); }},
           selm ? h('span', {class:'on'}, chk) : h('span', {class:'on', text:String(ix+1)}),
-          h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), et ? h('small', {text:' '+et}) : null, yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (günlük revize edilir)', text:'⚙ oto'}) : null,
+          h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), et ? h('small', {text:' '+et}) : null, old ? null : infEl(infKey(it)), yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (günlük revize edilir)', text:'⚙ oto'}) : null,
             (VAS && hasData(it.ad) && stt.k !== 'ks' && IVY_RE.test(it.yol||'')) ? (VAS.lv === 'per' && CENT_RE.test(it.ad) ? h('i', {class:'otag vy bad', title:'Santral yol gerektiren ilaç — santral kateter yok; CVP takılması önerilir', text:'⚠ Periferik — santral yol gerekli'}) : h('i', {class:'otag vy '+VAS.lv, title:'Bu ilaç: '+VAS.t, text:'↳ '+VAS.sh})) : null,
             RDC.has(it) ? h('i', {class:'otag rn '+RDC.get(it).k, title:RDC.get(it).msg, text:RDC.get(it).k === 'lo' ? '⬆ GFR düzeldi — doz' : RDC.get(it).k === 'hi' ? '⚠ renal doz yüksek' : '⚠ renal doz'}) : null, it.kendi ? h('i', {class:'okendi', title:'Hastanın kendi ilacı', text:'🏠 Kendi ilacı'}) : null, it.yuk === 'Yükleme' ? h('i', {class:'otag yk', title:'Yükleme dozu — yalnız bu gün; ertesi güne aktarılmaz', text:'⚡ yükleme'}) : null),
           h('span', {class:'od'}, it.doz||'', multiT && tm ? h('small', {text:' · '+tm}) : null),
