@@ -763,8 +763,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '18.0';
+const VER = '18.2';
 const VERSIONS = [
+  ['18.2', '23.12.2026', ['Yapıştırılan metin ve yüklenen PDF’teki hasta adı ile protokol numarası: hastada boşsa belgeden doldurulur, doluysa karşılaştırılır; uyuşmazsa yanlış hasta olup olmadığı sorulur, başka yataktaki hastaya aitse o hastaya işleme seçeneği çıkar', 'Tahlil ile order’ı birlikte içeren metin Laboratuvar ya da Nucleus order kutusuna yapıştırılınca tamamı kontrol penceresinde gösterilir ve birlikte işlenir', 'Düzeltme: sayfa sonunda bölünen kan gazı değeri (HCO₃) ve order listesi doğru okunur; sonraki sayfaya kalan ilaçlar kesilmiş sayılmaz', 'Yüklenen her PDF’in tüm sayfaları OCR’dan geçer; PDF’in kendi metni varsa OCR sonucuyla karşılaştırılır ve farklar gösterilir. e-Dosya, Nucleus order ve Çarşaf PDF düğmeleri de aynı kontrol penceresini açar; arşive toplu yüklemede taranmış sayfalar OCR ile okunur', 'Durum formundaki “Ventilatör ilişkili pnömoni” gibi başlıklar tanı olarak eklenmez']],
   ['18.0', '23.12.2026', ['Her hastaya “📄 PDF yükle” düğmesi (yatak listesi ve hasta kartı): taranmış sayfalar tarayıcı içinde OCR ile okunur, metni olan sayfalar doğrudan okunur; PDF hiçbir sunucuya gönderilmez', 'Okunan tahlil, kan gazı, order, konsültasyon, görüntüleme, kültür, klinik seyir ve anamnez kontrol penceresinde PDF ile yan yana gösterilir; onaydan sonra kendi tarihlerine işlenir. Kayıttakiyle çelişen değerler ve OCR ile okunan order’lar kendiliğinden seçilmez', 'Belgedeki ad / hasta no seçili hastayla uyuşmazsa onay istenir. PDF’ler hasta kartındaki “📎 PDF’ler” listesinde saklanır']],
   ['17.9', '23.12.2026', ['Order: “🧩 Hazır tedavi paketleri” penceresi — tanı tanı hazır tedavi paketleri; hastanın tanılarına uyan paketler kendiliğinden seçili gelir, işaretlenen ilaç ve direktifler tek düğmeyle order’a eklenir', 'Paketler hastaya göre uyarlanır: kilo ve GFR / HD / CRRT’ye göre doz, alerji, oral kapalı, kanama riski, K, kan basıncı ve nabız denetimi; order’da olan ilaç ikinci kez eklenmez, kesilmiş ilaç kendiliğinden seçilmez, yeni etkileşimler eklemeden önce gösterilir', 'Oral vankomisin (C. difficile) için IV renal doz uyarısı verilmez']],
   ['17.7', '23.12.2026', ['Tanılar: psikiyatrik tanılar eklendi — 7 başlıkta 47 tanı (psikotik, duygudurum, anksiyete / stres, alkol ve madde, bedensel belirti / yeme / uyku, kişilik ve nörogelişimsel, acil ve yoğun bakım)', 'Psikiyatrik tanılar belge metinlerinden otomatik tanınır; “ST depresyonu”, “solunum depresyonu”, “bipolar koter” gibi ifadeler tanı sayılmaz']],
@@ -3745,13 +3746,25 @@ function matchName(raw){
   }
   return null;
 }
+/* e-Dosya metninde sayfa sonu: “… HCO3-:” / “08:43 Kan Gazı” / “4 1” / “20,2 mmol/L …” — araya giren bölüm başlığı ve sayfa numarası, bölünen değerin arkasına alınır */
+const PG_NO = /^\s*\d{1,3}\s+\d{1,3}\s*$/;
+function pageFix(txt){
+  const L = String(txt || '').replace(/\r/g, '').split('\n');
+  for(let i = 1; i < L.length; i++){ if(!PG_NO.test(L[i])) continue;
+    let t = i - 1; const hd = l => /^\s*(?:\d{1,2}:\d{2}\s+)?[A-Za-zÇĞİÖŞÜçğıöşü][^:]{2,40}$/.test(l) && LAB_SEC_RE.test(l.replace(/^\s*\d{1,2}:\d{2}\s+/, ''));
+    const head = t > 0 && hd(L[t]) ? L[t--] : null;
+    if(!/[:,]\s*$/.test(L[t] || '') && !/:\s*[-\d.,]+\s*$/.test(L[t] || '')) continue;
+    let j = i + 1; const gas = /kan gaz/i.test(L[t]); if(gas) while(j < L.length - 1 && j < i + 14 && !/tB[İI]L/.test(L[j])) j++;
+    const mid = L.slice(i + 1, j + 1); L.splice(t + 1, j - t, ...mid, ...(head ? [head] : [])); }
+  return L.join('\n');
+}
 function parseStructured(txt){
-  const lines = String(txt||'').replace(/\r/g,'').split('\n'), chunks = [];
+  const lines = pageFix(txt).split('\n'), chunks = [];
   let cur = {date:null, text:''};
   for(const l of lines){ const d = dateOfLine(l); if(d){ chunks.push(cur); cur = {date:d, text:''}; continue; } cur.text += ' '+l; }
   chunks.push(cur);
   const byDate = {}, gasBy = {}, extBy = {}; let n = 0, venPo2 = 0;
-  const GMAP = {ph:/^ph$/i, pco2:/^pco2$/i, po2:/^po2$/i, hco3:/^hco3-?$/i, be:/^be(?:ecf|b)?$/i, lak:/^(?:laktat|lac|lactate)$/i, so2:/^so2%?$/i, thb:/^(?:thb|ctHb)$/i, cohb:/^(?:cohb|fcohb)$/i, methb:/^(?:methb|fmethb)$/i, kgna:/^(?:na\+?|cna\+?)$/i, kgk:/^(?:k\+?|ck\+?)$/i, kgcl:/^(?:cl-?|ccl-?)$/i, kgca:/^(?:ca\+\+|ca2\+|cca\+\+|ica)$/i, kgglu:/^(?:glu|cglu|glukoz)$/i};
+  const GMAP = {ph:/^ph$/i, pco2:/^pco2$/i, po2:/^po2$/i, hco3:/^hco3-?$/i, be:/^be(?:ecf|b)?$/i, lak:/^(?:laktat|lac|lactate)$/i, so2:/^so2%?$/i, thb:/^(?:thb|ctHb)$/i, cohb:/^(?:cohb|fcohb)$/i, methb:/^(?:methb|fmethb)$/i, kgna:/^(?:na\+?|cna\+?)$/i, kgk:/^(?:k\+?|ck\+?)$/i, kgcl:/^(?:c[li]-?|ccl-?)$/i, kgca:/^(?:ca\+\+|ca2\+|cca\+\+|ica)$/i, kgglu:/^(?:glu|cglu|glukoz)$/i};
   for(const c of chunks){
     const gre = /BEecf[\s\S]*?tB[İI]L[^:]{0,40}:\s*(?:--|[-\d.,]+)\s*(?:µmol\/L)?/g; let gm;
     while((gm = gre.exec(c.text))){
@@ -3768,6 +3781,7 @@ function parseStructured(txt){
     while((r = ENTRY_RE.exec(c.text))){
       const hit = matchName(r[1]);
       if(!hit){
+        if(/(?:^|\s)\d{1,2}$/.test(r[1]) && /^\d{2}$/.test(r[3]) && /\d:\d/.test(r[0])) continue;   /* bölüm saati (“01:23 ELİSA Serum”) */
         if(/kan gaz|ven[öo]z|arteriyel/i.test(r[1]) || /hpf|sg$/i.test(r[4])) continue;
         if(/idrar|dansite|nitrit|keton|silendir|kristal|epitel/i.test(c.text.slice(Math.max(0, r.index-200), r.index))) continue;
         const nm = extName(r[1]); if(nm.length < 2 || nm.length > 45 || EXT_JUNK.test(nm) || /^\d/.test(nm)) continue;
@@ -4280,6 +4294,7 @@ function dxFromParts(parts){
         if(g.lastIndex === m.index) g.lastIndex++;
         const st = m.index, en = st + m[0].length, win = t.slice(Math.max(0, st-30), Math.min(t.length, en+30));
         if(DX_NEG_AFTER.test(t.slice(en, en+24)) || DX_NEG_BEFORE.test(t.slice(Math.max(0, st-14), st)) || /^\s+\d\b/.test(t.slice(en, en+4)) || /(?:Durumu|Bilgisi|Gelişme)\s+\d/i.test(win)) continue;
+        if(/^[ \t]*(?:\n|$)/.test(t.slice(en, en+20)) && /(?:^|\n)[ \t]*\d{1,2}(?:[ \t]+\d{1,3})?[ \t]*\n\s*$/.test(t.slice(Math.max(0, st-14), st)+(m[0].match(/^\s*/) || [''])[0])) continue;   /* durum formu başlığı (“2 / Ventilatör İlişkili Pnömoni”) */
         const q = DX_Q_AFTER.test(t.slice(en, en+30)) || DX_Q_BEFORE.test(t.slice(Math.max(0, st-16), st + (/^[\s,;:(]/.test(m[0]) ? 1 : 0)));
         const sn = t.slice(Math.max(0, st-45), Math.min(t.length, en+45)).replace(/\s+/g, ' ').trim(), key = pt.lbl+'|'+sn;
         if(seen.has(key)) continue; seen.add(key);
@@ -5879,6 +5894,14 @@ function parseEdosOrders(text){
       rows.unshift({name, freq:+mm[2], per:trNum(mm[3]), unit:(mm[4]||'').replace(/\.$/,'')});
       j--;
     }
+    /* sayfa sonunda bölünen liste: başlıktan sonra (sayfa numarasının ardından) süren order satırları da bu günündür */
+    { let k = i + 1, pre = '', pg = false; const fw = [];
+      while(k < L.length && k < i + 4 && /^\d{1,3}(?:\s+\d{1,3})?$/.test(L[k])){ k++; pg = true; }
+      for(; pg && k < L.length; k++){ const mm = L[k].match(EORD_RE);
+        if(mm && !/^\d+$/.test(mm[1])){ fw.push({name:(pre ? pre+' ' : '')+mm[1].trim(), freq:+mm[2], per:trNum(mm[3]), unit:(mm[4]||'').replace(/\.$/,'')}); pre = ''; continue; }
+        if(pre || /:/.test(L[k]) || dateOfLine(L[k]) || !EORD_RE.test(L[k + 1] || '') || /^(?:Dr\.|Uzm\.|Doç\.|Prof\.|Op\.|Asist)/i.test(L[k])) break;
+        pre = L[k]; }
+      if(!/Hasta\s+Order\s+Bilgileri/i.test(L[k] || '')) rows.push(...fw); }
     if(rows.length) blocks.push({date, rows});
   }
   blocks.sort((a, b) => a.date < b.date ? -1 : 1);
@@ -5952,9 +5975,12 @@ async function pdfPageText(pg, i, LI){
   if(line.trim()) out.push(line.replace(/\s+$/,''));
   return out;
 }
-async function pdfText(file){
+/* ocr: metni olmayan sayfalar OCR ile okunur (toplu arşiv yüklemesi) */
+async function pdfText(file, ocr){
   const lib = await loadPdfJs(), doc = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, out = [], LI = [];
-  for(let i = 1; i <= doc.numPages; i++) for(const l of await pdfPageText(await doc.getPage(i), i, LI)) out.push(l);
+  for(let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i), I0 = [], L = await pdfPageText(pg, i, I0);
+    if(ocr && pdfNeedOcr(L.join('\n'))) try{ const I1 = [], r = await pdfOcrPage(pg, i, I1, () => {}); if(r.text.length > L.join('\n').length){ out.push(...r.text.split('\n')); LI.push(...I1); continue; } }catch(e){ console.warn('OCR yapılamadı', e); }
+    out.push(...L); LI.push(...I0); }
   const text = out.join('\n');
   try{ const blocks = pdfBlocks(LI); if(blocks.length){ PDF_LAY.push({text, blocks}); while(PDF_LAY.length > 30) PDF_LAY.shift(); } }catch(e){ console.warn('pdf düzeni okunamadı', e); }
   return text;
@@ -5964,23 +5990,22 @@ function pickEdos(){
   inp.addEventListener('change', async () => {
     const fs = [...inp.files]; inp.remove(); if(!fs.length) return;
     const p = curP(); if(!p){ bedToast('Önce bir hasta seçin'); return; }
+    { const pf = fs.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf'); if(pf.length){ openPatPdf(p, pf); if(pf.length < fs.length) bedToast('Metin dosyalarını (.txt) ayrıca yükleyin'); return; } }
     bedToast('📄 Dosya okunuyor…'); let txt = [];
     try{ for(const f of fs) txt.push(/\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? await pdfText(f) : await f.text()); }
     catch(e){ alert(e.message || String(e)); return; }
-    openEdos(p, txt.join('\n'), fs.map(f => f.name));
+    const raw = txt.join('\n'); idGate(p, pdfIdent(raw, fs[0].name), q => openEdos(q, raw, fs.map(f => f.name)));
   });
   document.body.append(inp); inp.click();
 }
-function openEdos(p0, raw, names){
-  let p = p0; const ow = labOwner(raw, p0), why = ow && ow.p.id !== p0.id ? ow.why : '';
-  if(ow && ow.p.id !== p0.id) p = ow.p;
+function openEdos(p, raw, names){   /* hasta kimliği çağırandan önce idGate ile doğrulanır */
   const rec = S.days.get(dkey(p.id, S.date)) || newDay(p.id, S.date);
   const plan = edosOrderPlan(raw, rec), an = parseAnam(raw), str = isStructured(raw) && raw.length > 300;
   const sel = new Set(); if(plan){ plan.drugs.forEach(d => sel.add(d.kod)); plan.stopped.forEach(x => sel.add('stop|'+x.kod)); if(plan.svc.length) sel.add('svc'); }
   const aSel = new Set(Object.keys(an).filter(k => !hasData(p[k]) || p[k] === (p._anamA||{})[k]));
   openModal(api => {
     api.box.classList.add('xwide');
-    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'📄 e-Dosya içe aktarma'}), h('div', {class:'tt', text:'Yatak '+(p.yatak||'—')+(hasData(p.ad) ? ' — '+p.ad : '')+' · '+names.join(', ')+(why ? ' · metindeki '+why+' ile eşleşti' : '')})));
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'📄 e-Dosya içe aktarma'}), h('div', {class:'tt', text:'Yatak '+(p.yatak||'—')+(hasData(p.ad) ? ' — '+p.ad : '')+' · '+names.join(', ')})));
     const body = h('div', {class:'mb'});
     body.append(h('h4', {text:'Tahliller, kan gazı, konsültasyon ve görüntüleme'}), h('div', {class:'hint', text:str ? 'Çok günlü tahlil metni bulundu — her değer kendi gününe yazılır (Laboratuvar sekmesindeki yapıştırma ile aynı işlem).' : 'Yapılandırılmış tahlil metni bulunamadı; metin Laboratuvar → Diğer kutusuna eklenir.'}));
     if(plan){
@@ -6009,7 +6034,7 @@ function openEdos(p0, raw, names){
         let r = null; if(plan) r = edosOrderApply(rec, plan, sel);
         let RA = null; if(plan && sel.has('alld')){ try{ RA = edosOrderAllDates(p, raw, plan.date); }catch(e){ console.error(e); } }
         const A = p._anamA || (p._anamA = {}); for(const k of aSel){ p[k] = an[k]; A[k] = an[k]; }
-        if(ow && ow.fill){ if(!hasData(p.ad) && ow.name) p.ad = ow.name; if(!hasData(p.barkod) && ow.no) p.barkod = ow.no; }
+        idFill(p, pdfIdent(raw, names[0]));
         touchP(p); touchD(rec); dxAuto(p, true); if(applyAuto(rec, p)) touchD(rec);
         try{ const tl = [['lab','hb','Hb'],['afr','wbc','BK'],['trf','plt','PLT'],['lab','kre','Kre'],['lab','ure','Üre'],['lab','na','Na'],['lab','k','K'],['lab','lak','Laktat'],['afr','crp','CRP'],['afr','pct','PCT'],['trf','inr','INR'],['lab','alb','Alb']].map(([sr, k, nm]) => { const v = (rec.data[sr] || {})[k]; return hasData(v) ? nm+' '+String(v).replace('.', ',') : ''; }).filter(Boolean);
           carLog(rec, 'pdf', [im ? im.days.length+' günün tahlili işlendi'+(tl.length ? ' — '+trDate(rec.date).slice(0, 5)+': '+tl.join(' · ') : '') : 'metin Laboratuvar → Diğer kutusuna eklendi', r ? 'order: '+r.nA+' eklendi, '+r.nU+' güncellendi'+(r.nS ? ', '+r.nS+' kesildi' : '') : '', aSel.size ? 'anamnez: '+aSel.size+' alan' : ''].filter(Boolean).join(' · ')); touchD(rec); }catch(e){}
@@ -6037,9 +6062,11 @@ function pickNucleus(ctx){
   const p = ctx.p; if(!p) return;
   const inp = h('input', {type:'file', accept:'.pdf,.txt,application/pdf,text/plain', multiple:true, hidden:true});
   inp.addEventListener('change', async () => { const fs = [...inp.files]; inp.remove(); if(!fs.length) return;
+    { const pf = fs.filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf'); if(pf.length){ openPatPdf(p, pf); return; } }
     bedToast('📄 Nucleus order okunuyor…'); let raw = '';
     try{ for(const f of fs) raw += '\n'+(/\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? await pdfText(f) : await f.text()); }catch(e){ alert(e.message || String(e)); return; }
-    nucApply(p, raw, ctx, fs.map(f => f.name).join(', ')); });
+    const id = pdfIdent(raw, fs[0].name); idGate(p, id, q => { const nm = fs.map(f => f.name).join(', '); idFill(q, id); if(q === p){ nucApply(p, raw, ctx, nm); return; }
+      const rec = S.days.get(dkey(q.id, S.date)) || newDay(q.id, S.date); S.pid = q.id; renderAll(); nucApply(q, raw, {p:q, rec, date:S.date, changed(){ touchD(rec); }, rerender(){ renderMain(); }}, nm); }); });
   document.body.append(inp); inp.click();
 }
 function nucApply(p, raw, ctx, src){
@@ -7462,13 +7489,13 @@ function renderField(f, obj, ctx){
     case 'ta': {
       if(!(f.parse || f.abg || f.kul || f.ordp || f.more || f.plain)) return wrap(f, rteEl(f, obj, ctx));
       const ta = h('textarea', {rows:f.rows||2, placeholder:f.ph||''});
-      ta.value = obj[f.k] || '';
+      ta.value = obj[f.k] || ''; if(f.parse || f.ordp) ta.dataset.imp = '1';
       let info = null, tmr = null, pasted = false;
       if(f.parse && ctx.rec){
         info = h('div', {class:'pinfo'});
         const run = () => {
           if(pasted && ctx.p && f.k === 'biy' && hasData(ta.value)){
-            const ow = labOwner(ta.value, ctx.p);
+            const ow = Date.now() - (S._ownT || 0) < 3000 ? null : labOwner(ta.value, ctx.p);
             if(ow && ow.p.id !== ctx.p.id){
               const raw = ta.value; ta.value = ''; obj[f.k] = ''; pasted = false; ctx.changed();
               const p2 = ow.p; let r2 = S.days.get(dkey(p2.id, ctx.rec.date)) || newDay(p2.id, ctx.rec.date);
@@ -11237,38 +11264,74 @@ function pdfIdent(text, name){
   if(id.ad) id.ad = tit(id.ad.replace(/\s+/g, ' '));
   return id;
 }
-/* ---------- yapıştırmada hasta kimliği kontrolü: yapıştırılan metindeki hasta adı / TC / protokol no seçili hastayla uyuşmazsa onay sorulur ---------- */
-function pasteIdMismatch(p, id){
-  if(!p || !id) return null; const d = s => String(s||'').replace(/\D/g, '');
-  if(id.tc && d(p.tc).length === 11 && !/\*/.test(p.tc||'')) return d(p.tc) === id.tc ? null : 'TC kimlik numarası farklı';
-  if(id.no && hasData(p.barkod) && d(p.barkod) === id.no) return null;
-  if(!id.ad || !hasData(p.ad)) return null;
-  const A = nameNorm(String(p.ad).replace(/\*+/g, ' ')).split(' ').filter(x => x.length > 1), raw = String(p.ad).toLocaleUpperCase('tr-TR').split(/\s+/), B = nameNorm(id.ad).split(' ').filter(x => x.length > 1);
+/* ---------- belgedeki hasta kimliği: boş ad / numara doldurulur, dolu olan karşılaştırılır, uyuşmazsa sorulur ---------- */
+/* adlar: true aynı, false farklı, null karşılaştırılamaz; part: en az bir sözcük ortak */
+function nameCmp(a, b, part){
+  if(!hasData(a) || !hasData(b)) return null;
+  const A = nameNorm(String(a).replace(/\*+/g, ' ')).split(' ').filter(x => x.length > 1), raw = String(a).toLocaleUpperCase('tr-TR').split(/\s+/), B = nameNorm(b).split(' ').filter(x => x.length > 1);
   if(!A.length || !B.length) return null;
   const masked = t => raw.some(r => r.includes('*') && nameNorm(r.replace(/\*+/g, '')) === t);
   const hit = (t, L) => L.some(x => x === t || (masked(t) && x.startsWith(t)));
-  const ok = A.every(t => hit(t, B)) || B.every(x => A.some(t => x === t || (masked(t) && x.startsWith(t))));
-  return ok ? null : 'Hasta adı farklı';
+  if(part) return A.some(t => hit(t, B));
+  return A.every(t => hit(t, B)) || B.every(x => A.some(t => x === t || (masked(t) && x.startsWith(t))));
 }
+/* {why, other}: why boşsa belge bu hastayla uyumlu; other: belgedeki kimliğin ait olduğu başka aktif hasta */
+function idCheck(p, id){
+  const R = {why:null, other:null}; if(!p || !id) return R; const d = s => String(s || '').replace(/\D/g, '');
+  if(id.tc && d(p.tc).length === 11 && !/\*/.test(p.tc || '')){ if(d(p.tc) === id.tc) return R; R.why = 'TC kimlik numarası farklı'; }
+  const has = idOK(p.barkod), sameNo = !!id.no && has && d(p.barkod) === id.no, alt = !!id.no && (p.idAlt || []).includes(id.no), nm = nameCmp(p.ad, id.ad);
+  const A = S.patients.filter(x => x.id !== p.id && x.aktif !== false);
+  if(!sameNo) R.other = (id.no && A.find(x => idOK(x.barkod) && d(x.barkod) === id.no)) || (nm !== true && id.ad && nameNorm(id.ad).includes(' ') && A.find(x => nameNorm(x.ad).includes(' ') && nameCmp(x.ad, id.ad))) || null;
+  if(R.why) return R;
+  if(nm === false && !(sameNo && nameCmp(p.ad, id.ad, true))) R.why = sameNo ? 'Numara aynı ama hasta adı farklı' : 'Hasta adı farklı';
+  else if(id.no && has && !sameNo && !alt) R.why = 'Hasta / protokol numarası farklı';
+  else if(R.other && !alt) R.why = 'Bu veri başka bir hastaya ait görünüyor';
+  return R;
+}
+/* boş ad / numarayı belgeden doldurur; doldurulanları döndürür */
+function idFill(p, id){
+  const o = []; if(!p || !id || p.anon) return o;
+  if(!idOK(p.barkod) && id.no && !idErr(id.no, p.id)){ p.barkod = id.no; o.push('protokol no '+id.no); }
+  if(!hasData(p.ad) && id.ad && nameNorm(id.ad).includes(' ') && !OCRFORM.test(id.ad)){ p.ad = id.ad; o.unshift('ad '+id.ad); }
+  if(o.length){ touchP(p); if(p.id === S.pid){ renderBeds();
+      for(const f of document.querySelectorAll('.pcard .f')){ const i = f.querySelector('input[type=text], input:not([type])'), l = (f.querySelector('label') || f).textContent.trim(); if(!i || i.value.trim()) continue; if(/^Ad Soyad/.test(l)) i.value = p.ad || ''; else if(/^Barkod/.test(l)){ i.value = p.barkod || ''; f.classList.toggle('bad', !idOK(p.barkod)); } } }
+    bedToast('🪪 Belgeden dolduruldu: '+o.join(' · ')); }
+  return o;
+}
+const idAccept = (p, id) => { if(id.no && idOK(p.barkod) && String(p.barkod).replace(/\D/g, '') !== id.no && nameCmp(p.ad, id.ad) === true && !(p.idAlt || []).includes(id.no)){ (p.idAlt = p.idAlt || []).push(id.no); touchP(p); } };
+/* uyumluysa hemen go(p, false); uyumsuzsa sorar: vazgeç / belgedeki hastaya işle / yine de seçili hastaya */
+function idGate(p, id, go){
+  const {why, other} = idCheck(p, id); if(!why){ go(p, false); return true; }
+  const bed = x => 'Yatak '+(x.yatak || '—')+' — '+(x.ad || '(isimsiz)');
+  openModal(api => {
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'tt', text:'⚠ Yanlış hasta olabilir — '+why})),
+      h('div', {class:'mb'},
+        h('p', {text:other ? 'Bu veri '+bed(other)+' hastasına ait görünüyor. Hangi hastaya işlensin?' : 'Belgedeki kimlik seçili hastayla uyuşmuyor. Yanlış hastaya veri girmemek için kontrol edin.'}),
+        h('table', {class:'ttab'}, h('tr', null, h('th', {text:''}), h('th', {text:'Seçili hasta'}), h('th', {text:'Belgede okunan'})),
+          h('tr', null, h('td', {text:'Ad soyad'}), h('td', {text:p.ad || '—'}), h('td', {text:id.ad || '—'})),
+          id.tc || p.tc ? h('tr', null, h('td', {text:'TC'}), h('td', {text:p.tc || '—'}), h('td', {text:id.tc || '—'})) : null,
+          h('tr', null, h('td', {text:'Protokol / barkod'}), h('td', {text:p.barkod || '—'}), h('td', {text:id.no || '—'})))),
+      h('div', {class:'mf'}, h('span', {class:'sp'}),
+        h('button', {type:'button', class:'btn', text:'Vazgeç, işleme', onclick:() => api.close()}),
+        other ? h('button', {type:'button', class:'btn pri', text:bed(other)+' hastasına işle', onclick:() => { api.close(); go(other, false); }}) : null,
+        h('button', {type:'button', class:'btn dng', text:'Yine de seçili hastaya işle', onclick:() => { api.close(); idAccept(p, id); go(p, true); }})));
+  });
+  return false;
+}
+/* tahlil ve order’ı birlikte içeren e-Dosya metni */
+const isMixed = t => t.length > 300 && t.split('\n').some(dateOfLine) && (t.match(ENTRY_RE) || []).length >= 5 && parseEdosOrders(t).length > 0;
 document.addEventListener('paste', e => {
   if(S._pasteOk) return; const tg = e.target; if(!tg || !tg.closest || !tg.closest('#main') || !(tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' || tg.isContentEditable)) return;
   const txt = (e.clipboardData || window.clipboardData || {getData:() => ''}).getData('text/plain') || ''; if(txt.length < 30) return;
-  const p = S.patients.find(x => x.id === S.pid); let id = null; try{ id = pdfIdent(txt, ''); }catch(err){ return; }
-  const why = pasteIdMismatch(p, id); if(!why) return;
+  const p = S.patients.find(x => x.id === S.pid); if(!p) return; let id = null; try{ id = pdfIdent(txt, ''); }catch(err){ return; }
+  const mix = !!(tg.dataset && tg.dataset.imp) && isMixed(txt), chk = idCheck(p, id);
+  if(!chk.why && !mix){ idFill(p, id); return; }
   e.preventDefault(); e.stopImmediatePropagation();
-  const go = () => { S._pasteOk = true; try{ tg.focus(); const dt = new DataTransfer(); dt.setData('text/plain', txt); tg.dispatchEvent(new ClipboardEvent('paste', {clipboardData:dt, bubbles:true, cancelable:true})); document.execCommand('insertText', false, txt); } finally { S._pasteOk = false; } };
-  openModal(api => {
-    api.box.append(h('div', {class:'mh'}, h('div', {class:'tt', text:'⚠ Hasta uyuşmazlığı — '+why})),
-      h('div', {class:'mb'},
-        h('p', {text:'Yapıştırılan veri seçili hastaya ait görünmüyor. Yanlış hastaya veri girmemek için lütfen kontrol edin.'}),
-        h('table', {class:'ttab'}, h('tr', null, h('th', {text:''}), h('th', {text:'Seçili hasta'}), h('th', {text:'Yapıştırılan veri'})),
-          h('tr', null, h('td', {text:'Ad soyad'}), h('td', {text:(p && p.ad) || '—'}), h('td', {text:id.ad || '—'})),
-          (id.tc || (p && p.tc)) ? h('tr', null, h('td', {text:'TC'}), h('td', {text:(p && p.tc) || '—'}), h('td', {text:id.tc || '—'})) : null,
-          (id.no || (p && p.barkod)) ? h('tr', null, h('td', {text:'Protokol / barkod'}), h('td', {text:(p && p.barkod) || '—'}), h('td', {text:id.no || '—'})) : null)),
-      h('div', {class:'mf'}, h('span', {class:'sp'}),
-        h('button', {type:'button', class:'btn', text:'İptal — yapıştırma', onclick:() => api.close()}),
-        h('button', {type:'button', class:'btn dng', text:'Yine de bu hastaya yapıştır', onclick:() => { api.close(); go(); }})));
-  });
+  const again = () => { S._pasteOk = true; S._ownT = Date.now(); try{ tg.focus(); const dt = new DataTransfer(); dt.setData('text/plain', txt); tg.dispatchEvent(new ClipboardEvent('paste', {clipboardData:dt, bubbles:true, cancelable:true})); document.execCommand('insertText', false, txt); } finally { S._pasteOk = false; } };
+  idGate(p, id, (q, forced) => {
+    if(mix || (q !== p && isStructured(txt) && txt.length > 300)){ openPatPdf(q, [{txt, okId:forced}]); return; }
+    if(q === p){ again(); return; }
+    S.pid = q.id; renderAll(); bedToast('Yatak '+(q.yatak || '—')+' açıldı — metni burada ilgili alana yeniden yapıştırın'); });
 }, true);
 const idKeys = id => [id.tc ? 'tc:'+id.tc : '', id.no ? 'no:'+id.no : '', id.ad && nameNorm(id.ad).split(' ').length >= 2 ? 'ad:'+nameNorm(id.ad) : ''].filter(Boolean);
 const KSY_T = /seyir|gözlem|vizit|hekim\s*not|doktor\s*not|klinik\s*not|yoğun\s*bakım|reanimasyon|izlem|takip\s*not|servis/i;
@@ -11302,7 +11365,7 @@ async function arcFolderImport(files){
   /* 1 — oku ve kimlik çıkar */
   const F = [];
   for(let i = 0; i < files.length && !stop; i++){ const f = files[i]; say('Okunuyor ('+(i + 1)+' / '+files.length+'): '+f.name); bar.value = i;
-    try{ const text = await pdfText(f), last = PDF_LAY[PDF_LAY.length - 1], lay = last && last.text === text ? last : null;
+    try{ const text = await pdfText(f, true), last = PDF_LAY[PDF_LAY.length - 1], lay = last && last.text === text ? last : null;
       F.push({name:f.name, text, lay, id:pdfIdent(text, f.name)}); }catch(e){ log.append(h('div', {class:'bad', text:f.name+': okunamadı ('+(e.message || e)+')'})); } }
   if(stop) return; bar.value = files.length;
   /* 2 — aynı hastanın PDF’lerini birleştir (TC / hasta no / ad soyad) */
@@ -11327,6 +11390,10 @@ function pdfCultures(raw, LB){
     for(const l of b.lines){ const m = l.match(/^(.{2,40}?K[üu]lt[üu]r[üu]?)\s*:\s*(?:K[üu]lt[üu]r\s*:\s*)?(.{3,})$/i); if(!m) continue;
       const it = {yer:m[1].replace(/\s*K[üu]lt[üu]r[üu]?$/i, '').trim() || m[1], tar:b.date || '', bak:m[2].trim(), src:'pdf'};
       if(!tmp.list.some(x => x.yer === it.yer && x.tar === it.tar)) tmp.list.push(it); } }
+  else { const L = String(raw || '').split('\n').map(l => l.trim()); let d = '';
+    L.forEach((l, i) => { d = dateOfLine(l) || d; const m = d && l.match(/^(.{2,40}?)\s*K[üu]lt[üu]r[üu]?\s*:\s*K[üu]lt[üu]r\s*:\s*(.{3,})$/i); if(!m) return;
+      const nx = L[i + 1] || '', it = {yer:m[1].trim(), tar:d, bak:m[2]+(nx && !/:/.test(nx) && !/^K[üu]lt[üu]r$|^\d/i.test(nx) ? ' '+nx : ''), src:'pdf'};
+      if(!tmp.list.some(x => x.yer === it.yer && x.tar === it.tar)) tmp.list.push(it); }); }
   return tmp.list;
 }
 function kulPut(p, d, it){ const r = bareDay(p.id, d), k = r.data.kul || (r.data.kul = {}), L = k.list || (k.list = []);
@@ -12442,11 +12509,11 @@ function pickCarPdf(){
   const inp = h('input', {type:'file', accept:'.pdf,application/pdf', multiple:true, hidden:true});
   inp.addEventListener('change', async () => {
     const fs = [...inp.files]; inp.remove(); if(!fs.length) return; const p = curP(); if(!p){ bedToast('Önce bir hasta seçin'); return; }
-    bedToast('📄 PDF okunuyor…'); const txt = [], names = [], imgs = [];
-    try{ for(const f of fs){ const t = await pdfText(f); if((t.match(/[A-Za-zÇĞİÖŞÜçğıöşü]/g) || []).length >= 40){ txt.push(t); names.push(f.name); } else imgs.push(...await pdfPageImages(f)); } }
+    bedToast('📄 PDF okunuyor…'); const docs = [], imgs = [];
+    try{ for(const f of fs){ const t = await pdfText(f); if((t.match(/[A-Za-zÇĞİÖŞÜçğıöşü]/g) || []).length >= 40)docs.push(f); else imgs.push(...await pdfPageImages(f)); } }
     catch(e){ alert(e.message || String(e)); return; }
     if(imgs.length) openOcr(imgs);
-    if(txt.length) openEdos(p, txt.join('\n'), names);
+    if(docs.length) openPatPdf(p, docs);
   });
   document.body.append(inp); inp.click();
 }
@@ -12481,15 +12548,16 @@ async function pdfOcrPage(pg, i, LI, step){
   const low = new Set(); for(const w of r.words) if(w.c < 78 && /\d/.test(w.t)) for(const n of w.t.match(/\d+(?:[.,]\d+)?/g) || []) low.add(n.replace(',', '.'));
   return {text:R.map(x => x.t).join('\n'), low, conf:r.conf};
 }
+/* her sayfa OCR’dan geçer. Sayfanın kendi metni sağlamsa değerler oradan alınır, OCR sonucu onunla karşılaştırılır; metin yok / bozuk / eksikse (ya da force) OCR esas alınır */
+const OCR_PG = new WeakMap();
 async function pdfRead(file, force, step, stopped){
-  const lib = await loadPdfJs(), doc = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, pages = [], LI = [];
+  const lib = await loadPdfJs(), doc = await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, pages = [], LI = [], C = OCR_PG.get(file) || OCR_PG.set(file, []).get(file), len = s => s.replace(/\s+/g, '').length;
   for(let i = 1; i <= doc.numPages; i++){ if(stopped()) return null;
-    step(i, doc.numPages, 'metin okunuyor'); const pg = await doc.getPage(i), I0 = [], t0 = (await pdfPageText(pg, i, I0)).join('\n');
-    let o = {n:i, text:t0, ocr:false, low:new Set()}, items = I0;
-    if(force || pdfNeedOcr(t0)){ step(i, doc.numPages, 'OCR yapılıyor'); const I1 = [], r = await pdfOcrPage(pg, i, I1, s => step(i, doc.numPages, s));
-      const len = s => s.replace(/\s+/g, '').length;
-      if(force ? len(r.text) > 0 : len(r.text) >= len(t0) || pdfNeedOcr(t0) && len(t0) >= 120){ o = {n:i, text:r.text, ocr:true, low:r.low, conf:r.conf}; items = I1; } }
-    for(const x of items) LI.push(x); pages.push(o); try{ pg.cleanup(); }catch(e){} }
+    step(i, doc.numPages, 'OCR yapılıyor'); const pg = await doc.getPage(i), I0 = [], t0 = (await pdfPageText(pg, i, I0)).join('\n');
+    if(!C[i]){ const I1 = []; C[i] = {I1, r:await pdfOcrPage(pg, i, I1, s => step(i, doc.numPages, s))}; }
+    const {I1, r} = C[i], use = len(r.text) > 0 && (force || (pdfNeedOcr(t0) ? len(r.text) >= len(t0) || len(t0) >= 120 : len(r.text) > len(t0) * 1.5));
+    for(const x of (use ? I1 : I0)) LI.push(x);
+    pages.push(use ? {n:i, text:r.text, ocrText:r.text, ocr:true, low:r.low} : {n:i, text:t0, ocrText:r.text, ocr:false, low:new Set()}); try{ pg.cleanup(); }catch(e){} }
   let blocks = []; try{ blocks = pdfBlocks(LI); }catch(e){ console.warn(e); }
   try{ doc.destroy(); }catch(e){}
   return {file, name:file.name, pages, blocks, text:pages.map(x => x.text).join('\n'), nO:pages.filter(x => x.ocr).length};
@@ -12528,14 +12596,27 @@ function pdfReport(f){
   const low = L[i].replace(/^(?:tetkik|i[şs]lem|[iİ]nceleme|istenen)[^:]{0,20}:\s*/i, '').replace(/\s*rapor[u]?\s*$/i, '').trim(), m = L.slice(j).filter(l => !SIGN_RE.test(l) && !PDF_HEAD.test(l)).join('\n').trim();
   return m.length > 40 ? {date:f.date, saat:'', tur:low, rapor:m.slice(0, 6000), hekim:''} : null;
 }
+function pdfLabs(f, pages){
+  const out = [];
+  if(f.dated){ const r = parseStructured(pages.map(x => x.text).join('\n'));
+    for(const d in r.byDate) for(const key in r.byDate[d]){ const x = r.byDate[d][key]; out.push({date:d || S.date, src:x.src, k:x.k, ad:x.ad, v:x.v, u:'', all:x.all || [], line:''}); }
+    for(const d in r.extBy) for(const k in r.extBy[d]){ const x = r.extBy[d][k]; out.push({date:d || S.date, ext:k, k, ad:x.ad, v:x.v, u:x.u, all:x.all, line:''}); }
+    f.gasBy = r.gasBy || {}; return out; }
+  let d = ''; const M = new Map();
+  for(const pg of pages){ d = pdfDate(pg.text) || d || f.date;
+    for(const it of pdfLabRows(pg, d)){ const key = it.date+'|'+(it.gas || '')+'|'+(it.ext ? 'ext.' : it.src+'.')+it.k, o = M.get(key); if(o){ if(it.all) for(const v of it.all) if(o.all && !o.all.includes(v)) o.all.push(v); continue; } M.set(key, it); out.push(it); } }
+  return out;
+}
 function pdfAnalyze(p, f){
   f.dated = f.text.split('\n').some(dateOfLine); f.date = f.dated ? '' : pdfDate(f.text); f.dSrc = f.date ? 'belgeden okundu' : f.dated ? '' : 'belgede tarih okunamadı — ekrandaki gün'; if(!f.date) f.date = S.date;
   const low = new Set(); f.pages.forEach(x => x.low.forEach(v => low.add(v))); f.labs = [];
-  if(f.dated){ const r = parseStructured(f.text);
-    for(const d in r.byDate) for(const key in r.byDate[d]){ const x = r.byDate[d][key]; f.labs.push({date:d || S.date, src:x.src, k:x.k, ad:x.ad, v:x.v, u:'', all:x.all || [], line:''}); }
-    for(const d in r.extBy) for(const k in r.extBy[d]){ const x = r.extBy[d][k]; f.labs.push({date:d || S.date, ext:k, k, ad:x.ad, v:x.v, u:x.u, all:x.all, line:''}); }
-    f.gasBy = r.gasBy || {};
-  } else { let d = ''; const M = new Map(); for(const pg of f.pages){ d = pdfDate(pg.text) || d || f.date; for(const it of pdfLabRows(pg, d)){ const key = it.date+'|'+(it.gas || '')+'|'+(it.ext ? 'ext.' : it.src+'.')+it.k, o = M.get(key); if(o){ if(it.all) for(const v of it.all) if(o.all && !o.all.includes(v)) o.all.push(v); continue; } M.set(key, it); f.labs.push(it); } } }
+  f.labs = pdfLabs(f, f.pages);
+  /* PDF metninden okunan değerlerin OCR ile karşılaştırılması */
+  f.oc = {ok:0, dif:0, no:0}; if(!f.paste && f.nO < f.pages.length){
+    const M = new Map(); for(const x of pdfLabs({dated:f.dated, date:f.date}, f.pages.map(x => ({text:x.ocrText})))) if(!x.gas) M.set(x.date+'|'+(x.ext ? 'e' : x.src)+'.'+x.k, x);
+    for(const it of f.labs){ if(it.gas || isNaN(num(it.v))) continue; const o = M.get(it.date+'|'+(it.ext ? 'e' : it.src)+'.'+it.k), vs = o ? [num(o.v), ...(o.all || [])] : [];
+      if(!o || isNaN(num(o.v))){ f.oc.no++; continue; } if(vs.includes(num(it.v))){ f.oc.ok++; continue; }
+      f.oc.dif++; it.ov = o.v; it.oDec = String(o.v).replace(/\D/g, '').replace(/^0+/, '') === String(it.v).replace(/\D/g, '').replace(/^0+/, ''); } }
   const lim = today(), lo = p.yatis ? addDays(p.yatis, -30) : '';
   for(const it of f.labs){ const rec = S.days.get(dkey(p.id, it.date)); it.all = it.all || [];
     it.cur = it.gas ? undefined : rec ? it.ext ? ((((rec.data.lab || {}).ext || {})[it.ext]) || {}).v : getAt(rec, it.src, it.k) : undefined;
@@ -12543,17 +12624,18 @@ function pdfAnalyze(p, f){
     it.low = f.nO > 0 && (low.has(it.v) || (it.line && [...low].some(n => +n === +it.v || (it.line.match(/\d+(?:[.,]\d+)?/) || [''])[0].replace(',', '.') === n)));
     /* referans aralığı ondalıklı, okunan değer değilse virgül kaçmış olabilir */
     if(f.nO && it.line && !/[.,]/.test(it.v) && /\d[.,]\d+\s*[-–]\s*\d+[.,]\d/.test(it.line)) it.low = true;
-    it.on = !it.dif && !it.out && it.date <= lim && !(lo && it.date < lo); }
+    it.on = !it.dif && !it.out && !(it.ov !== undefined && !it.oDec) && it.date <= lim && !(lo && it.date < lo); }
   const LB = f.dated && f.blocks.some(b => b.date) ? f.blocks : null; f.LB = LB; f.lim = lim; f.lo = lo;
   f.ord = f.dated || /Hasta\s+Order\s+Bilgileri/i.test(f.text) ? parseEdosOrders(f.text) : [];
+  if(f.ord.length && !f.paste && f.nO < f.pages.length){ const O = parseEdosOrders(f.pages.map(x => x.ocrText).join('\n'));
+    for(const b of f.ord){ const o = O.find(x => x.date === b.date); if(o) for(const r of b.rows){ const q = o.rows.filter(x => eordKey(x.name) === eordKey(r.name)); if(q.length && !q.some(x => x.freq === r.freq && x.per === r.per)) r.ov = q[0].freq+'×'+String(q[0].per).replace('.', ','); } } }
   f.ords = !f.ord.length && ocrType(f.text) === 'ord' ? ocrOrdParse(f.text) : [];
   f.kon = LB ? konsFromBlocks(LB) : parseKons(f.text); f.gor = LB ? gorFromBlocks(LB) : parseGor(f.text); if(!f.gor.length && !f.dated){ const g = pdfReport(f); if(g) f.gor = [g]; }
   f.kul = pdfCultures(f.text, LB); f.ksy = ksyParse(f.text, LB, [f]); f.an = parseAnam(f.text);
   /* kimlik */
-  const id = pdfIdent(f.text, f.name), oi = ocrIdent(f.text); if(!id.no && oi) id.no = oi.no; if(!id.ad && oi) id.ad = trTitle(oi.name); f.id = id;
-  let why = pasteIdMismatch(p, id); if(why === 'Hasta adı farklı' && f.nO && ocrSameId({name:nameNorm(p.ad)}, {name:nameNorm(id.ad)})) why = null;
-  if(!why){ const m = ocrMatch(oi, f.text); if(m && m.p.id !== p.id && m.w >= 2) why = 'Belgedeki '+m.why+' Yatak '+(m.p.yatak || '—')+' — '+(m.p.ad || '(isimsiz)')+' ile eşleşiyor'; }
-  if(!why && !id.ad && id.no && hasData(p.barkod) && String(p.barkod).replace(/\D/g, '') !== id.no) why = 'Hasta / protokol numarası farklı';
+  const id = pdfIdent(f.text, f.name), ot = f.pages.map(x => x.ocrText || '').join('\n'), oi = ocrIdent(f.text) || ocrIdent(ot); if(!id.no && oi) id.no = oi.no; if(!id.ad && oi) id.ad = trTitle(oi.name); f.id = id;
+  const ic = idCheck(p, id); f.other = ic.other; let why = ic.why; if(/adı farklı/.test(why || '') && f.nO && ocrSameId({name:nameNorm(p.ad)}, {name:nameNorm(id.ad)})) why = idCheck(p, Object.assign({}, id, {ad:p.ad})).why;
+  if(!why){ const m = ocrMatch(oi, f.text); if(m && m.p.id !== p.id && m.w >= 2) f.other = m.p, why = 'Belgedeki '+m.why+' Yatak '+(m.p.yatak || '—')+' — '+(m.p.ad || '(isimsiz)')+' ile eşleşiyor'; }
   f.why = why; f.sel = {kon:true, gor:true, kul:true, ksy:true}; f.oSel = new Set(f.nO ? [] : f.ord.map(b => b.date)); f.aSel = new Set(Object.keys(f.an).filter(k => !hasData(p[k])));
   return f;
 }
@@ -12563,14 +12645,14 @@ function pickPatPdf(p){
   document.body.append(inp); inp.click();
 }
 function openPatPdf(p, files){
-  let stop = false; const urls = files.map(f => URL.createObjectURL(new Blob([f], {type:'application/pdf'})));
+  let stop = false; const paste = !!files[0].txt, urls = paste ? [] : files.map(f => URL.createObjectURL(new Blob([f], {type:'application/pdf'})));
   openModal(api => {
     api.box.classList.add('xwide', 'ppdf'); api.onclose = () => { stop = true; setTimeout(() => urls.forEach(u => URL.revokeObjectURL(u)), 500); };
     const body = h('div', {class:'mb'}), foot = h('div', {class:'mf'});
-    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'📄 PDF yükle — hastaya işle'}), h('div', {class:'tt', text:'Yatak '+(p.yatak || '—')+' — '+(p.ad || '(isimsiz)')+(hasData(p.barkod) ? ' · '+p.barkod : '')})), body, foot);
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:paste ? '📋 Yapıştırılan metin — hastaya işle' : '📄 PDF yükle — hastaya işle'}), h('div', {class:'tt', text:'Yatak '+(p.yatak || '—')+' — '+(p.ad || '(isimsiz)')+(hasData(p.barkod) ? ' · '+p.barkod : '')})), body, foot);
     const read = async force => {
       const st = h('div', {class:'arcprog'}), bar = h('progress', {max:1, value:0, style:'width:100%'}), F = [], bad = [];
-      body.replaceChildren(st, bar, h('div', {class:'hint', text:'KVKK: PDF yalnızca bu bilgisayarda, tarayıcının içinde okunur; hiçbir sunucuya gönderilmez. Taranmış sayfalarda OCR sayfa başına yaklaşık 5–20 saniye sürer.'}));
+      body.replaceChildren(st, bar, h('div', {class:'hint', text:'KVKK: PDF yalnızca bu bilgisayarda, tarayıcının içinde okunur; hiçbir sunucuya gönderilmez. Her sayfa OCR’dan geçer; uzun belgelerde birkaç dakika sürebilir.'}));
       foot.replaceChildren(h('span', {class:'sp'}), h('button', {type:'button', class:'btn', text:'Vazgeç', onclick:() => api.close()}));
       for(let i = 0; i < files.length && !stop; i++){ st.textContent = files[i].name+' açılıyor…';
         try{ const f = await pdfRead(files[i], force, (n, N, t) => { st.textContent = (files.length > 1 ? 'Dosya '+(i + 1)+' / '+files.length+' · ' : '')+files[i].name+' — sayfa '+n+' / '+N+': '+t; bar.value = (i + (n - 1) / N) / files.length; }, () => stop); if(f){ f.url = urls[i]; F.push(pdfAnalyze(p, f)); } }
@@ -12578,7 +12660,7 @@ function openPatPdf(p, files){
       if(!stop) show(F, bad);
     };
     const show = (F, bad) => {
-      const L = h('div', {class:'ppl'}), fr = h('iframe', {class:'ppf', title:'PDF', src:F.length ? F[0].url : 'about:blank'}); fitPct(api.box, 0.97, 0.94); body.replaceChildren(h('div', {class:'ppg'}, F.length ? fr : null, L));
+      const L = h('div', {class:'ppl'}), fr = h('iframe', {class:'ppf', title:'PDF', src:F.length ? F[0].url : 'about:blank'}); fitPct(api.box, 0.97, 0.94); body.replaceChildren(h('div', {class:'ppg'}, F.length && !paste ? fr : null, L));
       const ok = h('button', {type:'button', class:'btn pri', text:'Hastaya işle ve kaydet', onclick:async () => { ok.disabled = true; try{ const R = await pdfApply(p, F); api.close(); S.pid = p.id; renderAll(); pdfDone(p, R); }catch(e){ console.error(e); ok.disabled = false; alert('İşlenemedi: '+(e.message || e)); } }});
       const gate = () => { ok.disabled = !F.length || F.some(f => f.why && !f.okId); };
       const cbx = (on, fn) => { const c = h('input', {type:'checkbox'}); c.checked = !!on; c.addEventListener('change', () => fn(c.checked)); return c; };
@@ -12587,9 +12669,11 @@ function openPatPdf(p, files){
       F.forEach(f => {
         const s = h('section', {class:'ppd'}); L.append(s);
         s.append(h('h4', null, '📄 '+f.name, F.length > 1 ? h('button', {type:'button', class:'linkbtn', text:'solda göster', onclick:() => { fr.src = f.url; }}) : null),
-          h('div', {class:'hint', text:f.pages.length+' sayfa · '+(f.nO ? f.nO+' sayfa OCR ile okundu'+(f.nO < f.pages.length ? ', diğerleri PDF metninden' : '') : 'sayılar PDF’in kendi metninden okundu (OCR gerekmedi)')}));
-        if(f.why) s.append(h('div', {class:'ppw'}, h('b', {text:'⚠ '+f.why}), h('div', {text:'Belgede okunan: '+([f.id.ad, f.id.no].filter(Boolean).join(' · ') || '—')+'  |  Seçili hasta: '+([p.ad, p.barkod].filter(hasData).join(' · ') || '—')}), h('label', null, cbx(false, v => { f.okId = v; gate(); }), ' Bu belge seçili hastaya ait, yine de işle')));
+          f.paste ? '' : h('div', {class:'hint', text:f.pages.length+' sayfa · '+'tümü OCR ile okundu'+(f.nO < f.pages.length ? ' · '+(f.pages.length - f.nO)+' sayfada PDF’in kendi metniyle karşılaştırıldı: '+f.oc.ok+' değer aynı'+(f.oc.dif ? ', '+f.oc.dif+' farklı' : '')+(f.oc.no ? ', '+f.oc.no+' değer OCR’da bulunamadı (PDF metninden alındı)' : '') : '')}));
+        if(f.why) s.append(h('div', {class:'ppw'}, h('b', {text:'⚠ '+f.why}), h('div', {text:'Belgede okunan: '+([f.id.ad, f.id.no].filter(Boolean).join(' · ') || '—')+'  |  Seçili hasta: '+([p.ad, p.barkod].filter(hasData).join(' · ') || '—')}), h('label', null, cbx(f.okId, v => { f.okId = v; gate(); }), ' Bu belge seçili hastaya ait, yine de işle'),
+          f.other ? h('button', {type:'button', class:'btn sm pri', text:'Yatak '+(f.other.yatak || '—')+' — '+(f.other.ad || '(isimsiz)')+' hastasına işle', onclick:() => { api.close(); openPatPdf(f.other, paste ? files : [f.file]); }}) : null));
         else s.append(h('div', {class:'hint', text:f.id.ad || f.id.no ? '✓ Belgedeki kimlik: '+[f.id.ad, f.id.no].filter(Boolean).join(' · ') : 'Belgede hasta kimliği okunamadı; seçili hastaya işlenecek.'}));
+        if(!f.why && !p.anon){ const e = [!hasData(p.ad) && f.id.ad ? 'ad' : '', !idOK(p.barkod) && f.id.no ? 'protokol no' : ''].filter(Boolean); if(e.length) s.append(h('div', {class:'hint', text:'🪪 Hastada boş olan '+e.join(' ve ')+' belgeden doldurulacak.'})); }
         /* tahliller */
         const ds = [...new Set(f.labs.map(x => x.date))].sort().reverse(); let any = false;
         for(const d of ds){ any = true; const I = f.labs.filter(x => x.date === d), tb = h('tbody'), di = h('input', {type:'date', value:d, max:f.lim}), cs = [];
@@ -12597,14 +12681,14 @@ function openPatPdf(p, files){
           const draw = () => { tb.textContent = ''; cs.length = 0; for(const x of I){ const c = cbx(x.on, v => { x.on = v; }), v = h('input', {type:'text', class:'ppv', value:String(x.v).replace('.', ',')}); cs.push(c);
               v.addEventListener('input', () => { const n = v.value.trim().replace(',', '.'); if(isNaN(num(x.v))) x.v = n; else if(/^-?\d+(?:\.\d+)?$/.test(n)){ x.v = n; x.all = []; delete x.out; } else return; if(!c.checked){ c.checked = x.on = true; } });
               v.addEventListener('blur', () => { v.value = String(x.v).replace('.', ','); });
-              tb.append(h('tr', {class:x.dif || x.low || x.out ? 'chk' : ''}, h('td', null, c), h('td', {text:x.ad}), h('td', null, v, x.all.length > 1 ? h('div', {class:'hint', text:'gün içi: '+x.all.map(n => String(n).replace('.', ',')).join(' · ')}) : null), h('td', null, x.k === 'crp' ? h('span', {class:'hint', text:'alan birimi mg/dL · '}) : x.u ? h('span', {class:'hint', text:x.u+' · '}) : null, x.dif ? h('b', {class:'bad', text:'kayıtta '+String(x.cur).replace('.', ',')+' — farklı '}) : null, x.out ? h('b', {class:'warn', text:'⚠ olağan aralık dışında, doğrusunu yazın '}) : x.low ? h('b', {class:'warn', text:'⚠ net okunamadı, kontrol edin '}) : null, h('span', {class:'hint', text:x.line.slice(0, 110)})))); } };
+              tb.append(h('tr', {class:x.dif || x.low || x.out || x.ov !== undefined ? 'chk' : ''}, h('td', null, c), h('td', {text:x.ad}), h('td', null, v, x.all.length > 1 ? h('div', {class:'hint', text:'gün içi: '+x.all.map(n => String(n).replace('.', ',')).join(' · ')}) : null), h('td', null, x.k === 'crp' ? h('span', {class:'hint', text:'alan birimi mg/dL · '}) : x.u ? h('span', {class:'hint', text:x.u+' · '}) : null, x.dif ? h('b', {class:'bad', text:'kayıtta '+String(x.cur).replace('.', ',')+' — farklı '}) : null, x.ov !== undefined ? h('b', {class:'warn', text:'⚠ OCR '+String(x.ov).replace('.', ',')+' okudu, PDF metni '+String(x.tv || x.v).replace('.', ',')+(x.oDec ? ' (yalnız virgül farkı) ' : ' ')}) : null, x.out ? h('b', {class:'warn', text:'⚠ olağan aralık dışında, doğrusunu yazın '}) : x.low ? h('b', {class:'warn', text:'⚠ net okunamadı, kontrol edin '}) : null, h('span', {class:'hint', text:x.line.slice(0, 110)})))); } };
           draw(); const all = cbx(true, v => { I.forEach((x, i) => { x.on = v && !x.out; cs[i].checked = x.on; }); });
           const det = h('details', null, h('summary', null, 'Tahliller — '+trDate(d)+' ('+I.length+' değer)', d > f.lim ? ' ⚠ gelecek tarih' : f.lo && d < f.lo ? ' · yatıştan önce, seçili değil' : '', !f.dated && f.dSrc !== 'belgeden okundu' ? ' · '+f.dSrc : ''),
             h('div', {class:'ppdt'}, h('label', null, all, ' tümü'), h('label', null, 'Tarih ', di)), h('table', {class:'ppt'}, tb)); det.open = ds.length <= 3 || d === ds[0]; s.append(det); }
         for(const d in (f.gasBy || {})) if(f.gasBy[d].length) s.append(h('div', {class:'hint', text:'🩸 '+trDate(d || S.date)+': '+f.gasBy[d].length+' kan gazı ölçümü (tahlillerle birlikte işlenir)'}));
         const sm = (a, t) => a.slice(0, 6).map(t).join('; ')+(a.length > 6 ? ' …' : ''), dd = x => x.date ? trDate(x.date).slice(0, 5)+' ' : '';
         if(f.ord.length){ s.append(h('h5', {text:'Order'})); if(f.nO) s.append(h('div', {class:'hint', text:'OCR ile okunan order’lar kendiliğinden seçilmez; ilaç ve dozu PDF’ten doğrulayıp işaretleyin.'}));
-          for(const b of f.ord) if(b.date <= f.lim) s.append(row(f.oSel.has(b.date), v => v ? f.oSel.add(b.date) : f.oSel.delete(b.date), trDate(b.date)+': ', b.rows.map(r => { const o = eordItem(r); return o.ad+' '+o.doz; }).join(' · '))); }
+          for(const b of f.ord) if(b.date <= f.lim) s.append(row(f.oSel.has(b.date), v => v ? f.oSel.add(b.date) : f.oSel.delete(b.date), trDate(b.date)+': ', b.rows.map(r => { const o = eordItem(r); return o.ad+' '+o.doz+(r.ov ? ' ⚠ OCR: '+r.ov : ''); }).join(' · '))); }
         if(f.ords.length){ s.append(h('h5', {text:'Tedavi planı — '+trDate(S.date)+' order’ına'}), h('div', {class:'hint', text:'Doz okunmaz; eklenen ilaçlara dozu order’da siz girin.'})); for(const o of f.ords) s.append(row(false, v => { o.on = v; }, o.ad, o.yol ? ' · '+o.yol : '', o.src)); }
         const K = [['kon','Konsültasyon', f.kon, x => dd(x)+x.brans], ['gor','Görüntüleme raporu', f.gor, x => dd(x)+x.tur], ['kul','Kültür', f.kul, x => (x.tar ? trDate(x.tar).slice(0, 5)+' ' : '')+(x.yer || '')], ['ksy','Klinik seyir', f.ksy, x => dd(x)+String(x.m).replace(/\s+/g, ' ').slice(0, 60)]].filter(x => x[2].length);
         if(K.length) s.append(h('h5', {text:'Raporlar ve notlar'})); for(const [k, l, a, t] of K) s.append(row(true, v => { f.sel[k] = v; }, l+' ('+a.length+'): ', sm(a, t)));
@@ -12614,17 +12698,18 @@ function openPatPdf(p, files){
         if(!any && !f.ord.length && !f.ords.length && !K.length && !ak.length) s.append(h('div', {class:'banner', text:'Bu belgede alanlara aktarılabilecek bilgi tanınmadı. PDF ve okunan metin yine de hastanın kaydına eklenir.'}));
         s.append(h('details', null, h('summary', {text:'Okunan metnin tamamı'}), h('pre', {class:'pptx', text:f.text || '(boş)'})));
       });
-      foot.replaceChildren(...[F.some(f => f.nO < f.pages.length) ? h('button', {type:'button', class:'btn', title:'PDF’in içindeki metin yanlış ya da eksikse tüm sayfaları görüntüden yeniden okur', text:'Tüm sayfaları OCR ile yeniden oku', onclick:() => read(true)}) : null, h('span', {class:'sp'}),
+      foot.replaceChildren(...[!paste && F.some(f => f.nO < f.pages.length) ? h('button', {type:'button', class:'btn', title:'PDF’in içindeki metin yanlış ya da eksikse değerler PDF metni yerine OCR sonucundan alınır', text:'Değerleri OCR sonucundan al', onclick:() => read(true)}) : null, h('span', {class:'sp'}),
         h('button', {type:'button', class:'btn', text:'Vazgeç', onclick:() => api.close()}), ok].filter(Boolean)); gate();
     };
-    read(false);
+    if(paste){ const t = files[0].txt; show([pdfAnalyze(p, {name:'Yapıştırılan metin', paste:true, okId:files[0].okId, pages:[{n:1, text:t, ocr:false, low:new Set()}], blocks:[], text:t, nO:0})], []); }
+    else read(false);
   });
 }
 async function pdfApply(p, F){
-  const T = {lab:0, days:new Set(), ord:0, kon:0, gor:0, kul:0, ksy:0, an:0, dx:[], file:0, bad:[]}, dx0 = new Set(dxOf(p)), before = new Set(daysOf(p.id).map(r => r.key));
+  const T = {lab:0, days:new Set(), ord:0, kon:0, gor:0, kul:0, ksy:0, an:0, dx:[], id:[], paste:F.every(f => f.paste), file:0, bad:[]}, dx0 = new Set(dxOf(p)), before = new Set(daysOf(p.id).map(r => r.key));
   const base = S.days.get(dkey(p.id, S.date)) || newDay(p.id, S.date);
   const day = d => S.days.get(dkey(p.id, d)) || (p.yatis && d < p.yatis ? bareDay(p.id, d) : newDay(p.id, d));
-  for(const f of F){ if(f.why && !f.okId) continue;
+  for(const f of F){ if(f.why && !f.okId) continue; if(f.why) idAccept(p, f.id);
     const fn = p.anon ? anTextFn(anTokens([{ad:f.id.ad}, p])) : null, raw = fn ? fn(f.text) : f.text, inW = d => d <= f.lim && !(f.lo && d < f.lo), n0 = [T.lab, T.ord, T.kon, T.gor, T.kul, T.ksy, T.an];
     if(fn) for(const x of [f.LB, f.gor, f.kon, f.kul, f.ksy, f.an]) if(x) anWalk(x, fn, null, null);
     /* tahliller: seçilen ve düzeltilen değerler */
@@ -12649,9 +12734,10 @@ async function pdfApply(p, F){
     if(f.sel.ksy) for(const k of f.ksy) if(inW(k.date)) T.ksy += ksyPut(p, k);
     const A = p._anamA || (p._anamA = {}); for(const k of f.aSel){ p[k] = f.an[k]; A[k] = f.an[k]; T.an++; }
     kgrImport(p, raw);
-    if(!p.anon && !f.why){ if(!hasData(p.ad) && f.id.ad) p.ad = f.id.ad; if(!idOK(p.barkod) && f.id.no && !idErr(f.id.no, p.id)) p.barkod = f.id.no; }
+    if(!f.why) T.id.push(...idFill(p, f.id));
     /* PDF’in kendisi bu bilgisayarda, okunan metin hasta kaydında saklanır */
     const nm = ['tahlil','order','konsültasyon','görüntüleme','kültür','klinik seyir','anamnez'], n1 = [T.lab, T.ord, T.kon, T.gor, T.kul, T.ksy, T.an], oz = nm.map((l, i) => n1[i] > n0[i] ? (n1[i] - n0[i])+' '+l : '').filter(Boolean).join(' · ');
+    if(f.paste){ const l = base.data.lab || (base.data.lab = {}); l._raw = raw; carLog(base, 'pdf', 'Yapıştırılan metin: '+(oz || 'aktarılacak bilgi bulunamadı')); continue; }
     const it = {fid:'p'+uid(), name:fn ? fn(f.name) : f.name, at:new Date().toISOString(), trh:f.dated ? '' : f.date, nP:f.pages.length, nO:f.nO, oz, txt:raw.slice(0, 60000)};
     /* aynı PDF yeniden yüklendiyse listede tek kayıt kalır */
     for(const o of (Array.isArray(p.pdfs) ? p.pdfs.slice() : [])) if(o.name === it.name && o.txt === it.txt){ p.pdfs.splice(p.pdfs.indexOf(o), 1); FDB.del(o.fid).catch(() => {}); }
@@ -12663,11 +12749,12 @@ async function pdfApply(p, F){
 }
 function pdfDone(p, T){
   const L = [[T.lab, 'tahlil değeri ('+[...T.days].sort().map(d => trDate(d).slice(0, 5)).slice(0, 12).join(', ')+')'], [T.ord, 'order satırı'], [T.kon, 'konsültasyon'], [T.gor, 'görüntüleme raporu'], [T.kul, 'kültür'], [T.ksy, 'klinik seyir notu'], [T.an, 'anamnez alanı']].filter(x => x[0]);
-  simpleModal('✓ PDF hastaya işlendi', 'Yatak '+(p.yatak || '—')+' — '+(p.ad || '(isimsiz)'), h('div', null,
+  simpleModal(T.paste ? '✓ Metin hastaya işlendi' : '✓ PDF hastaya işlendi', 'Yatak '+(p.yatak || '—')+' — '+(p.ad || '(isimsiz)'), h('div', null,
     L.length ? h('ul', {class:'nucl'}, L.map(([n, t]) => h('li', null, h('b', {text:String(n)}), ' '+t))) : h('p', {text:'Alanlara aktarılan bilgi yok; belge ve metni hastanın kaydına eklendi.'}),
+    T.id.length ? h('p', null, h('b', {text:'🪪 Belgeden doldurulan: '}), T.id.join(' · ')) : null,
     T.dx.length ? h('p', null, h('b', {text:'Metinlerden eklenen tanılar: '}), T.dx.join(', '), h('span', {class:'hint', text:'  (Tanılar bölümünden kaldırılabilir)'})) : null,
     T.bad.length ? h('div', {class:'banner', text:'⚠ PDF dosyası saklanamadı (tarayıcı alanı dolu olabilir): '+T.bad.join(', ')+'. Okunan veriler kaydedildi.'}) : null,
-    h('div', {class:'hint', text:'PDF, hasta kartındaki “📎 PDF’ler” düğmesinden açılır. PDF dosyası yalnız bu bilgisayarda durur; okunan metin ve değerler JSON dışa aktarmaya girer. İşlemi ↶ Geri al ile geri alabilirsiniz.'})));
+    h('div', {class:'hint', text:T.paste ? 'İşlemi ↶ Geri al ile geri alabilirsiniz.' : 'PDF, hasta kartındaki “📎 PDF’ler” düğmesinden açılır. PDF dosyası yalnız bu bilgisayarda durur; okunan metin ve değerler JSON dışa aktarmaya girer. İşlemi ↶ Geri al ile geri alabilirsiniz.'})));
 }
 function openPatPdfs(p){
   openModal(api => {
