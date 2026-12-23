@@ -765,8 +765,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '18.3';
+const VER = '18.4';
 const VERSIONS = [
+  ['18.4', '23.12.2026', ['Otomatik tanı: “izlenmedi / saptanmadı / öyküsü yok” gibi olumsuz ifadeler (virgüllü ve “ve” ile sayılanlar dahil), profilaksi, aşı ve soygeçmiş bilgisi artık tanı eklemez; “suisidal düşünce yok” ilaç zehirlenmesi sayılmaz. Büyük harfle yazılmış tanılar (PNÖMONİ, SEPSİS, HİPERTANSİYON) tanınır', 'e-Dosya’daki hasta durumu puanları (Septik Şok 1, Ventilator İlişkili Pnömoni 2 …) tanı ya da klinik not sayılmaz', 'Order: başlık listenin üstünde, altında ya da ortasında olsa da bütün satırlar okunur; dekstroz / izotonik torbasının çözeltisi ve hacmi yazılır; kan ürünü ilaç listesine değil nota gider; potasyum klorür yolu IV infüzyon olarak yazılır', 'Tahlil: büyük harfli adlar (KREATİNİN, ALBÜMİN), sayısız seroloji (HBsAg: Negatif), kan gazı saati ve klorürü okunur', 'Yapıştırılan metindeki kültür sonucu Kültür bölümüne işlenir; kontaminasyon üreme sayılmaz. Görüntüleme raporu içindeki cümle yeni rapor başlığı sanılmaz; grafiler ayrı rapor olur']],
   ['18.3', '23.12.2026', ['Yapıştırılan metin ve yüklenen PDF’teki hasta adı ile protokol numarası: hastada boşsa belgeden doldurulur, doluysa karşılaştırılır; uyuşmazsa yanlış hasta olup olmadığı sorulur, başka yataktaki hastaya aitse o hastaya işleme seçeneği çıkar', 'Tahlil ile order’ı birlikte içeren metin Laboratuvar ya da Nucleus order kutusuna yapıştırılınca tamamı kontrol penceresinde gösterilir ve birlikte işlenir', 'Düzeltme: sayfa sonunda bölünen kan gazı değeri (HCO₃) ve order listesi doğru okunur; sonraki sayfaya kalan ilaçlar kesilmiş sayılmaz', 'Yüklenen her PDF’in tüm sayfaları OCR’dan geçer; PDF’in kendi metni varsa OCR sonucuyla karşılaştırılır ve farklar gösterilir. e-Dosya, Nucleus order ve Çarşaf PDF düğmeleri de aynı kontrol penceresini açar; arşive toplu yüklemede taranmış sayfalar OCR ile okunur', 'Durum formundaki “Ventilatör ilişkili pnömoni” gibi başlıklar tanı olarak eklenmez']],
   ['18.2', '23.12.2026', ['Order: her ilaç ve direktifin “Durum · açıklama” sütununda nasıl eklendiği yazar — elle (hangi pencereden / paketten), otomatik (hangi değer nedeniyle), otomatik öneri olup onayla, belgeden (e-Dosya, HBYS metni, fotoğraf) ya da Transfüzyon kaydından; üzerine gelince ekleme tarihi ve saati görünür', 'Bilgi sonraki günlere ilaçla birlikte taşınır; “Lab takibi” satırında her tahlil grubunun kaynağı ayrı yazılır. Önceki sürümlerde kaydedilmiş ve izi bulunmayan satırlarda “Eklenme nedeni kayıtlı değil” yazar']],
   ['18.1', '23.12.2026', ['Order: ilaç adından sonra parantez içinde etken maddesi yazılır (order listesi, kesilen ilaçlar, eski order, order matrisi ve hazır tedavi paketleri); HBYS’den aktarılan marka adları da tanınır', 'Adı zaten etken madde olan ilaçlarda yinelenmez; listede olmayan markalarda parantez gösterilmez. Kayıtlı ilaç adları değişmez']],
@@ -3731,6 +3732,11 @@ async function printDevir(){
 
 /* ---------- yapıştırılan tahlil metnini parametrelere dağıt ---------- */
 const B_ = '(?:^|[^A-Za-zÇĞİÖŞÜçğıöşü0-9])', E_ = '(?![A-Za-zÇĞİÖŞÜçğıöşü0-9#])';
+/* düzenli ifadede i / ı harflerini büyük harfli yazıma (İ, I) açar: “KREATİNİN”, “ALBÜMİN” de tanınsın */
+const trRe = src => { let o = '', c = false; for(let i = 0; i < src.length; i++){ const x = src[i];
+  if(x === '\\'){ o += x+(src[++i] || ''); continue; }
+  if(x === '[') c = true; else if(x === ']') c = false;
+  o += x === 'i' ? (c ? 'iİ' : '[iİ]') : x === 'ı' ? (c ? 'ıI' : '[ıI]') : x; } return o; };
 const LABMAP = [
   // [hedef bölüm, alan, ad, desen, dönüştürücü]
   ['lab','dbil','D. bilirubin','dire?kt\\.?\\s*bil(?:irubin)?|d\\.\\s*bil|dbil|bilirubin[,\\s]*dire?kt'],
@@ -3941,7 +3947,7 @@ const LABMAP = [
   ['afr','fer','Ferritin','ferritin'],
   ['trf','plt','PLT','plt|trombosit(?!\\s*s[üu]sp)|platelets?'],
   ['trf','inr','INR','(?:pt-?)?inr']
-].map(([src,k,ad,pat,cv]) => ({src, k, ad, cv, pat, endRe:new RegExp('(?:^|[\\s/])(?:'+pat+')\\.?$', 'iu'), re:new RegExp(B_+'('+pat+')'+E_+'\\.?', 'iu')}));
+].map(([src,k,ad,pat,cv]) => ({src, k, ad, cv, pat, endRe:new RegExp('(?:^|[\\s/])(?:'+trRe(pat)+')\\.?$', 'iu'), re:new RegExp(B_+'('+trRe(pat)+')'+E_+'\\.?', 'iu')}));
 const firstNum = seg => { const t = seg.replace(/\([^)]{0,30}\)|\[[^\]]{0,30}\]/g, ' '); const m = t.match(/^([^\d]{0,28}?)([<>≤≥]?)\s*(\d+(?:[.,]\d+)?)/); if(!m || /[A-Za-zÇĞİÖŞÜçğıöşü]{4,}/.test(m[1].replace(/\b(?:sonuç|result|değer|value)\b/gi,''))) return null; return [m[0], m[2], m[3]]; };
 function parseLabText(txt){
   const out = {}, lines = String(txt||'').replace(/\r/g,'').split('\n');
@@ -3970,7 +3976,7 @@ function parseLabText(txt){
       const lim = j+1 < keep.length ? keep[j+1].st : line.length;
       let seg = line.slice(x.en, lim), mm = firstNum(seg);
       if(!mm && j === keep.length-1 && i+1 < lines.length){ mm = lines[i+1].match(/^\s*([<>]?)\s*(\d+(?:[.,]\d+)?)/); }
-      if(!mm) return;
+      if(!mm){ const st = SERK.has(x.m.k) ? serSt(seg.slice(0, 30)) : ''; if(st && !out[x.m.src+'.'+x.m.k+'_s']) out[x.m.src+'.'+x.m.k+'_s'] = {src:x.m.src, k:x.m.k+'_s', ad:x.m.ad+' sonucu', v:st}; return; }
       const vs = mm.length === 4 ? mm[3] : mm[2], op = mm.length === 4 ? mm[2] : mm[1];
       let v = pnumK(vs, x.m.k); if(isNaN(v)) return;
       v = labConv(x.m.k, v, (seg.slice(seg.indexOf(vs)+vs.length).match(/^\s*([^\s,]+)/)||[])[1]);
@@ -4105,18 +4111,34 @@ function pageFix(txt){
     const mid = L.slice(i + 1, j + 1); L.splice(t + 1, j - t, ...mid, ...(head ? [head] : [])); }
   return L.join('\n');
 }
+/* e-Dosya “hasta durumu” satırları (Septik Şok 1, Sepsis Durumu 2, Ventilator İlişkili Pnömoni 2 …): puanlama formudur; tanı, işlem ya da tahlil sayılmaz.
+   Satırlar aynı uzunlukta boşlukla değiştirilir (konumlar kaymasın). */
+const DURUM_L = /^\s*(?:septik\s*[şs]ok|sepsis\s*durumu|vent[iı]lat[öo]r\s*durumu|hasta\s*genel\s*durumu|diyaliz\s*cihaz[ıi]na\s*ba[ğg]l[ıi]l[ıi]k\s*durumu|enfekte\s*olma\s*durum\s*bilgisi|hemodiyaliz\s*[iı]htiyac[ıi]|ak[ıi]\s*durumu|alkaloz\s*durumu|ards\s*geli[şs]me\s*durumu|asidoz\s*durumu|ecmo\s*[iı]htiyac[ıi]|beslenme\s*bilgisi|vent[iı]lat[öo]r\s*[iı]li[şs]kili\s*pn[öo]moni)\s*:?\s*\d{0,2}\s*$/i;
+const trFold = t => String(t).replace(/[İıI]/g, 'i');
+function durumStrip(t){
+  const L = String(t || '').split('\n'), F = L.map(trFold), hit = F.map(l => DURUM_L.test(l)), num = i => i >= 0 && i < L.length && /^\s*\d{1,3}(?:\s+\d{1,3})?\s*$/.test(L[i]);
+  if(F.filter((l, i) => hit[i] && /durum|bilgisi|htiyac/i.test(l)).length < 2) return String(t || '');
+  return L.map((l, i) => { const near = num(i-1) || num(i+1) || hit[i-1] || hit[i+1] || /\d\s*$/.test(l); if(hit[i] && near) return ' '.repeat(l.length);
+    return num(i) && (hit[i-1] || hit[i+1]) ? ' '.repeat(l.length) : l; }).join('\n');
+}
 function parseStructured(txt){
-  const lines = pageFix(txt).split('\n'), chunks = [];
-  let cur = {date:null, text:''};
-  for(const l of lines){ const d = dateOfLine(l); if(d){ chunks.push(cur); cur = {date:d, text:''}; continue; } cur.text += ' '+l; }
+  const lines = durumStrip(pageFix(txt)).split('\n'), chunks = [];
+  let cur = {date:null, text:'', tm:[]};
+  lines.forEach((l, i) => { const d = dateOfLine(l); if(d){ chunks.push(cur); cur = {date:d, text:'', tm:[]}; return; }
+    /* sol sütundaki saat / bölüm adı ve sayfa numarası, değerin ortasına düşebilir (“HCO3-: ⏎ 08:43 Kan Gazı ⏎ 4 1 ⏎ 23,6”) — değer sanılmasın */
+    const t = l.match(/^\s*(\d{1,2}:\d{2})\s*([A-Za-zÇĞİÖŞÜçğıöşü][^:,\d]{0,38})?\s*$/); if(t){ cur.tm.push({at:cur.text.length, t:t[1].padStart(5, '0'), gas:/^Kan Gaz/i.test(t[2] || '')}); return; }
+    if(/^\s*\d{1,3}\s+\d{1,3}\s*$/.test(l) || (/^\s*\d{1,3}\s*$/.test(l) && (!/:\s*$/.test(cur.text) || /^\s*-?\d/.test(lines[i+1] || '')))) return;
+    cur.text += ' '+l; });
   chunks.push(cur);
   const byDate = {}, gasBy = {}, extBy = {}; let n = 0, venPo2 = 0;
   const GMAP = {ph:/^ph$/i, pco2:/^pco2$/i, po2:/^po2$/i, hco3:/^hco3-?$/i, be:/^be(?:ecf|b)?$/i, lak:/^(?:laktat|lac|lactate)$/i, so2:/^so2%?$/i, thb:/^(?:thb|ctHb)$/i, cohb:/^(?:cohb|fcohb)$/i, methb:/^(?:methb|fmethb)$/i, kgna:/^(?:na\+?|cna\+?)$/i, kgk:/^(?:k\+?|ck\+?)$/i, kgcl:/^(?:c[li]-?|ccl-?)$/i, kgca:/^(?:ca\+\+|ca2\+|cca\+\+|ica)$/i, kgglu:/^(?:glu|cglu|glukoz)$/i};
   for(const c of chunks){
+    const gT = c.tm.filter(x => x.gas), gN = (c.text.match(/BEecf/g) || []).length; let gi = 0;
     const gre = /BEecf[\s\S]*?tB[İI]L[^:]{0,40}:\s*(?:--|[-\d.,]+)\s*(?:µmol\/L)?/g; let gm;
     while((gm = gre.exec(c.text))){
       const blk = gm[0], after = c.text.slice(gm.index + blk.length, gm.index + blk.length + 24), before = c.text.slice(Math.max(0, gm.index - 24), gm.index);
-      const tm = (after.match(/^\s*(\d{1,2}:\d{2})\s+Kan Gaz/) || before.match(/(\d{1,2}:\d{2})\s+Kan Gaz[ıi]\s*$/) || [])[1] || '';
+      const g0 = gm.index, g1 = g0 + blk.length, near = gT.length === gN ? gT[gi] : gT.find(x => x.at > g0 && x.at <= g1 + 24) || gT.find(x => x.at <= g0 && x.at >= g0 - 24); gi++;
+      const tm = (near && near.t) || (after.match(/^\s*(\d{1,2}:\d{2})\s+Kan Gaz/) || before.match(/(\d{1,2}:\d{2})\s+Kan Gaz[ıi]\s*$/) || [])[1] || '';
       const row = {tarih:c.date || '', saat:tm ? tm.padStart(5,'0') : '', tur:/venöz|venoz/i.test(blk) ? 'Venöz' : /arter/i.test(blk) ? 'Arteriyel' : '', imp:1};
       let er; const ER = new RegExp(ENTRY_RE.source, 'g');
       while((er = ER.exec(blk))){ const nm = er[1].replace(/\([^)]*\)/g,' ').replace(/\s+/g,' ').trim().split(' ').pop();
@@ -4126,7 +4148,8 @@ function parseStructured(txt){
     const out = byDate[c.date||''] = byDate[c.date||''] || {};
     let r; ENTRY_RE.lastIndex = 0;
     while((r = ENTRY_RE.exec(c.text))){
-      const hit = matchName(r[1]);
+      let hit = matchName(r[1]);
+      if(!hit && /(?:^|\s)CI-\s*\(/.test(r[1]) && /kan gaz/i.test(r[1])) hit = {m:LABMAP.find(x => x.k === 'cl'), gas:true, ven:/ven[öo]z/i.test(r[1])};   // e-Dosya kan gazı klorunu “CI-” (büyük i) yazıyor
       if(!hit){
         if(/(?:^|\s)\d{1,2}$/.test(r[1]) && /^\d{2}$/.test(r[3]) && /\d:\d/.test(r[0])) continue;   /* bölüm saati (“01:23 ELİSA Serum”) */
         if(/kan gaz|ven[öo]z|arteriyel/i.test(r[1]) || /hpf|sg$/i.test(r[4])) continue;
@@ -4155,6 +4178,9 @@ function parseStructured(txt){
       if(SERK.has(m.k)){ const st = serSt((r[4]||'')+' '+c.text.slice(r.index + r[0].length, r.index + r[0].length + 24)); if(st) out[key+'_s'] = {src:m.src, k:m.k+'_s', ad:m.ad+' sonucu', v:st, n:1, all:[]}; }
       n++;
     }
+    /* sayısı olmayan seroloji: “HBsAg: Negatif” */
+    for(const q of c.text.matchAll(/([A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü0-9\-.\s()\/]{1,60}?)\s*:\s*((?:non-?\s*)?(?:reaktif|reactive)|negatif|negative|pozitif|positive|s[ıi]n[ıi]rda)(?![A-Za-zÇĞİÖŞÜçğıöşü])/gi)){
+      const hit = matchName(q[1]); if(!hit || !SERK.has(hit.m.k)) continue; const key = hit.m.src+'.'+hit.m.k+'_s'; if(!out[key]){ out[key] = {src:hit.m.src, k:hit.m.k+'_s', ad:hit.m.ad+' sonucu', v:serSt(q[2]), n:1, all:[]}; n++; } }
     { const pc = pcrParse(c.text); for(const k in pc){ out['lab.pcr_'+k] = {src:'lab', k:'pcr_'+k, ad:'PCR '+PCR.find(x => x[0] === k)[1], v:pc[k], n:1, all:[]}; n++; } }
   }
   for(const d in byDate) if(!Object.keys(byDate[d]).length) delete byDate[d];
@@ -4167,6 +4193,8 @@ const KONS_IST = /İsteyen\s*:\s*(.+?)\s+-\s+Karşılayan\s*:\s*(.+?)\s*$/i;
 const KONS_REQ = /^\s*İstek\s+Notu\s*:/i, KONS_ACC = /^\s*Karşılama\s+Notu\s*:/i;
 const KONS_JUNK = l => /^\s*\d{1,2}:\d{2}\s*$/.test(l) || /^\s*(?:Uzm\.|Op\.|Doç\.|Prof\.|Dr\.|Arş\.|Asist|Ebe|Hemşire)/i.test(l) || KONS_IST.test(l) || /^\s*\d{1,3}(?:\s+\d{1,3})?\s*$/.test(l) || /^\s*[A-ZÇĞİÖŞÜ]{2,20}\s*$/.test(l);
 const KONS_STOP = l => !!dateOfLine(l) || /^\s*(?:İdrar\s*Tetkik|Hasta\s*Order\s*Bilgileri)\s*$/i.test(l) || KONS_REQ.test(l) || KONS_ACC.test(l) || KONS_IST.test(l) || /^\s*\d{1,2}:\d{2}\s*$/.test(l) || /^\s*(?:Uzm\.|Op\.|Doç\.|Prof\.)\s*Dr/i.test(l) || /\(Kan Gaz[ıi]\)\s*:|^\s*(?:Hemogram|Biyokimya|Kültür|Kan Gaz[ıi]|Hormon|Koagülasyon|Acil Testler)\s*$|Hasta Order Bilgileri|^\s*(?:\d{1,2}:\d{2}\s+)?Acil Testler\s*\(|\(AC[İI]L TEST\)\s*:/i.test(l);
+const CAPS_ONE = /^\s*[A-ZÇĞİÖŞÜ]{2,20}\s*$/, CAPS_HEAD = /^\s*(?:SONUÇ|BULGULAR|BULGU|ÖNERİ|ÖNERİLER|TANI|TEKNİK|YORUM|RAPOR|KARAR|PLAN|TEDAVİ)\s*$/;
+const nearDr = (L, j) => !CAPS_HEAD.test(L[j]) && [1,2,3].some(d => /^\s*(?:Uzm|Op|Doç|Prof|Dr|Arş|Asist)\b\.?/i.test(L[j-d] || ''));
 function parseKons(txt){
   const L = String(txt||'').replace(/\r/g,'').split('\n'), dl = []; let cur = null;
   L.forEach((l, i) => { const d = dateOfLine(l); if(d) cur = d; dl[i] = cur; });
@@ -4185,7 +4213,9 @@ function parseKons(txt){
     for(let i = 1; i < req.length; i++) if(!own[i].length && own[i-1].length >= 2) own[i].push(own[i-1].pop());
     req.forEach((r, i) => { if(own[i].length) map.set(own[i][0], r); });
   }
-  const grab = (from) => { const out = []; for(let j = from; j < L.length && out.join(' ').length < 5000; j++){ const l = L[j]; if(KONS_STOP(l)){ if(!out.length && !KONS_REQ.test(l) && !KONS_ACC.test(l) && j - from < 6 && (KONS_JUNK(l) || /^\s*(?:Uzm\.|Op\.|Doç\.|Prof\.)/i.test(l))) continue; break; } if(KONS_JUNK(l) || !l.trim()) continue; out.push(l.trim()); } return out.join(' ').replace(/\s{2,}/g,' ').replace(/\s*Acil Testler\s*\(.*$/i,'').trim(); };
+  /* tek sözcüklü büyük harf satır: hekim adının taşan soyadı ise atılır; “SONUÇ”, “ANTİKOAGÜLAN” gibi not içeriği korunur */
+  const junk = j => KONS_JUNK(L[j]) && !(CAPS_ONE.test(L[j]) && !nearDr(L, j));
+  const grab = (from) => { const out = []; for(let j = from; j < L.length && out.join(' ').length < 5000; j++){ const l = L[j]; if(KONS_STOP(l)){ if(!out.length && !KONS_REQ.test(l) && !KONS_ACC.test(l) && j - from < 6 && (junk(j) || /^\s*(?:Uzm\.|Op\.|Doç\.|Prof\.)/i.test(l))) continue; break; } if(junk(j) || !l.trim()) continue; out.push(l.trim()); } return out.join(' ').replace(/\s{2,}/g,' ').replace(/\s*Acil Testler\s*\(.*$/i,'').trim(); };
   const res = [];
   for(const s of ist){
     const r = map.has(s) ? map.get(s) : null;
@@ -4199,18 +4229,22 @@ function parseKons(txt){
 }
 /* ---------- e-Dosya görüntüleme raporları ---------- */
 const GOR_TIT = /^\s*((?:BT|MR|MRG|MRI|USG|US|Ultrasonografi|Doppler(?:\s*USG)?|Renkli\s*Doppler|Direkt\s*Grafi|Grafi|Röntgen|Akciğer\s*Grafisi|Ekokardiyografi|Anjiyografi|BT\s*Anjiyo\w*|MR\s*Anjiyo\w*|PET[\s-]*BT|Sintigrafi|Skopi)(?:\s*,\s*[^\n:]{2,60}|\s+[A-ZÇĞİÖŞÜa-zçğıöşü][^\n:]{2,60}))\s*$/i;
+/* rapor içindeki “BT öncesi kreatinin bakılması önerilir” gibi cümleler başlık değildir */
+const GOR_SENT = /[.;]\s*$|(?:^|\s)(?:öncesi|sonrası|sonucu|raporu|ile|için|göre|açısından|kontrolü|öneri\S*|izlen\S*|yapıl\S*|bakıl\S*|çekil\S*|değerlendir\S*|saptan\S*|planlan\S*|istendi|rica|uygun\S*|mevcut|normal|görül\S*)(?=\s|$)/i;
+function gorTitle(L, i){ const l = L[i] || '', m = l.match(GOR_TIT); if(m) return GOR_SENT.test(l) ? '' : m[1].replace(/\s+/g, ' ').trim();
+  const t = l.replace(/\s+/g, ' ').trim(), dr = x => /^\s*(?:Uzm|Op|Doç|Prof|Dr)\b\.?/i.test(x || ''), tm = x => /^\s*\d{1,2}:\d{2}\s*$/.test(x || '');
+  return IMG_HEAD(t) && !GOR_SENT.test(t) && (tm(L[i-1]) || tm(L[i+1]) || dr(L[i+1])) ? t : ''; }
 function parseGor(txt){
   const L = String(txt||'').replace(/\r/g,'').split('\n'), dl = []; let cur = null;
   L.forEach((l, i) => { const d = dateOfLine(l); if(d) cur = d; dl[i] = cur; });
   const res = [];
   for(let i = 0; i < L.length; i++){
-    const m = L[i].match(GOR_TIT); if(!m) continue;
-    const tit = m[1].replace(/\s+/g,' ').trim(); if(tit.length < 5) continue;
+    const tit = gorTitle(L, i); if(tit.length < 5) continue;
     const out = []; let j = i+1, started = false;
     for(; j < L.length && out.join(' ').length < 4000; j++){
       const l = L[j];
-      if(GOR_TIT.test(l) || KONS_REQ.test(l) || KONS_ACC.test(l) || KONS_IST.test(l) || dateOfLine(l) || /\(Kan Gaz[ıi]\)|^\s*(?:Hemogram|Biyokimya|Kültür|Kan Gaz[ıi]|Koagülasyon|İdrar Tetkik)\s*$/i.test(l)) break;
-      if(/^\s*\d{1,2}:\d{2}\s*$/.test(l) || /^\s*(?:Uzm\.|Op\.|Doç\.|Prof\.|Dr\.)/i.test(l) || /^\s*\d{1,3}(?:\s+\d{1,3})?\s*$/.test(l) || /^\s*[A-ZÇĞİÖŞÜ]{2,20}\s*$/.test(l)){ if(started && /^\s*\d{1,2}:\d{2}\s*$/.test(l) && !/^\s*\d/.test(L[j+1]||'') && !/^\s*(?:Uzm|Op|Doç|Prof|Dr)/i.test(L[j+1]||'') && out.length > 3) break; continue; }
+      if(gorTitle(L, j) || KONS_REQ.test(l) || KONS_ACC.test(l) || KONS_IST.test(l) || dateOfLine(l) || /\(Kan Gaz[ıi]\)|^\s*(?:Hemogram|Biyokimya|Kültür|Kan Gaz[ıi]|Koagülasyon|İdrar Tetkik)\s*$/i.test(l)) break;
+      if(/^\s*\d{1,2}:\d{2}\s*$/.test(l) || /^\s*(?:Uzm\.|Op\.|Doç\.|Prof\.|Dr\.)/i.test(l) || /^\s*\d{1,3}(?:\s+\d{1,3})?\s*$/.test(l) || (CAPS_ONE.test(l) && nearDr(L, j))){ if(started && /^\s*\d{1,2}:\d{2}\s*$/.test(l) && !/^\s*\d/.test(L[j+1]||'') && !/^\s*(?:Uzm|Op|Doç|Prof|Dr)/i.test(L[j+1]||'') && out.length > 3) break; continue; }
       if(!l.trim()) continue;
       out.push(l.trim()); started = true;
     }
@@ -4530,7 +4564,7 @@ const DXRE = [
   ['Alt GİS kanama', /alt\s*gis\s*kanama|hematokezya|rektal\s*kanama/i],
   ['Mallory-Weiss yırtığı', /mallory\s*-?\s*w[ea]i?ss?/i],
   ['Peptik ülser', /(?:peptik|mide|duoden(?:um|al)|özofag(?:us|eal)|gastrik|bulbus)\s*ülser/i],
-  ['Hipertansiyon', /hipertansiyon|(?:^|[\s,;:(])ht\s*\+|(?:bh|bilinen|öykü\w*)\s*[:;]?\s*(?:[a-zçğıöşü+\-]+\s*[,;]\s*){0,4}ht(?![a-zçğıöşü])(?!\s*-)|(?:^|[\s,;:(])ht\s*(?:hastası|tanılı|tanısı)/i],
+  ['Hipertansiyon', /(?<!pulmoner\s)(?<!portal\s)(?<!intrakraniyal\s)(?<!intraabdominal\s)hipertansiyon|(?:^|[\s,;:(])ht\s*(?:\+|\(\s*\+)|(?:^|[\s,;:(])(?:dm|kah|kbh|af|kky|koah|hl)\s*[,;+\/&]\s*ht(?![a-zçğıöşü])(?!\s*\(?\s*-)|(?:^|[\s,;:(])ht\s*[,;+\/&]\s*(?:dm|kah|kbh|af|kky|koah|hl)(?![a-zçğıöşü])|(?:bh|bilinen|öykü\w*|öz\s*geçmiş\w*)\s*[:;]?\s*(?:[a-zçğıöşü+\-]+\s*[,;]\s*){0,4}ht(?![a-zçğıöşü])(?!\s*-)|(?:^|[\s,;:(])ht\s*(?:hastası|tanılı|tanısı)/i],
   ['Akut pulmoner ödem', /pulmoner\s*ödem|akciğer\s*ödemi/i],
   ['Diyabetes mellitus', /diyabet(?!ik\s*ketoasidoz)|diabetes|(?:^|[\s,;:(])dm(?![a-zçğıöşü])(?!\s*-)/i],
   ['Benign prostat hiperplazisi', /(?:^|[\s,;:(])bph(?![a-z])(?!\s*-)|benign\s*prostat/i],
@@ -4544,13 +4578,13 @@ const DXRE = [
   ['Septik şok', /septik\s*şok/i],
   ['Sepsis', /(?:^|[^a-zçğıöşü])sepsis/i],
   ['Aspirasyon pnömonisi', /aspirasyon\s*pnömoni/i],
-  ['Ventilatör ilişkili pnömoni', /ventilatör\s*ilişkili\s*pnömoni|(?:^|[\s,;:(])vip(?![a-z])/i],
+  ['Ventilatör ilişkili pnömoni', /ventilat[öo]r\s*ilişkili\s*pn[öo]moni|(?:^|[\s,;:(])vip(?![a-z])/i],
   ['Hastane kökenli pnömoni', /hastane\s*kökenli\s*pnömoni|nozokomiyal\s*pnömoni/i],
-  ['Toplum kökenli pnömoni', /toplum\s*kökenli\s*pnömoni|(?<!aspirasyon\s)(?<!kökenli\s)pn[öo]moni(?!\s*değil)/i],
+  ['Toplum kökenli pnömoni', /toplum\s*kökenli\s*pnömoni|(?<!aspirasyon\s)(?<!kökenli\s)(?<!ilişkili\s)pn[öo]moni(?!\s*değil)/i],
   ['Hemorajik şok', /hemorajik\s*şok/i], ['Hipovolemik şok', /hipovolemik\s*şok/i], ['Kardiyojenik şok', /kardiyojenik\s*şok/i],
   ['Akut koroner sendrom — NSTEMI', /nstemi|non-?\s*st\s*elevasyonlu/i], ['Akut koroner sendrom — STEMI', /(?:^|[^a-zçğıöşü])stemi(?![a-zçğıöşü])|st\s*elevasyonlu\s*(?:mi|miyokard)/i],
   ['Status epileptikus', /status\s*epileptikus/i],
-  ['Epileptik nöbet', /epilepsi|epileptik|konvülziyon|tonik\s*klonik|nöbet\s*geçir/i],
+  ['Epileptik nöbet', /epilepsi|epileptik|konvülziyon|tonik\s*klonik|nöbet\s*geçir(?!me(?:di|mi|me|ye|z))/i],
   ['İskemik inme', /iskemik\s*inme|serebral\s*infarkt|akut\s*inme|(?:^|[\s,;:(])svo(?![a-z])|serebrovasküler\s*olay/i],
   ['İntraserebral kanama', /intraserebral\s*kanama|intrakraniyal\s*kanama|intraparankimal\s*kanama/i],
   ['Subaraknoid kanama', /subaraknoid\s*kanama/i],
@@ -4576,7 +4610,7 @@ const DXRE = [
   ['Pulmoner emboli', /pulmoner\s*emboli|(?:^|[\s,;:(])pte(?![a-z])/i], ['Derin ven trombozu', /derin\s*ven\s*tromboz|(?:^|[\s,;:(])dvt(?![a-z])/i],
   ['Akut pankreatit', /pankreatit/i], ['Siroz dekompansasyonu', /dekompanse\s*siroz|siroz\s*dekompan/i], ['Hepatik ensefalopati', /hepatik\s*ensefalopati/i],
   ['Hematolojik malignite', /lösemi|lenfoma|multipl\s*miyelom|myelom/i], ['Solid organ malignitesi', /kanser|karsinom|malign(?:ite|\s*tümör)|metastaz/i],
-  ['COVID-19', /covid|sars-?cov/i], ['İnfluenza', /influenza/i],
+  ['COVID-19', /covid(?:\s*-?\s*19)?|sars\s*-?\s*cov(?:\s*-?\s*2)?/i], ['İnfluenza', /(?<!para)(?<!haemophilus\s)(?<!hemofilus\s)(?<!h\.\s?)influenza(?!e)/i],
   ['Plevral efüzyon', /plevral\s*ef+üzyon|plevra\s*(?:da|de)?\s*[^.\n]{0,40}ef+üzyon|bilateral\s*ef+üzyon|pilateral\s*ef+üzyon|plörezi/i], ['Pnömotoraks', /pnömotoraks/i], ['ARDS', /(?:^|[^a-z])ards(?![a-z])/i],
   ['Hipoksemik solunum yetmezliği', /hipoksemik\s*solunum|tip\s*1\s*solunum\s*yetm/i], ['Hiperkapnik solunum yetmezliği', /hiperkapnik|tip\s*2\s*solunum\s*yetm/i],
   ['Kardiyopulmoner arrest', /kardiyak\s*arrest|kardiyopulmoner\s*arrest|arrest\s*olan/i],
@@ -4587,7 +4621,7 @@ const DXRE = [
   ['Postoperatif izlem', /postop(?:eratif)?\s*(?:izlem|takip)/i], ['Hipotermi', /hipotermi/i], ['Hipoglisemi', /hipoglisemi/i], ['Diyabetik ketoasidoz', /(?:^|[^a-z])dka(?![a-z])|diyabetik\s*ketoasidoz/i],
   ['Ürosepsis / üriner sistem enfeksiyonu', /ürosepsis|idrar\s*yolu\s*enfeksiyonu|üriner\s*sistem\s*enfeksiyonu/i], ['Menenjit / ensefalit', /menenjit|ensefalit/i],
   ['Kafa travması', /kafa\s*travması/i], ['Çoklu travma', /multipl\s*travma|çoklu\s*travma|politravma/i],
-  ['Alkol yoksunluğu', /alkol\s*yoksunluğu|deliryum\s*tremens/i], ['İlaç zehirlenmesi', /intoksikasyon|ilaç\s*zehirlen|suisid/i]
+  ['Alkol yoksunluğu', /alkol\s*yoksunluğu|deliryum\s*tremens/i], ['İlaç zehirlenmesi', /(?<!(?:alkol|etanol|metanol|karbonmonoksit|monoksit|co|su|mantar|organofosfat|gıda|besin)\s*)intoksikasyon|ilaç\s*(?:ile\s*)?zehirlen|(?:sui[sc]id\w*|özkıyım|intihar)\s*(?:girişim|amaçlı|amacıyla)[^.\n]{0,40}(?:ilaç|ilac|tablet|hap(?![a-zçğıöşü]))/i]
 ];
 /* psikiyatrik tanılar: i / ı büyük-küçük harf eşleşmesi (İ, I) için PSY kalıbı genişletir. “ST depresyonu”, “solunum depresyonu”, “bipolar koter” gibi psikiyatri dışı kullanımlar hariç */
 const PSY = s => new RegExp(s.replace(/i/g, '[iİ]').replace(/ı/g, '[ıI]'), 'iu');
@@ -4612,10 +4646,34 @@ DXRE.push(
   ['Özkıyım (intihar) girişimi', PSY('(?:özkıyım|intihar|sui[sc]id(?:al|e)?)\\s*(?:girişim|amaçlı|amacıyla)')],
   ['Nöroleptik malign sendrom', PSY('nöroleptik\\s*malign')], ['Serotonin sendromu', PSY('serotonin\\s*sendrom')]
 );
-const DX_NEG_AFTER = /^\s*(?:[-–]|\(\s*-\s*\)|:\s*(?:yok|-)|\s*(?:lehine\s*bulgu\s*)?(?:yok|yoktur|negatif|düşünülmedi|düşünülmemektedir|dışlandı|ekarte|saptanmadı|saptanmamıştır|izlenmedi|izlenmemiştir|gözlenmedi|görülmedi|değil|olmayan|mevcut\s*değil))/i;
-const DX_NEG_BEFORE = /(?:non\s*-?|ekarte\s*|şüphesi\s*yok\s*|dışlanan\s*)$/i;
-const DX_Q_AFTER = /^[^\n.,;:!?()]{0,20}\(?\s*\?|^[a-zçğıöşü]{0,8}\s*(?:şüphesi|ön\s*tanı|açısından|olasılığı)/i;
-const DX_Q_BEFORE = /(?:olası|muhtemel|şüpheli|ön\s*tanı\s*:?|\?)\s*$/i;
+const DX_NEG_AFTER = /^\s*(?:[-–]|\(\s*-\s*\)|:\s*(?:yok|-)|\s*(?:lehine\s*bulgu\s*)?(?:yok|yoktur|negatif|düşünülmedi|düşünülmemektedir|dişlandi|ekarte(?!\s*(?:edileme|edilmeli|edilmesi|etmek|edilsin|için))|saptanmadi|saptanmamiştir|izlenmedi|izlenmemiştir|gözlenmedi|görülmedi|değil|olmayan|mevcut\s*değil))/i;
+/* “X bulgusu izlenmedi”, “A, B ve C saptanmadı”, “X öyküsü yok”, “Influenza A: Negatif”, “DVT profilaksisi”: tanı değildir. Metin trFold ile katlanmış gelir */
+const DX_NV = '(?:izlen|saptan|görül|gözlen|geliş|rastlan|düşünül|tarifle|tanimlan|tespit\\s*edil|bildiril)(?:me|ma)(?:di|miştir|mişti|miş|mektedir|maktadir|mekte|makta|yor|z)(?![a-zçğöşü])|(?:izlen|saptan|görül|gözlen|düşünül|tarifle|tanimla)m[iuü]yor|(?:tariflemiyor|tarif\\s*etmiyor)|ekarte\\s*edildi|dişlandi';
+const DX_NV_RE = new RegExp('^([^\\n.;:!?()]{0,90}?)(?<![a-zçğöşü])(?:'+DX_NV+')', 'i'), DX_YOK_RE = /^([^\n.;:!?()]{0,70}?)(?<![a-zçğöşü])(?:yok|yoktur|yoktu)(?![a-zçğöşü])/i;
+const DX_POS_MID = /(?:^|[\s,])(?:var|vardir|mevcut\S*|(?:izlen|saptan|görül|gözlen|düşünül|tespit\s*edil)(?:di|miş\S*|mekte\S*|makta\S*|en|an)|ancak|fakat|ama|nedeni\S*|dolayi|tani\S*|takip\S*|tedavi\S*|hasta\S*|yati\S*|yatir\S*|artiş\S*|azal\S*|gerile\S*|tablo\S*|sonrasi\S*|olan|olup|bilinen|başlan\S*|[a-zçğöşü]*(?:ildi|üldü|uldu|ndi|şti|oldu)|alan|aliyor|ek|\d+\s*(?:mm|cm))(?=[\s,]|$)/i;
+const DX_LINK = /^[a-zçğöşü]{0,8}\s*(?:(?:ve|veya|ya\s*da|ile|uyumlu|lehine|düşündür\S*|öykü\S*|hikaye\S*|anamnez\S*|bulgu\S*|belirti\S*|semptom\S*|işaret\S*|kanit\S*|düşünce\S*|irritasyon\S*|şüphe\S*|odak\S*|lezyon\S*|akut|yeni|aktif|belirgin|anlamli)\s*)*$/i;
+const DX_CHRONIC = new Set(['Hipertansiyon','Diyabetes mellitus','Koroner arter hastalığı','Kronik böbrek hastalığı','Atriyal fibrilasyon','Demans','Alzheimer hastalığı','Parkinson hastalığı','Benign prostat hiperplazisi','Hematolojik malignite','Epileptik nöbet']);
+const dxHas = t => DXRE.some((d, i) => { const g = dxRx(i); g.lastIndex = 0; const r = g.test(t); g.lastIndex = 0; return r; });
+function dxRx(i){ return DXG[i] || (DXG[i] = new RegExp(trFold(DXRE[i][1].source), 'giu')); }
+function dxNeg(name, hit, a){
+  if(/^[a-zçğöşü]{0,6}[^\n.,;:()a-zçğöşü]{0,3}(?:profilaksi|aşi(?:si)?(?![a-zçğöşü])|risk)/i.test(a) || /^\s*-?\s*(?:igg|igm|antikor)/i.test(a)) return true;
+  if(/^[^\n.,;:]{0,36}:?\s*\(?(?:negatif|negative|not\s*detected)/i.test(a) && /influenza|covid|sars/i.test(hit)) return true;
+  if(/^[^\n.,;:]{0,30}:\s*(?:yok|negatif|hayir|saptanmadi|tespit\s*edilmedi)/i.test(a) && !DX_POS_MID.test(a.split(':')[0])) return true;
+  let m = a.match(DX_NV_RE);
+  if(m && !DX_POS_MID.test(m[1])){ if(!/,/.test(m[1])) return m[1].trim().split(/\s+/).length <= 8; if(!DX_CHRONIC.has(name) || /^[^,]*,?$/.test(m[1])) return true; }
+  m = a.match(DX_YOK_RE); if(!m || DX_POS_MID.test(m[1])) return false;
+  if(DX_LINK.test(m[1])) return true;
+  /* “diyabet, hipertansiyon öyküsü yok”, “diyabet ve hipertansiyon yok”: aradaki her öge de tanıysa liste bütünüyle olumsuzdur; “DM, HT, ilaç alerjisi yok” bozulmaz */
+  const q = m[1].match(/^(.*?)(?:\s+(?:öykü|bulgu|lehine|hikaye|anamnez|belirti)\S*(?:\s+bulgu\S*)?)?\s*$/i)[1], it = q.split(/,|\sve\s|\sveya\s|\sya\s*da\s/).map(x => x.trim()).slice(1).filter(Boolean);
+  return it.length > 0 && (q.length < m[1].trimEnd().length || !/,/.test(q)) && it.every(dxHas);
+}
+/* soygeçmiş / aile öyküsü hastanın kendi tanısı değildir: aynı uzunlukta boşlukla değiştirilir */
+const dxFam = t => t.replace(/(?:soy\s*geçmiş\S*|aile\s*(?:öykü|anamnez|hikaye)\S*)\s*[:：]\s*[^\n]*/gi, x => { const k = x.slice(5).search(/öz\s*geçmiş|(?:fizik\s*)?muayene|alişkanlik|kullandiği|şikayet|hikaye(?:si)?\s*:/i); const n = k < 0 ? x.length : k + 5; return ' '.repeat(n)+x.slice(n); });
+/* PDF satır kaydırması: küçük harfle süren satır aynı cümledir */
+const dxPrep = t => dxFam(trFold(durumStrip(t)).replace(/\n(?=[ \t]*[a-zçğöşü])/g, ' '));
+const DX_NEG_BEFORE = /(?:non\s*-?|ekarte\s*|şüphesi\s*yok\s*|dişlanan\s*)$/i;
+const DX_Q_AFTER = /^[^\n.,;:!?()]{0,20}\(?\s*\?|^[a-zçğıöşü]{0,8}\s*(?:şüphesi|ön\s*tani|açisindan|olasiliği|dişlanama|dişlanmali|ekarte\s*(?:edileme|edilmeli|edilmesi|etmek|edilsin|için))/i;
+const DX_Q_BEFORE = /(?:olasi|muhtemel|şüpheli|ön\s*tani\s*:?|\?)\s*$/i;
 const dxClean = t => String(t || '').replace(/<br\s*\/?>|<\/(?:div|p|li)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
 function dxTextParts(p){
   const T = [], add = (lbl, t) => { if(hasData(t)) T.push({lbl, t:dxClean(t)}); };
@@ -4633,19 +4691,20 @@ function dxTextParts(p){
 function dxTexts(p){ return dxTextParts(p).map(x => x.t).join('\n'); }
 const DXG = [];
 function dxFromParts(parts){
-  const out = new Map();
-  DXRE.forEach(([name, re], ix) => {
-    const g = DXG[ix] || (DXG[ix] = new RegExp(re.source, 'giu')), ev = [], seen = new Set(); let def = false;
-    for(const pt of parts){ const t = pt.t; g.lastIndex = 0; let m, k = 0;
+  const out = new Map(); parts = parts.map(x => ({lbl:x.lbl, t:x.t, f:dxPrep(x.t)}));
+  DXRE.forEach(([name], ix) => {
+    const g = dxRx(ix), ev = [], seen = new Set(); let def = false;
+    for(const pt of parts){ const t = pt.f; g.lastIndex = 0; let m, k = 0;
       while(k < 3 && (m = g.exec(t))){
         if(g.lastIndex === m.index) g.lastIndex++;
-        const st = m.index, en = st + m[0].length, win = t.slice(Math.max(0, st-30), Math.min(t.length, en+30));
-        if(DX_NEG_AFTER.test(t.slice(en, en+24)) || DX_NEG_BEFORE.test(t.slice(Math.max(0, st-14), st)) || /^\s+\d\b/.test(t.slice(en, en+4)) || /(?:Durumu|Bilgisi|Gelişme)\s+\d/i.test(win)) continue;
-        if(/^[ \t]*(?:\n|$)/.test(t.slice(en, en+20)) && /(?:^|\n)[ \t]*\d{1,2}(?:[ \t]+\d{1,3})?[ \t]*\n\s*$/.test(t.slice(Math.max(0, st-14), st)+(m[0].match(/^\s*/) || [''])[0])) continue;   /* durum formu başlığı (“2 / Ventilatör İlişkili Pnömoni”) */
+        const st = m.index, en = st + m[0].length, aft = t.slice(en, en+120), at = g.lastIndex; if(dxNeg(name, m[0], aft)) { g.lastIndex = at; continue; } g.lastIndex = at;
+        const win = t.slice(Math.max(0, st-30), Math.min(t.length, en+30));
+        if(DX_NEG_AFTER.test(t.slice(en, en+24)) || DX_NEG_BEFORE.test(t.slice(Math.max(0, st-14), st)) || /^\s*:?\s*\d{1,2}(?=\s*(?:$|\n|[A-ZÇĞİÖŞÜ]))/.test(pt.t.slice(en, en+8)) || /(?:Durumu|Bilgisi|Gelişme)\s+\d/i.test(win)) continue;
+        if(/^[ \t]*(?:\n|$)/.test(pt.t.slice(en, en+20)) && /(?:^|\n)[ \t]*\d{1,2}(?:[ \t]+\d{1,3})?[ \t]*\n\s*$/.test(pt.t.slice(Math.max(0, st-14), st)+(m[0].match(/^\s*/) || [''])[0])) continue;   /* durum formu başlığı (“2 / Ventilatör İlişkili Pnömoni”) */
         const q = DX_Q_AFTER.test(t.slice(en, en+30)) || DX_Q_BEFORE.test(t.slice(Math.max(0, st-16), st + (/^[\s,;:(]/.test(m[0]) ? 1 : 0)));
-        const sn = t.slice(Math.max(0, st-45), Math.min(t.length, en+45)).replace(/\s+/g, ' ').trim(), key = pt.lbl+'|'+sn;
+        const sn = pt.t.slice(Math.max(0, st-45), Math.min(t.length, en+45)).replace(/\s+/g, ' ').trim(), key = pt.lbl+'|'+sn;
         if(seen.has(key)) continue; seen.add(key);
-        ev.push({lbl:pt.lbl, sn, q, hit:m[0].replace(/\s+/g, ' ').trim()}); k++; if(!q) def = true;
+        ev.push({lbl:pt.lbl, sn, q, hit:pt.t.slice(st, en).replace(/\s+/g, ' ').trim()}); k++; if(!q) def = true;
       }
       if(ev.length >= 8) break;
     }
@@ -4794,6 +4853,8 @@ function splitCultures(txt){
   }
   return blocks.map(b => b.join('\n'));
 }
+/* üreme sayılmayan sonuç: üreme olmadı / steril / kontaminasyon olarak değerlendirildi */
+const kulNeg = b => /olmad|[üu]reme\s*(?:yok|saptanmad|görülmed)|steril|^\s*negatif|^\s*kontamin/i.test(String(b || '').split(' — ')[0]);
 function shortSite(y){ const s0 = String(y||'').replace(/\s*k[üu]lt[üu]r[üu]?(?=[\s(\-]|$)/i,'').trim();
   if(/^DTA|trakeal|aspirat/i.test(s0)) return 'DTA'; if(/^kan/i.test(s0)) return 'Kan'+((s0.match(/\(([^)]*)\)/)||[])[1] ? ' ('+s0.match(/\(([^)]*)\)/)[1]+')' : '')+(/-(sa[ğg]|sol)/i.test(s0) ? ' '+s0.match(/-(sa[ğg]|sol)/i)[1] : '');
   if(/^[iİı]drar/i.test(s0)) return 'İdrar'; if(/yara/i.test(s0)) return 'Yara'; if(/bal|bronko/i.test(s0)) return 'BAL'; if(/kateter/i.test(s0)) return 'Kateter'; return s0 || 'Kültür'; }
@@ -6223,47 +6284,48 @@ function applyOrderDump(obj, text, date){
 }
 /* ---------- e-Dosya PDF / TXT: order blokları, anamnez ---------- */
 const EORD_RE = /^(.+?)\s+(\d{1,2})\s*X\s*(\d+(?:[.,]\d+)?)\s*(Adet|cc|mL|ml|IU|ÜI|Ünite|ünite|mg|g|mcg|Ampul|Flakon|Tablet)?\.?\s*$/i;
-const EORD_SVC = /takib[iı]|monitori[sz]asyon|elektrokardiyogram|\bekg\b|damar\s*yolu|oral\s*alma|eğitimi|bakımı|bakim|pansuman|aspirasyon|konsültasyon|ölçümü|\bizlem|pozisyon|fizyoterapi|diyet|beslenme\s*(?:takibi|danış)|kültür|hemşire|sonda\s*(?:takılması|bakımı)|grafi|tomografi|\busg\b|ekokardiyografi|\bglukometri|kan\s*şekeri/i;
+const EORD_SVC = /transfüzyon|takib[iı]|monitori[sz]asyon|elektrokardiyogram|\bekg\b|damar\s*yolu|oral\s*alma|eğitimi|bakımı|bakim|pansuman|aspirasyon|konsültasyon|ölçümü|\bizlem|pozisyon|fizyoterapi|diyet|beslenme\s*(?:takibi|danış)|kültür|hemşire|sonda\s*(?:takılması|bakımı)|grafi|tomografi|\busg\b|ekokardiyografi|\bglukometri|kan\s*şekeri/i;
 const EORD_CONT = /^(?:toz|içeren|iceren|çözelti|cozelti|liyofilize|flakon|ampul|tablet|kapsül|enjeksiyonluk|infüzyonluk|solüsyon|süspansiyon|\d)/i;
 function eordLines(text){ const L = String(text||'').replace(/\r/g,'').split('\n').map(l => l.replace(/\s+/g,' ').trim()), o = [];
-  for(const l of L){ if(o.length && /^(?:Adet|cc\.?|mL|ml|IU|Ünite|ünite|Ampul|Flakon|Tablet)\.?$/i.test(l) && /\d\s*X\s*[\d.,]+$/i.test(o[o.length-1])) o[o.length-1] += ' '+l; else o.push(l); }
+  for(const l of L){ if(o.length && /^(?:Adet|cc\.?|mL|ml|IU|Ünite|ünite|Ampul|Flakon|Tablet)\.?$/i.test(l) && /\d\s*X\s*[\d.,]+$/i.test(o[o.length-1])) o[o.length-1] += ' '+l;
+    else if(o.length && /\s\d{1,2}\s*X$/i.test(o[o.length-1]) && /^\d+(?:[.,]\d+)?(?:\s*[A-Za-zÜü]+\.?)?$/.test(l) || o.length && /[^\d\s]\s+\d{1,2}$/.test(o[o.length-1]) && /^X\s*\d/i.test(l)) o[o.length-1] += ' '+l;
+    else o.push(l); }
   return o; }
+const EORD_HEAD = /^(\d{1,2})[./](\d{1,2})[./](\d{4})\s+Hasta\s+Order\s+Bilgileri/i;
+/* “gg.aa.yyyy Hasta Order Bilgileri” başlığı order satırlarının altında, üstünde ya da (sayfa geçişinde) ortasında olabilir: başlığın iki yanındaki satırlar da okunur */
 function parseEdosOrders(text){
-  const L = eordLines(text).filter(l => String(l).trim()), blocks = [];
-  for(let i = 0; i < L.length; i++){
-    const m = L[i].match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})\s+Hasta\s+Order\s+Bilgileri/i); if(!m) continue;
-    const date = m[3]+'-'+pad(+m[2])+'-'+pad(+m[1]), rows = [];
-    let j = i - 1;
-    while(j >= 0){
-      const mm = L[j].match(EORD_RE); if(!mm || /^\d+$/.test(mm[1])) break;
-      let name = mm[1].trim(); const pl = j > 0 ? L[j-1] : '';
-      if(pl && !EORD_RE.test(pl) && !dateOfLine(pl) && !/^(?:Dr\.|Uzm\.|Doç\.|Prof\.|Op\.|Asist)/i.test(pl) && !/:/.test(pl) && pl.length >= 6 && (EORD_CONT.test(latLow(name)) || /(?:için|icin|ve|ile|[-,/(])$/i.test(pl))){ name = pl+' '+name; j--; }
-      rows.unshift({name, freq:+mm[2], per:trNum(mm[3]), unit:(mm[4]||'').replace(/\.$/,'')});
-      j--;
-    }
-    /* sayfa sonunda bölünen liste: başlıktan sonra (sayfa numarasının ardından) süren order satırları da bu günündür */
-    { let k = i + 1, pre = '', pg = false; const fw = [];
-      while(k < L.length && k < i + 4 && /^\d{1,3}(?:\s+\d{1,3})?$/.test(L[k])){ k++; pg = true; }
-      for(; pg && k < L.length; k++){ const mm = L[k].match(EORD_RE);
-        if(mm && !/^\d+$/.test(mm[1])){ fw.push({name:(pre ? pre+' ' : '')+mm[1].trim(), freq:+mm[2], per:trNum(mm[3]), unit:(mm[4]||'').replace(/\.$/,'')}); pre = ''; continue; }
-        if(pre || /:/.test(L[k]) || dateOfLine(L[k]) || !EORD_RE.test(L[k + 1] || '') || /^(?:Dr\.|Uzm\.|Doç\.|Prof\.|Op\.|Asist)/i.test(L[k])) break;
-        pre = L[k]; }
-      if(!/Hasta\s+Order\s+Bilgileri/i.test(L[k] || '')) rows.push(...fw); }
-    if(rows.length) blocks.push({date, rows});
-  }
-  blocks.sort((a, b) => a.date < b.date ? -1 : 1);
-  return blocks;
+  const L = eordLines(text).filter(l => l && !/^\d{1,3}(?:\s+\d{1,3})?$/.test(l)), by = new Map(), H = [];
+  L.forEach((l, i) => { const m = l.match(EORD_HEAD); if(m) H.push({i, date:m[3]+'-'+pad(+m[2])+'-'+pad(+m[1])}); });
+  const isRow = l => { const m = l.match(EORD_RE); return m && !/^\d+$/.test(m[1]) ? m : null; }, brk = l => !!dateOfLine(l) || EORD_HEAD.test(l);
+  const cont = (pl, name) => pl && !EORD_RE.test(pl) && !dateOfLine(pl) && !/^(?:Dr\.|Uzm\.|Doç\.|Prof\.|Op\.|Asist)/i.test(pl) && !/:/.test(pl) && pl.length >= 6 && (EORD_CONT.test(latLow(name)) || /(?:için|icin|ve|ile|[-,/(])$/i.test(pl));
+  const row = (mm, pre) => ({name:(pre ? pre+' ' : '')+mm[1].trim(), freq:+mm[2], per:trNum(mm[3]), unit:(mm[4]||'').replace(/\.$/,'')});
+  /* iki order satırı (ya da tarih ile order) arasında kalan tek satır, alttaki ilacın bölünmüş adıdır */
+  const wrap = j => j > 0 && L[j] && !isRow(L[j]) && !brk(L[j]) && !/:/.test(L[j]) && !/^(?:Dr|Uzm|Doç|Prof|Op|Asist)\b/i.test(L[j]) && !LAB_SEC_RE.test(L[j]) && (!!isRow(L[j-1]) || brk(L[j-1])) && !!isRow(L[j+1] || '');
+  const up = i => { const rows = []; let j = i - 1; while(j >= 0 && !brk(L[j])){ const mm = isRow(L[j]); if(!mm) break; const pl = j > 0 ? L[j-1] : '', c = cont(pl, mm[1].trim()) || wrap(j - 1); rows.unshift(row(mm, c ? pl : '')); j -= c ? 2 : 1; } return {rows, end:j}; };
+  const down = i => { const rows = []; let j = i + 1; while(j < L.length && !brk(L[j])){ const mm = isRow(L[j]); if(mm){ rows.push(row(mm, '')); j++; continue; } const nx = j + 1 < L.length ? isRow(L[j+1]) : null; if(nx && (cont(L[j], nx[1].trim()) || wrap(j))){ rows.push(row(nx, L[j])); j += 2; continue; } break; } return {rows, end:j}; };
+  const U = H.map(h => up(h.i)), D = H.map(h => down(h.i));
+  /* ilk başlığın üstünde satır yok, altında varsa: başlık her günün başındadır */
+  const top = H.length > 0 && !U[0].rows.length && D[0].rows.length > 0 && !L.some(l => dateOfLine(l) && !EORD_HEAD.test(l));
+  H.forEach((h, k) => {
+    let rows = top ? D[k].rows : U[k].rows;
+    /* altındaki satırlar doğrudan sonraki başlığa dayanıyorsa (arada tarih satırı yok) o başlığındır */
+    if(!top && !(D[k].end < L.length && EORD_HEAD.test(L[D[k].end]))) rows = rows.concat(D[k].rows);
+    if(!rows.length) return;
+    const b = by.get(h.date) || {date:h.date, rows:[]}; by.set(h.date, b); b.rows.push(...rows); });
+  return [...by.values()].sort((a, b) => a.date < b.date ? -1 : 1);
 }
 const eordKey = n => latLow(String(n)).replace(/[^a-z0-9çğıöşü%]+/g,' ').trim();
 function eordItem(r){
   const fmt = n => Number.isInteger(n) ? String(n) : String(+n.toFixed(2)).replace('.',',');
   if(/^serum\b/i.test(r.name)) return {ad:'Serum', doz:r.freq+'×'+fmt(r.per)+' ml', yol:'IV infüzyon'};
   if(/serum|sodyum\s*klor|%\s*0[.,]9|dekstroz|ringer|izolayt|isolyte/i.test(r.name) && /cc|ml/i.test(r.unit)){ const ss = serumShort(r.name); return {ad:ss.ad, doz:r.freq+'×'+fmt(r.per)+' ml', yol:'IV infüzyon'}; }
+  /* “POLIFLEKS %5 DEKSTROZ 100 ML … 1 X 1 Adet”: torba / şişe sayısı; çözelti adı ve hacmi kaybolmasın */
+  if(/dekstroz|dextroz|sodyum\s*klor|izoton|ringer|izolayt|isolyte/i.test(latLow(r.name)) && !/ampul/i.test(latLow(r.name)) && (!r.unit || /adet/i.test(r.unit))){ const ss = serumShort(latLow(r.name)); if(ss.vol >= 50) return {ad:ss.ad, doz:r.freq+'×'+fmt(r.per*ss.vol)+' ml', yol:'IV infüzyon'}; }
   const sh = ordShort(r.name), nm = latLow(r.name);
   let u = !r.unit || /adet/i.test(r.unit) ? ordForm(nm) : /cc|ml/i.test(r.unit) ? 'ml' : r.unit;
   let mg = ''; const sm = sh.str.match(/^(\d+(?:[.,]\d+)?)\s*(mg|g|mcg|iu)$/i);
   if(sm && (/adet/i.test(r.unit) || !r.unit) && r.per !== 1) mg = ' ('+fmt(+(trNum(sm[1])*r.per).toFixed(2))+' '+sm[2].toLowerCase()+')';
-  const yol = /infüzyon|infuzyon|i̇nfüzyon/i.test(nm) ? 'IV infüzyon' : /flexpen|kalem|insülin|insulin|novorap|lantus|humulin|levemir|apidra|humalog|tresiba|toujeo|clexane|enoksaparin|fraxiparin|arixtra/i.test(nm) ? 'SC'
+  const yol = /infüzyon|infuzyon|i̇nfüzyon/i.test(nm) || /potasyum\s*klor|(?:^|\s)kcl(?:\s|$)/i.test(nm) && !/tablet|kaps|oral|şurup/i.test(nm) ? 'IV infüzyon' : /flexpen|kalem|insülin|insulin|novorap|lantus|humulin|levemir|apidra|humalog|tresiba|toujeo|clexane|enoksaparin|fraxiparin|arixtra/i.test(nm) ? 'SC'
     : /nebul|inhal|inhaler|pulbien|ventolin|combivent|budesonid|atrovent/i.test(nm) ? 'İnhalasyon' : /\btb\b|tablet|kapsül|kapsul|şurup|surup|oral|efervesan|saşe|sase|granül|granul|film\s*kapl/i.test(nm) ? 'PO'
     : /pomad|krem|jel\b|topikal|haricen/i.test(nm) ? 'Topikal' : /\bim\b(?!\s*\/)|intramüsk/i.test(nm) && !/iv/i.test(nm) ? 'IM' : /\biv\b|ıv|enjeksiyon|ampul|flakon|toz\b|liyofilize/i.test(nm) ? 'IV bolus' : '';
   return {ad:sh.ad, doz:r.freq+'×'+fmt(r.per)+' '+u+mg, yol};
@@ -6377,7 +6439,7 @@ function openEdos(p, raw, names){   /* hasta kimliği çağırandan önce idGate
         if(str){ im = importStructured(rec, p, raw); L0._raw = raw; L0._imp = {at:new Date().toISOString(), days:im.days.map(d => [d.date, d.n, d.created?1:0]), skip:im.skip, ven:im.venPo2};
           for(const d of im.days){ const tr = S.days.get(dkey(p.id, d.date)); if(tr && applyAuto(tr, p)) touchD(tr); } }
         else { L0.dig = [String(L0.dig||'').trim(), raw.slice(0, 20000)].filter(Boolean).join('\n'); applyLabParse(rec, p, true); }
-        importKons(rec, raw); importGor(rec, raw); kgrImport(p, raw);
+        importKons(rec, raw); importGor(rec, raw); kgrImport(p, raw); importKulTxt(rec, p, raw);
         let r = null; if(plan) r = edosOrderApply(rec, plan, sel);
         let RA = null; if(plan && sel.has('alld')){ try{ RA = edosOrderAllDates(p, raw, plan.date); }catch(e){ console.error(e); } }
         const A = p._anamA || (p._anamA = {}); for(const k of aSel){ p[k] = an[k]; A[k] = an[k]; }
@@ -7872,7 +7934,7 @@ function renderField(f, obj, ctx){
               const raw = ta.value; ta.value = ''; obj[f.k] = ''; pasted = false; ctx.changed();
               const p2 = ow.p; let r2 = S.days.get(dkey(p2.id, ctx.rec.date)) || newDay(p2.id, ctx.rec.date);
               const L2 = r2.data.lab || (r2.data.lab = {});
-              if(isStructured(raw) && raw.length > 300){ const im = importStructured(r2, p2, raw); L2._raw = raw; L2._imp = {at:new Date().toISOString(), days:im.days.map(d => [d.date, d.n, d.created?1:0]), skip:im.skip, ven:im.venPo2}; importKons(r2, raw); importGor(r2, raw); }
+              if(isStructured(raw) && raw.length > 300){ const im = importStructured(r2, p2, raw); L2._raw = raw; L2._imp = {at:new Date().toISOString(), days:im.days.map(d => [d.date, d.n, d.created?1:0]), skip:im.skip, ven:im.venPo2}; importKons(r2, raw); importGor(r2, raw); importKulTxt(r2, p2, raw); }
               else { L2.biy = raw; applyLabParse(r2, p2, true); }
               if(applyAuto(r2, p2)) {} touchD(r2); dxAuto(p2, true);
               S.pid = p2.id; renderAll(); setTab('lab');
@@ -7883,7 +7945,7 @@ function renderField(f, obj, ctx){
           }
           if(isStructured(ta.value) && ta.value.length > 300){
             const raw = ta.value, im = importStructured(ctx.rec, ctx.p, raw), lab = ctx.rec.data.lab || (ctx.rec.data.lab = {});
-            importKons(ctx.rec, raw); importGor(ctx.rec, raw); kgrImport(ctx.p, raw); if(ctx.p) dxAuto(ctx.p);
+            importKons(ctx.rec, raw); importGor(ctx.rec, raw); kgrImport(ctx.p, raw); importKulTxt(ctx.rec, ctx.p, raw); if(ctx.p) dxAuto(ctx.p);
             lab._raw = raw; lab._imp = {at:new Date().toISOString(), days:im.days.map(d => [d.date, d.n, d.created?1:0]), skip:im.skip, ven:im.venPo2};
             obj[f.k] = ''; touchD(ctx.rec);
             if(ctx.p) for(const d of im.days){ const tr = S.days.get(dkey(ctx.rec.pid, d.date)); if(tr && applyAuto(tr, ctx.p)) touchD(tr); }
@@ -8349,7 +8411,7 @@ function renderField(f, obj, ctx){
     case 'kulsum': {
       const list = (obj.list||[]).filter(it => hasData(it.yer) || hasData(it.bak));
       if(!list.length) return h('div', {class:'f full', style:'display:none'});
-      const pos = list.filter(it => hasData(it.bak) && !/olmad/i.test(it.bak)), sites = {};
+      const pos = list.filter(it => hasData(it.bak) && !kulNeg(it.bak)), sites = {};
       for(const it of list){ const k = shortSite(it.yer); (sites[k] = sites[k] || {n:0, p:0}).n++; if(pos.includes(it)) sites[k].p++; }
       const orgs = [...new Set(pos.map(it => it.bak.trim()))];
       const tb = h('table', {class:'ttab kult'}, h('tr', null, ['Örnek','Sonuç','Yer','Sonuç / etken','Dirençli','Orta','Duyarlı'].map(x => h('th', {text:x}))));
@@ -8876,7 +8938,7 @@ function linesOf(fields, obj, ctx){
         break; }
       case 'ksylist': { for(const e of (obj.list || [])) if(hasData(e.m)) out.push((e.saat ? e.saat+' — ' : '')+txt(e.m)); break; }
       case 'kulsum': { const list = (obj.list||[]).filter(it => hasData(it.yer) || hasData(it.bak)); if(!list.length || soft) break;
-        const pos = list.filter(it => hasData(it.bak) && !/olmad/i.test(it.bak));
+        const pos = list.filter(it => hasData(it.bak) && !kulNeg(it.bak));
         out.push('Kültür özeti: '+list.length+' kültür, '+pos.length+' üreme'+(pos.length ? ' ('+[...new Set(pos.map(it => it.bak.trim()))].join(', ')+')' : '')); break; }
       case 'insrow': { const a = num(obj.ibaz), b = bolTot(obj), b1 = num(obj.ibol), bk = num(obj.ibolk);
         if(hasData(obj.i24)) out.push((soft?'son 24 saatlik insülin ':'Son 24 saatlik insülin: ')+obj.i24+' Ü');
@@ -8966,7 +9028,7 @@ const NCUSTOM = {
   tlog:(o) => { const l = (o.tlog||[]).filter(e => hasData(e.urun) || hasData(e.unite)).map(e => ([].concat(e.urun||[]).length > 1 ? [].concat(e.urun).join(' + ')+(hasData(e.unite)?' (her biri '+fmtN(num(e.unite))+' Ü)':'') : (hasData(e.unite)?fmtN(num(e.unite))+' Ü ':'')+([].concat(e.urun||[]).join('')||'kan ürünü'))+(e.saat?' ('+e.saat+')':'')+(e.komp && e.komp !== 'Yok' ? ', komplikasyon: '+lf(e.komp)+(hasData(e.kn)?' — '+one(e.kn):'') : ''));
     return l.length ? 'Transfüzyon olarak '+l.join(', ')+' verildi' : ''; },
   kul:(o) => { const l = (o.list||[]).filter(hasData).map(it =>
-      (hasData(it.yer)?shortSite(it.yer):'Kültür')+' kültüründe'+(it.tar?' ('+trDate(it.tar)+')':'')+' '+(hasData(it.bak)?(/olmad/i.test(it.bak) ? 'üreme olmadı' : it.bak.trim()+' üredi'):'üreme bildirilmedi')
+      (hasData(it.yer)?shortSite(it.yer):'Kültür')+' kültüründe'+(it.tar?' ('+trDate(it.tar)+')':'')+' '+(hasData(it.bak)?(/^\s*kontamin/i.test(it.bak) ? it.bak.trim() : kulNeg(it.bak) ? 'üreme olmadı' : it.bak.trim()+' üredi'):'üreme bildirilmedi')
       +([['abs','duyarlı'],['abi','orta duyarlı'],['abr','dirençli']].some(([k]) => hasData(it[k])) ? ' ('+[['abs','duyarlı'],['abi','orta duyarlı'],['abr','dirençli']].filter(([k]) => hasData(it[k])).map(([k, l]) => l+': '+one(it[k]).replace(/\s*\(MİK [^)]*\)/g,'')).join('; ')+')' : ((hasData(it.abg) && !/olmad/i.test(it.bak||'') && !hasData(it.kod))?' (antibiyogram: '+one(it.abg).slice(0,200)+')':'')));
     return l.join('; '); },
   kat:(o, c) => { const l = [];
@@ -11709,6 +11771,7 @@ const KSY_T = /seyir|gözlem|vizit|hekim\s*not|doktor\s*not|klinik\s*not|yoğun\
 function ksyParse(raw, LB, files){
   const out = [], one = s => String(s || '').replace(/[ \t]+/g, ' ').trim();
   if(LB) for(const b of LB){ if(!b.date || !b.title) continue;
+    if(!durumStrip([b.title, ...b.lines, ...b.docs].join('\n')).replace(/[\d\s]+/g, '') || (DURUM_L.test(trFold(b.title)) && b.lines.filter(l => DURUM_L.test(trFold(l))).length > 1)) continue;   // hasta durumu puan satırları
     if(LAB_SEC_RE.test(b.title) || KONS_IST.test(b.title) || IMG_TIT.test(' '+b.title+' ') || /order/i.test(b.title)) continue;
     const L = b.lines.filter(l => !SIGN_RE.test(l) && !/^\s*(?:T\.?\s*C\.?\s+SAĞLIK BAKANLIĞI|Ad\s*Soyad\s*:|Yaş\s*:|Cinsiyet\s*:|Protokol\s*No\s*:|Hasta\s*(?:Adı|No)\s*:|TC\s*Kimlik)/i.test(l)), m = one(L.join('\n'));
     if(m.length < 25) continue;
@@ -11756,17 +11819,23 @@ async function arcFolderImport(files){
 }
 function pdfCultures(raw, LB){
   const tmp = {list:[]}; importCultures(tmp, raw);
+  const bakOf = v => { v = v.replace(/\s+/g, ' ').trim(); if(/[üu]reme\s*(?:olmad|saptanmad|yok|görülmed)/i.test(v)) return 'Üreme olmadı'; const m = v.match(/^(.+?)\s+(?:[üu]redi|[üu]remesi|[üu]remi[şs]tir)/i); return m ? m[1].trim() : v; };
   /* e-Dosya “Kültür” bölümü: “İdrar Kültürü: Kültür: … üredi” satırları */
   if(LB) for(const b of LB){ if(!/^\s*K[üu]lt[üu]r/i.test(b.title || '')) continue;
     for(const l of b.lines){ const m = l.match(/^(.{2,40}?K[üu]lt[üu]r[üu]?)\s*:\s*(?:K[üu]lt[üu]r\s*:\s*)?(.{3,})$/i); if(!m) continue;
-      const it = {yer:m[1].replace(/\s*K[üu]lt[üu]r[üu]?$/i, '').trim() || m[1], tar:b.date || '', bak:m[2].trim(), src:'pdf'};
+      const it = {yer:m[1].replace(/\s*K[üu]lt[üu]r[üu]?$/i, '').trim() || m[1], tar:b.date || '', bak:bakOf(m[2]), src:'pdf'};
       if(!tmp.list.some(x => x.yer === it.yer && x.tar === it.tar)) tmp.list.push(it); } }
-  else { const L = String(raw || '').split('\n').map(l => l.trim()); let d = '';
-    L.forEach((l, i) => { d = dateOfLine(l) || d; const m = d && l.match(/^(.{2,40}?)\s*K[üu]lt[üu]r[üu]?\s*:\s*K[üu]lt[üu]r\s*:\s*(.{3,})$/i); if(!m) return;
-      const nx = L[i + 1] || '', it = {yer:m[1].trim(), tar:d, bak:m[2]+(nx && !/:/.test(nx) && !/^K[üu]lt[üu]r$|^\d/i.test(nx) ? ' '+nx : ''), src:'pdf'};
+  /* düzen bilgisi olmayan metin (yapıştırma): aynı satırlar tarih başlıklarına göre okunur; cümle sonraki satırlara taşabilir */
+  else { const L = String(raw || '').replace(/\r/g, '').split('\n'); let d = '';
+    L.forEach((l, i) => { const x = dateOfLine(l); if(x){ d = x; return; }
+      const m = l.match(/^\s*([A-Za-zÇĞİÖŞÜçğıöşü][^:\n]{1,40}?K[üu]lt[üu]r[üu]?)\s*:\s*K[üu]lt[üu]r\s*:\s*(.{3,})$/i); if(!m) return;
+      let v = m[2]; for(let j = i + 1; j < L.length && j < i + 5; j++){ if(!L[j].trim() || /:/.test(L[j]) || LAB_SEC_RE.test(L[j]) || dateOfLine(L[j]) || /^\s*\d{1,3}(?:\s+\d{1,3})?\s*$/.test(L[j])) break; v += ' '+L[j].trim(); }
+      const it = {yer:m[1].replace(/\s*K[üu]lt[üu]r[üu]?$/i, '').trim() || m[1], tar:d, bak:bakOf(v), src:'pdf'};
       if(!tmp.list.some(x => x.yer === it.yer && x.tar === it.tar)) tmp.list.push(it); }); }
   return tmp.list;
 }
+/* yapıştırılan / e-Dosya metnindeki kültür sonuçlarını kendi günlerine yazar */
+function importKulTxt(rec, p, raw){ let n = 0; if(!p) return 0; try{ for(const it of pdfCultures(raw, layFor(raw))){ const d = /^\d{4}-\d{2}-\d{2}$/.test(it.tar || '') ? it.tar : rec.date; if(d <= today()) n += kulPut(p, d, it); } }catch(e){ console.warn(e); } return n; }
 function kulPut(p, d, it){ const r = bareDay(p.id, d), k = r.data.kul || (r.data.kul = {}), L = k.list || (k.list = []);
   if(L.some(x => (it.kod && x.kod === it.kod) || (x.yer === it.yer && x.tar === it.tar && x.bak === it.bak))) return 0; L.push(it); return 1; }
 function ksyPut(p, k){ const r = bareDay(p.id, k.date), o = r.data.ksy || (r.data.ksy = {}), L = o.list || (o.list = []), sig = (s, m) => (s || '')+'|'+String(m || '').replace(/\s+/g, ' ').slice(0, 80);
@@ -11949,7 +12018,7 @@ function abxNames(it){ const a = acNorm(it.ad), N = [abNorm(String(it.ad).split(
 function kulSensAlerts(rec, p){
   const out = [], lim = addDays(rec.date, -10), seen = new Set(), K = [];
   for(const r of daysOf(p.id)){ if(r.date > rec.date) continue; for(const it of ((r.data.kul||{}).list || [])){ const k = it.kod || (it.yer+'|'+it.tar+'|'+it.bak); if(seen.has(k)) continue; seen.add(k); K.push(it); } }
-  const pos = K.filter(it => hasData(it.bak) && !/[üu]reme\s*olmad|[üu]reme\s*yok|steril|^negatif/i.test(String(it.bak).split(' — ')[0]) && (it.tar || it.sont || '') >= lim);
+  const pos = K.filter(it => hasData(it.bak) && !kulNeg(it.bak) && (it.tar || it.sont || '') >= lim);
   if(!pos.length) return out;
   const OL = ((rec.data.ord||{}).list||[]).filter(x => hasData(x.ad) && ordState(x, rec.date).k === 'ak' && x.durum !== 'Pasif');
   const abx = OL.filter(x => ordCat(x) === 'abx'), afg = OL.filter(x => AFG_RE.test(x.ad));
@@ -12253,7 +12322,7 @@ function openKulDel(obj, ctx){
   openModal(api => {
     const rows = h('div', {class:'kdel'}), all = h('input', {type:'checkbox', class:'kdall'}), past = h('input', {type:'checkbox', checked:true});
     const cbs = list.map((it, i) => { const c = h('input', {type:'checkbox', onchange:() => { c.checked ? sel.add(i) : sel.delete(i); all.checked = sel.size === list.length; }});
-      rows.append(h('label', {class:'kdr'+(hasData(it.bak) && !/olmad|yok/i.test(it.bak) ? ' pos' : '')}, c, h('b', {text:it.tar ? trDate(it.tar) : '—'}), ' '+(shortSite(it.yer) || 'kültür')+' — '+(hasData(it.bak) ? String(it.bak).trim() : 'sonuç bekleniyor')+(hasData(it.kod) ? ' · '+it.kod : ''))); return c; });
+      rows.append(h('label', {class:'kdr'+(hasData(it.bak) && !kulNeg(it.bak) ? ' pos' : '')}, c, h('b', {text:it.tar ? trDate(it.tar) : '—'}), ' '+(shortSite(it.yer) || 'kültür')+' — '+(hasData(it.bak) ? String(it.bak).trim() : 'sonuç bekleniyor')+(hasData(it.kod) ? ' · '+it.kod : ''))); return c; });
     all.addEventListener('change', () => { sel.clear(); cbs.forEach((c, i) => { c.checked = all.checked; if(all.checked) sel.add(i); }); });
     rows.prepend(h('label', {class:'kdr kdh'}, all, h('b', {text:'Tümünü seç ('+list.length+')'})));
     const go = () => { if(!sel.size){ bedToast('Silinecek kültür seçilmedi'); return; }
@@ -12568,7 +12637,7 @@ function mspList(p, rec){
       const v = o[f.k], A = Array.isArray(v) ? v : hasData(v) ? [v] : []; if(!A.length) continue; const D = [].concat(f.dv), bad = A.filter(x => !D.includes(x)); if(bad.length) out.push({t:s0.title+' — '+(f.l || f.k)+': '+bad.join(', '), c:''}); } })(s0.fields); }
     add('Sistem değerlendirmesi — normal dışı bulgular', out); }
   /* 5 — kültür üremeleri */
-  { const L = ((rec.data.kul || {}).list || []).filter(it => hasData(it.bak) && !/olmad|üreme\s*yok|steril|negatif/i.test(it.bak));
+  { const L = ((rec.data.kul || {}).list || []).filter(it => hasData(it.bak) && !kulNeg(it.bak));
     add('Kültür üremeleri', L.map(it => ({t:(it.tar ? trDate(it.tar)+' ' : '')+(shortSite(it.yer) || 'kültür')+': '+String(it.bak).trim()+(hasData(it.abr) ? ' — dirençli: '+one(it.abr) : ''), c:'hi'}))); }
   /* 6 — kritik vital / akıllı uyarılar */
   try{ add('Kritik uyarılar (vital ve diğer)', alertsOf(rec, p).filter(a => a.lvl === 'bad').map(a => ({t:a.text, c:'hi'}))); }catch(e){}
