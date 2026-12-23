@@ -125,6 +125,7 @@ textarea{resize:vertical;min-height:34px;display:block}
 .tli.on .tgl .ts{background:var(--teal);color:#fff;font-weight:600}
 .tli.on .tgl .tn{font-weight:600}
 .tli input{flex:1;min-width:90px}
+.ordr:not(.ordhd) .oa{white-space:normal;overflow-wrap:anywhere}.etk{font-weight:500;color:var(--mut)}
 .idr{font-weight:500;font-size:11px;color:var(--warn);white-space:normal}
 .tli .ref{flex:1 1 100%;font-size:11px;color:var(--warn);padding:0 6px 2px}
 .rep{display:flex;flex-direction:column;gap:8px}
@@ -763,8 +764,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '18.0';
+const VER = '18.1';
 const VERSIONS = [
+  ['18.1', '23.12.2026', ['Order: ilaç adından sonra parantez içinde etken maddesi yazılır (order listesi, kesilen ilaçlar, eski order, order matrisi ve hazır tedavi paketleri); HBYS’den aktarılan marka adları da tanınır', 'Adı zaten etken madde olan ilaçlarda yinelenmez; listede olmayan markalarda parantez gösterilmez. Kayıtlı ilaç adları değişmez']],
   ['18.0', '23.12.2026', ['Her hastaya “📄 PDF yükle” düğmesi (yatak listesi ve hasta kartı): taranmış sayfalar tarayıcı içinde OCR ile okunur, metni olan sayfalar doğrudan okunur; PDF hiçbir sunucuya gönderilmez', 'Okunan tahlil, kan gazı, order, konsültasyon, görüntüleme, kültür, klinik seyir ve anamnez kontrol penceresinde PDF ile yan yana gösterilir; onaydan sonra kendi tarihlerine işlenir. Kayıttakiyle çelişen değerler ve OCR ile okunan order’lar kendiliğinden seçilmez', 'Belgedeki ad / hasta no seçili hastayla uyuşmazsa onay istenir. PDF’ler hasta kartındaki “📎 PDF’ler” listesinde saklanır']],
   ['17.9', '23.12.2026', ['Order: “🧩 Hazır tedavi paketleri” penceresi — tanı tanı hazır tedavi paketleri; hastanın tanılarına uyan paketler kendiliğinden seçili gelir, işaretlenen ilaç ve direktifler tek düğmeyle order’a eklenir', 'Paketler hastaya göre uyarlanır: kilo ve GFR / HD / CRRT’ye göre doz, alerji, oral kapalı, kanama riski, K, kan basıncı ve nabız denetimi; order’da olan ilaç ikinci kez eklenmez, kesilmiş ilaç kendiliğinden seçilmez, yeni etkileşimler eklemeden önce gösterilir', 'Oral vankomisin (C. difficile) için IV renal doz uyarısı verilmez']],
   ['17.7', '23.12.2026', ['Tanılar: psikiyatrik tanılar eklendi — 7 başlıkta 47 tanı (psikotik, duygudurum, anksiyete / stres, alkol ve madde, bedensel belirti / yeme / uyku, kişilik ve nörogelişimsel, acil ve yoğun bakım)', 'Psikiyatrik tanılar belge metinlerinden otomatik tanınır; “ST depresyonu”, “solunum depresyonu”, “bipolar koter” gibi ifadeler tanı sayılmaz']],
@@ -1192,6 +1194,346 @@ function infKey(it){
   const a = infNorm(it.ad); return Object.keys(INFD).find(k => INFD[k].re && INFD[k].re.test(a)) || '';
 }
 function infEl(k){ return INFD[k] ? h('span', {class:'idr', title:'Referans aralık; maksimum doz (erişkin) — '+INFD[k].s, text:' '+infTxt(k)}) : null; }
+/* etken maddeler: order'da ilaç adından sonra parantez içinde gösterilir (yalnız görünüm; kayıtlı ilaç adı değişmez).
+   Satır: "etken madde:marka,marka" — markalar acNorm() çıktısıyla, tam sözcük olarak aranır; en uzun marka önce eşlenir.
+   Emin olunmayan marka eklenmez: listede yoksa parantez gösterilmez. */
+const ETKEN = `meropenem:meronem,mopem,merosid,merozan
+imipenem + silastatin:tienam,cilapem
+ertapenem:invanz
+tigesiklin:tygacil
+piperasilin + tazobaktam:tazocin,tazoject,tazoper,tazeracin
+teikoplanin:targocid,tekosit
+vankomisin:edicin,vancotek
+seftriakson:rocephin,iesef,equiceft,eqiceft,novosef,forsef,unacefin,desefin
+sefepim:maxipime,unisef
+seftazidim:fortum,iesetum
+sefazolin:cezol,iespor,maksiporin
+sefuroksim:zinnat,cefaks
+sefiksim:suprax
+seftarolin:zinforo
+seftolozan + tazobaktam:zerbaxa
+seftazidim + avibaktam:zavicefta
+sefoperazon + sulbaktam:sulperazon,primasef,sefbaktam,cefperazon
+ampisilin + sulbaktam:duocid,ampisid,sulcid,alfasid,nobecid,combicid,unasyn
+amoksisilin + klavulanik asit:augmentin,amoklavin,klamoks,croxilex
+sulbaktam:baksil,b laktam
+kolistimetat sodyum:colimycin
+polimiksin B:polix
+daptomisin:cubicin
+linezolid:zyvoxid,zyvox,linezone
+metronidazol:flagyl,metrosel,polgyl,nidazol
+ornidazol:biteral
+trimetoprim + sülfametoksazol:bactrim
+siprofloksasin:cipro,ciproktan,ciproxin,roxin,ciflosin
+moksifloksasin:avelox,mofelox,moksefen,moxai
+levofloksasin:tavanic,cravit,floxilevo,ravivo,potant,volefloks,voleflok
+klaritromisin:klacid,uniklar
+azitromisin:zitromax,azitro
+klindamisin:cleocin,klindan
+doksisiklin:tetradox
+fosfomisin:monurol
+nitrofurantoin:piyeloseptyl
+gentamisin:genta
+amikasin:amikozit
+rifampisin:rifcap,rifadin
+rifaksimin:normix,colidur
+flukonazol:triflucan,fluzole
+vorikonazol:vfend
+posakonazol:noxafil
+isavukonazol:cresemba
+kaspofungin:cancidas
+mikafungin:mycamine
+anidulafungin:eraxis,ecalta
+lipozomal amfoterisin B:ambisome
+amfoterisin B lipid kompleks:abelcet
+amfoterisin B:fungizone
+nistatin:mikostatin
+asiklovir:zovirax
+valasiklovir:valtrex
+gansiklovir:cymevene
+oseltamivir:tamiflu,oseflu,enfluvir
+pantoprazol:pantpas,pulcet,protonex,zolcer
+esomeprazol:nexium
+lansoprazol:lansor
+omeprazol:losec,omeprol
+famotidin:famodin
+sukralfat:antepsin
+metoklopramid:metpamid
+ondansetron:zofran,zofer
+aprepitant:emend
+domperidon:motilium
+hiyosin-N-butilbromür:buscopan
+laktuloz:duphalac,osmolak
+bisakodil:dulcolax,bekunis
+sodyum dihidrojen fosfat + disodyum hidrojen fosfat:bt enema,b.t.enema,b.t enema
+simetikon:metsil
+ursodeoksikolik asit:ursofalk
+pankreatin:creon
+Saccharomyces boulardii:reflor
+oktreotid:sandostatin
+enoksaparin:oksapar,clexane,klexane,neoparin,axeparin
+nadroparin:fraxiparine,fraxiparin,fraxodi
+tinzaparin:innohep
+dalteparin:fragmin
+bemiparin:hibor
+fondaparinuks:arixtra
+heparin sodyum:nevparin,koparin
+varfarin:coumadin,kumadin,orfarin
+rivaroksaban:xarelto
+apiksaban:eliquis
+dabigatran:pradaxa
+edoksaban:lixiana
+alteplaz:actilyse
+tenekteplaz:metalyse
+tirofiban:aggrastat
+iloprost:ilomedin
+asetilsalisilik asit:ecopirin,ecoprin,coraspin,aspirin
+klopidogrel:plavix,karum
+tikagrelor:brilinta
+prasugrel:effient
+traneksamik asit:transamine
+fitomenadion:konakion
+fibrinojen:haemocomplettan
+protrombin kompleks konsantresi:octaplex,cofact
+insan immünglobulini (IVIG):octagam,kiovig,ig vena,privigen
+furosemid:lasix,desal
+spironolakton:aldactone
+spironolakton + hidroklorotiyazid:aldactazide
+eplerenon:inspra
+indapamid:fludex
+asetazolamid:diazomid
+metoprolol:beloc,beloc zok
+bisoprolol:concor
+karvedilol:dilatrend,carvexal
+nebivolol:nebilet,vasoxen
+propranolol:dideral
+esmolol:brevibloc
+amlodipin:norvasc
+nifedipin:adalat
+diltiazem:diltizem
+verapamil:isoptin
+nimodipin:nimotop
+ramipril:delix
+ramipril + hidroklorotiyazid:delix plus
+perindopril:coversyl
+perindopril + indapamid:coversyl plus
+valsartan:diovan
+valsartan + hidroklorotiyazid:co diovan
+amlodipin + valsartan:exforge
+telmisartan:micardis
+telmisartan + hidroklorotiyazid:micardis plus
+kandesartan:atacand
+sakubitril + valsartan:entresto
+doksazosin:cardura
+urapidil:ebrantil
+nitrogliserin:perlinganit,nitroderm,nitronal
+nitroprussid:nipruss
+isosorbid mononitrat:monoket
+isosorbid dinitrat:isordil
+amiodaron:cordarone,kordaron
+propafenon:rytmonorm
+ivabradin:procoralan
+digoksin:lanoxin
+atorvastatin:lipitor,ator,cardyl
+rosuvastatin:crestor
+simvastatin:zocor
+ezetimib:ezetrol
+fenofibrat:lipanthyl
+sildenafil:revatio,viagra
+noradrenalin:cardenor,levophed
+vazopressin:empressin
+terlipressin:glypressin
+dobutamin:dobuject,dobutrex
+milrinon:corotrope,primacor
+levosimendan:simdax
+midodrin:gutron
+fludrokortizon:astonin,astonin h
+hidrokortizon:solu cortef
+metilprednizolon:prednol,medrol,solu medrol
+deksametazon:dekort
+prednizolon:deltacortril
+deflazakort:flantadin
+levotiroksin:levotiron,euthyrox,euthrox,tefor
+propiltiyourasil:propycil
+tiyamazol:thyromazol
+desmopressin:minirin
+regüler (insan) insülin:actrapid,humulin r
+NPH (izofan) insülin:insulatard,humulin n
+insülin aspart:novorapid
+bifazik insülin aspart:novomix,novomix 30
+insülin lispro:humalog
+bifazik insülin lispro:humalog mix
+insülin glulisin:apidra
+insülin glarjin:lantus,toujeo,basaglar
+insülin detemir:levemir
+insülin degludek:tresiba
+metformin:glifor,glukofen,matofin,glucophage
+gliklazid:diamicron
+glimepirid:amaryl
+sitagliptin:januvia
+sitagliptin + metformin:janumet
+vildagliptin:galvus
+dapagliflozin:forxiga
+empagliflozin:jardiance
+ipratropium + salbutamol:iprasal,combivent
+ipratropium:atrovent
+salbutamol:ventolin
+budesonid:cortair,pulmicort
+flutikazon:flixotide
+salmeterol + flutikazon:seretide
+formoterol + budesonid:symbicort
+formoterol + beklometazon:foster
+tiotropium:spiriva
+montelukast:singulair
+terbutalin:bricanyl
+aminofilin:aminocardol
+asetilsistein:mucinac,asist
+bromheksin:bisolvon
+dornaz alfa:pulmozyme
+feniramin:avil
+setirizin:zyrtec
+desloratadin:aerius
+midazolam:dormicum
+propofol:diprivan
+deksmedetomidin:precedex,dexdor
+ketamin:ketalar
+remifentanil:ultiva
+fentanil:talinat,durogesic
+petidin:aldolan
+tramadol:contramal
+tiyopental:pental
+etomidat:hypnomidate
+flumazenil:anexate
+rokuronyum:esmeron
+sugammadeks:bridion
+sisatrakuryum:nimbex
+atrakuryum:tracrium
+süksametonyum:lystenon
+diazepam:diazem
+lorazepam:ativan
+alprazolam:xanax
+haloperidol:norodol
+klorpromazin:largaktil,largactil
+ketiapin:seroquel,cedrina
+risperidon:risperdal
+olanzapin:zyprexa
+biperiden:akineton
+essitalopram:cipralex
+sertralin:lustral
+fluoksetin:prozac
+paroksetin:paxil
+venlafaksin:efexor
+duloksetin:cymbalta
+mirtazapin:remeron
+trazodon:desyrel
+levetirasetam:keppra
+lakozamid:vimpat
+fenitoin:epanutin,epdantoin
+fenobarbital:luminal,luminaletten
+valproik asit / sodyum valproat:depakin,convulex
+karbamazepin:tegretol
+okskarbazepin:trileptal
+lamotrijin:lamictal
+topiramat:topamax
+gabapentin:neurontin
+pregabalin:lyrica
+levodopa + benserazid:madopar
+pramipeksol:pexola
+amantadin:pk merz
+donepezil:aricept
+rivastigmin:exelon
+memantin:ebixa
+pirasetam:nootropil
+piridostigmin:mestinon
+baklofen:lioresal
+tizanidin:sirdalud
+betahistin:betaserc
+parasetamol:parol,perfalgan,minoset
+metamizol:novalgin
+diklofenak:voltaren,dikloron
+deksketoprofen:arveles,deksalgin
+ibuprofen:brufen
+naproksen:apranax
+flurbiprofen:majezik
+lornoksikam:xefo
+meloksikam:melox
+selekoksib:celebrex
+parekoksib:dynastat
+allopurinol:zyloric,urikoliz
+kolşisin:colchicum
+rasburikaz:fasturtec
+takrolimus:prograf
+siklosporin:sandimmun
+mikofenolat mofetil:cellcept
+azatioprin:imuran
+hidroksiklorokin:plaquenil
+siyanokobalamin:dodex
+folik asit:folbiol
+kolekalsiferol:devit 3,devit,d cure,deltius
+kalsitriol:calcijex,rocaltrol
+B1 + B6 + B12 vitamini:benexol,apikobal
+demir karboksimaltoz:ferinject
+demir sükroz:venofer
+epoetin alfa:eprex
+epoetin beta:neorecormon
+darbepoetin alfa:aranesp
+filgrastim:neupogen,leucostim
+kalsiyum polistiren sülfonat:potex,sorbisterit
+sodyum zirkonyum siklosilikat:lokelma
+patiromer:veltassa
+potasyum sitrat + potasyum bikarbonat:pot k,kalinor
+potasyum klorür:kcl
+sodyum bikarbonat:norm asidoz,normoasidoz,nahco,nahco3
+sodyum klorür:nacl
+dekstroz:dekstroz
+sodyum klorür + potasyum klorür + kalsiyum klorür + sodyum laktat:laktatli ringer,ringer laktat
+sevelamer:renagel,renvela
+lantan karbonat:fosrenol
+sinakalset:mimpara
+parikalsitol:zemplar
+tamsulosin:flomax
+alfuzosin:xatral
+dutasterid:avodart
+finasterid:proscar
+nitrofurazon:furacin
+fusidik asit:fucidin
+mupirosin:bactroban
+gümüş sülfadiazin:silverdin
+dekspantenol:bepanthen
+basitrasin + neomisin:thiocilline
+klorheksidin + benzidamin:kloroben
+benzidamin:tantum
+pralidoksim:contrathion
+amino asitler + glukoz + lipid:olimel,smofkabiven,kabiven,nutriflex lipid,nutriflex lipid plus
+amino asitler:aminoven,aminosteril,nephrosteril
+soya yağı + orta zincirli trigliserit + zeytinyağı + balık yağı:smoflipid
+soya yağı + orta zincirli trigliserit:lipofundin
+balık yağı:omegaven
+alanil-glutamin:dipeptiven
+suda çözünen vitaminler:soluvit
+yağda çözünen vitaminler (A, D, E, K):vitalipid
+eser elementler:addamel`;
+let ETKM = null;
+const etNorm = s => ' '+acNorm(s).replace(/(\d)[.,](?=\d)/g, '$1_').replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim()+' ';
+/* bileşik ürün eki (Plus, Co-, HCT …): yalın marka eşleşmesi eksik etken madde gösterir, bu yüzden gösterilmez */
+const ETKOMB = /^(?:co|plus|comb|combi|kombi|comp|komp|hct|duo)$/;
+function etkenOf(ad){
+  if(!ETKM) ETKM = ETKEN.split('\n').flatMap(l => { const i = l.lastIndexOf(':'); return l.slice(i + 1).split(',').map(b => [etNorm(b), l.slice(0, i)]); }).sort((a, b) => b[0].length - a[0].length);
+  const t0 = etNorm(ad), hit = new Set(); let t = t0;
+  for(const [b, e] of ETKM) if(t.includes(b)){ hit.add(e); t = t.split(b).join(' | '); }
+  if(hit.size !== 1 || t.trim().split(' ').some(w => ETKOMB.test(w)) || /\| d /.test(t)) return '';
+  return [...hit][0];
+}
+/* etken maddenin bütün sözcükleri metinde geçiyor mu (yazım farkına karşı ilk 5 harf) */
+const etIn = (e, txt) => { const t = etNorm(txt); const w = etNorm(e).trim().split(' ').filter(x => x.length > 3);
+  return (/insulin/.test(etNorm(e)) && /insulin/.test(t)) || (w.length > 0 && w.every(x => t.includes(x.slice(0, 5)))); };
+/* order satırındaki ad → {nm: ad, et: parantez içi}. Adın sonundaki parantez korunur; eksik bileşen varsa tam etken madde yazılır */
+function adEt(ad, dir){
+  const s = String(ad || ''), m = s.match(/^(.*?)\s*\(([^()]*(?:\([^()]*\))?[^()]*)\)\s*$/), nm = m ? m[1] : s, et = m ? m[2] : '', e = dir ? '' : etkenOf(s);
+  if(!e || etIn(e, s)) return {nm, et};
+  return {nm, et:!et || etIn(et, e) ? e : et+'; '+e};
+}
+const etEl = et => et ? h('small', {class:'etk', title:'Etken madde: '+et, text:' ('+et+')'}) : null;
 function refText(key, kilo){
   const d = INFD[key];
   if(d){ if(!d.k || isNaN(kilo) || !(kilo > 0)) return '';
@@ -6868,7 +7210,7 @@ function openTxPkg(ctx, arr){
           cb.addEventListener('change', () => { setOv(R, {on:cb.checked}); if(cb.checked && t.cls && !t.ld) for(const x of rows) if(x !== R && x.on && x.t.cls === t.cls && !x.t.ld) setOv(x, {on:false}); draw(); });
           const dz = t.dir ? null : h('input', {type:'text', value:R.doz, disabled:dis, title:R.doz, 'aria-label':t.ad+' dozu'}); if(dz) dz.addEventListener('change', () => { setOv(R, {doz:dz.value}); draw(); });
           const tag = R.dup ? '“'+R.dup.T.t+'” paketinde' : R.st === 'var' ? '✓ order’da' : R.st === 'rev' ? 'order’da: '+(R.ex.doz || 'doz yok')+' — seçerseniz doz revize edilir' : '';
-          li.append(h('div', {class:'tpr'+(R.on ? ' on' : '')+(R.bl.length && !dis ? ' bl' : '')+(dis ? ' dis' : '')+(t.dir ? ' dir' : '')}, h('label', {class:'txa'}, cb, h('b', {text:(t.dir ? '📝 ' : '')+t.ad})), dz, t.dir ? null : h('i', {class:'oy', text:t.yol+(t.sure ? ' · '+t.sure+' gün' : '')}),
+          li.append(h('div', {class:'tpr'+(R.on ? ' on' : '')+(R.bl.length && !dis ? ' bl' : '')+(dis ? ' dis' : '')+(t.dir ? ' dir' : '')}, h('label', {class:'txa'}, cb, h('b', {text:(t.dir ? '📝 ' : '')+adEt(t.ad, t.dir).nm}), etEl(adEt(t.ad, t.dir).et)), dz, t.dir ? null : h('i', {class:'oy', text:t.yol+(t.sure ? ' · '+t.sure+' gün' : '')}),
             h('div', {class:'txn'}, tag ? h('em', {text:tag}) : null, R.bl.length && !dis ? h('strong', {text:'⛔ '+R.bl.join(' · ')}) : null, R.why ? h('em', {text:'↪ '+R.why}) : null, !dis && R.wn.length ? h('span', {class:'txw', text:'⚠ '+[...new Set(R.wn)].join(' · ')}) : null, h('small', {text:[t.renal, t.acik].filter(Boolean).join(' · ')})))); } }
       if(!rows.length) body.append(h('div', {class:'hint', text:'Paket seçince ilaçlar burada listelenir.'}));
       /* seçilenlerin order ile birlikte etkileşimleri */
@@ -7005,7 +7347,7 @@ function openPastOrd(ctx, arr){
       const tb = h('table', {class:'pastt'}, h('tr', null, ...['İlaç','Son doz / yol','Aldığı tarihler','Gün','Son durum',''].map(t => h('th', {text:t}))));
       for(const e of L){ const c = e.cur, st = c ? ordState(c, ctx.date) : null, tot = e.days.length;
         const sd = c ? (st.k === 'ks' ? 'Kesildi'+(c.kes ? ' '+trDate(c.kes).slice(0,5) : '') : c.durum === 'Pasif' ? 'Pasif' : st.info) : (e.st === 'ks' || e.last.kes) ? 'Kesildi '+trDate(e.last.kes || e.lastDate).slice(0,5) : e.last.durum === 'Pasif' ? 'Pasif (son: '+trDate(e.lastDate).slice(0,5)+')' : 'Listede yok (son: '+trDate(e.lastDate).slice(0,5)+')';
-        tb.append(h('tr', {class:'cat-'+ordCat(e.last)}, h('td', null, h('b', {text:e.ad})), h('td', {text:[e.last.doz, e.last.yol].filter(hasData).join(' · ')}),
+        tb.append(h('tr', {class:'cat-'+ordCat(e.last)}, h('td', null, h('b', {text:adEt(e.ad).nm}), etEl(adEt(e.ad, e.last.yol === 'Direktif').et)), h('td', {text:[e.last.doz, e.last.yol].filter(hasData).join(' · ')}),
           h('td', {text:e.ranges.length ? e.ranges.map(r => r[0] === r[1] ? trDate(r[0]).slice(0,5) : trDate(r[0]).slice(0,5)+' – '+trDate(r[1]).slice(0,5)).join(', ') : '—'}),
           h('td', {text:tot ? tot+' gün' : '—'}), h('td', {text:sd}),
           h('td', null, h('button', {type:'button', class:'btn sm pri', text:'↩ Ana order’a taşı', onclick:() => {
@@ -7111,7 +7453,7 @@ function ordMatrixData(p, date){
 }
 function ordMxHTML(p, date, mode){
   const D = ordMatrixData(p, date), e = esc;
-  const nm = a => { const m = String(a).match(/^(.*?)\s*\((.*)\)\s*$/); return m ? '<b>'+e(m[1])+'</b> <small>'+e(m[2])+'</small>' : '<b>'+e(a)+'</b>'; };
+  const nm = a => { const m = adEt(a); return '<b>'+e(m.nm)+'</b>'+(m.et ? ' <small>('+e(m.et)+')</small>' : ''); };
   if(mode === 'h'){
     let t = '<table class="omx"><thead><tr><th class="l">İlaç / sıvı</th><th>Doz</th><th>Yol</th>'+MX_H.map(x => '<th class="hh'+(x===8||x===16||x===0?' sh':'')+'">'+String(x).padStart(2,'0')+'</th>').join('')+'</tr></thead><tbody>';
     for(const it of D.today){
@@ -8277,8 +8619,7 @@ function renderField(f, obj, ctx){
         const dzch = !!(po && stt.k !== 'ks' && ((po.doz||'').trim() !== (it.doz||'').trim() || (po.yol||'') !== (it.yol||'')));
         const open = ORDOPEN.has(it) || !hasData(it.ad);
         const act = (txt, tt, fn, cls) => h('button', {type:'button', class:'ob'+(cls?' '+cls:''), title:tt, text:txt, onclick:e => { e.stopPropagation(); if(fn() === false) return; ctx.changed(); ctx.rerender(); }});
-        const pm = String(it.ad||'').match(/^(.*?)\s*\(([^()]*(?:\([^()]*\))?[^()]*)\)\s*$/);
-        const nm = pm ? pm[1] : (it.ad||'(adsız)'), et = pm ? pm[2] : '';
+        const {nm:nm0, et} = adEt(it.ad, it.yol === 'Direktif' || it._lt), nm = nm0 || '(adsız)';
         const tm = shT(it.saat), multiT = String(it.saat||'').includes(',');
         const yeni = hasData(it.ad) && stt.k !== 'ks' && (it.bas || ctx.date) === ctx.date;
         const selm = !!S.ordSel, chk = selm ? h('input', {type:'checkbox', title:'Toplu silme için seç'}) : null;
@@ -8286,7 +8627,7 @@ function renderField(f, obj, ctx){
         const rdz = RDZ && RDZ.get(it);
         const row = h('div', {class:'ordr ord-'+stt.k+(rdz ? ' rdblink' : '')+(cat && !old ? ' cat-'+cat : '')+(old ? ' cutrow' : '')+(it._lt ? ' labrow' : '')+(open?' op':'')+(yeni?' yeni':'')+(dzch?' dzch':'')+(selm && ORDSEL.has(it) ? ' sel' : ''), title:selm ? 'Seçmek için kutuyu işaretleyin' : 'Düzenlemek için tıklayın', onclick:() => { if(selm){ chk.click(); return; } if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); ctx.rerender(); }},
           selm ? h('span', {class:'on'}, chk) : h('span', {class:'on', text:String(ix+1)}),
-          h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), et ? h('small', {text:' '+et}) : null, old ? null : infEl(infKey(it)), yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (günlük revize edilir)', text:'⚙ oto'}) : null,
+          h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), etEl(et), old ? null : infEl(infKey(it)), yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (günlük revize edilir)', text:'⚙ oto'}) : null,
             (VAS && hasData(it.ad) && stt.k !== 'ks' && IVY_RE.test(it.yol||'')) ? (VAS.lv === 'per' && CENT_RE.test(it.ad) ? h('i', {class:'otag vy bad', title:'Santral yol gerektiren ilaç — santral kateter yok; CVP takılması önerilir', text:'⚠ Periferik — santral yol gerekli'}) : h('i', {class:'otag vy '+VAS.lv, title:'Bu ilaç: '+VAS.t, text:'↳ '+VAS.sh})) : null,
             RDC.has(it) ? h('i', {class:'otag rn '+RDC.get(it).k, title:RDC.get(it).msg, text:RDC.get(it).k === 'lo' ? '⬆ GFR düzeldi — doz' : RDC.get(it).k === 'hi' ? '⚠ renal doz yüksek' : '⚠ renal doz'}) : null, it.kendi ? h('i', {class:'okendi', title:'Hastanın kendi ilacı', text:'🏠 Kendi ilacı'}) : null, it.yuk === 'Yükleme' ? h('i', {class:'otag yk', title:'Yükleme dozu — yalnız bu gün; ertesi güne aktarılmaz', text:'⚡ yükleme'}) : null),
           h('span', {class:'od'}, it.doz||'', multiT && tm ? h('small', {text:' · '+tm}) : null),
@@ -8310,9 +8651,9 @@ function renderField(f, obj, ctx){
         if(open) g.append(h('div', {class:'ordedit'}, renderFields(f.fields, it, ctx)));
       });
       if(past.length){ if(!gseen.has('_cut')) g.append(cutHead());
-        if(!pastHid) for(const c of past){ const x = c.it, pm = String(x.ad).match(/^(.*?)\s*\(([^()]*(?:\([^()]*\))?[^()]*)\)\s*$/);
+        if(!pastHid) for(const c of past){ const x = c.it, pm = adEt(x.ad, x.yol === 'Direktif');
           g.append(h('div', {class:'ordr ord-ks cutrow past', title:'Önceki günlerde kesildi — ayrıntı için o günün order’ına bakın'}, h('span', {class:'on'}),
-            h('span', {class:'oa'}, h('b', {text:pm ? pm[1] : x.ad}), pm ? h('small', {text:' '+pm[2]}) : null), h('span', {class:'od', text:x.doz || ''}),
+            h('span', {class:'oa'}, h('b', {text:pm.nm}), etEl(pm.et)), h('span', {class:'od', text:x.doz || ''}),
             h('span', null, x.yol ? h('i', {class:'oy', text:YOLK[x.yol] || x.yol}) : null), ordDates(c.bas, c.kes, ctx.date, Object.assign({kt:x.kt}, c)),
             h('span', {class:'oi'}, h('i', {class:'ordinfo ks', text:c.rem ? 'Listeden çıkarıldı' : c.sure ? 'Süresi doldu' : 'Kesildi'}), hasData(x.acik) ? h('small', {text:' '+x.acik}) : null),
             h('span', {class:'oacts'}, h('button', {type:'button', class:'ob', title:'Bugün yeniden başlat', text:'↺', onclick:e => { e.stopPropagation(); ordRestart(ctx, arr, x); ctx.changed(); ctx.rerender(); bedToast('↺ '+x.ad+' bugün yeniden başlandı'); }})))); } }
