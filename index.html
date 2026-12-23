@@ -764,9 +764,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '18.1';
+const VER = '18.2';
 const VERSIONS = [
-  ['18.1', '23.12.2026', ['Order: her ilaç ve direktifin “Durum · açıklama” sütununda nasıl eklendiği yazar — elle (hangi pencereden / paketten), otomatik (hangi değer nedeniyle), otomatik öneri olup onayla, belgeden (e-Dosya, HBYS metni, fotoğraf) ya da Transfüzyon kaydından; üzerine gelince ekleme tarihi ve saati görünür', 'Bilgi sonraki günlere ilaçla birlikte taşınır; “Lab takibi” satırında her tahlil grubunun kaynağı ayrı yazılır. Önceki sürümlerde kaydedilmiş ve izi bulunmayan satırlarda “Eklenme nedeni kayıtlı değil” yazar']],
+  ['18.2', '23.12.2026', ['Order: her ilaç ve direktifin “Durum · açıklama” sütununda nasıl eklendiği yazar — elle (hangi pencereden / paketten), otomatik (hangi değer nedeniyle), otomatik öneri olup onayla, belgeden (e-Dosya, HBYS metni, fotoğraf) ya da Transfüzyon kaydından; üzerine gelince ekleme tarihi ve saati görünür', 'Bilgi sonraki günlere ilaçla birlikte taşınır; “Lab takibi” satırında her tahlil grubunun kaynağı ayrı yazılır. Önceki sürümlerde kaydedilmiş ve izi bulunmayan satırlarda “Eklenme nedeni kayıtlı değil” yazar']],
   ['18.0', '23.12.2026', ['Her hastaya “📄 PDF yükle” düğmesi (yatak listesi ve hasta kartı): taranmış sayfalar tarayıcı içinde OCR ile okunur, metni olan sayfalar doğrudan okunur; PDF hiçbir sunucuya gönderilmez', 'Okunan tahlil, kan gazı, order, konsültasyon, görüntüleme, kültür, klinik seyir ve anamnez kontrol penceresinde PDF ile yan yana gösterilir; onaydan sonra kendi tarihlerine işlenir. Kayıttakiyle çelişen değerler ve OCR ile okunan order’lar kendiliğinden seçilmez', 'Belgedeki ad / hasta no seçili hastayla uyuşmazsa onay istenir. PDF’ler hasta kartındaki “📎 PDF’ler” listesinde saklanır']],
   ['17.9', '23.12.2026', ['Order: “🧩 Hazır tedavi paketleri” penceresi — tanı tanı hazır tedavi paketleri; hastanın tanılarına uyan paketler kendiliğinden seçili gelir, işaretlenen ilaç ve direktifler tek düğmeyle order’a eklenir', 'Paketler hastaya göre uyarlanır: kilo ve GFR / HD / CRRT’ye göre doz, alerji, oral kapalı, kanama riski, K, kan basıncı ve nabız denetimi; order’da olan ilaç ikinci kez eklenmez, kesilmiş ilaç kendiliğinden seçilmez, yeni etkileşimler eklemeden önce gösterilir', 'Oral vankomisin (C. difficile) için IV renal doz uyarısı verilmez']],
   ['17.7', '23.12.2026', ['Tanılar: psikiyatrik tanılar eklendi — 7 başlıkta 47 tanı (psikotik, duygudurum, anksiyete / stres, alkol ve madde, bedensel belirti / yeme / uyku, kişilik ve nörogelişimsel, acil ve yoğun bakım)', 'Psikiyatrik tanılar belge metinlerinden otomatik tanınır; “ST depresyonu”, “solunum depresyonu”, “bipolar koter” gibi ifadeler tanı sayılmaz']],
@@ -7060,7 +7060,7 @@ function ordRestart(ctx, arr, last){
    elle: hekim ekledi · oto: kural onaysız ekledi · onay: otomatik öneri, onayla eklendi · belge: PDF / metin / fotoğraf · sek: başka sekmedeki kayıt */
 const EKT = {elle:'✋ Elle eklendi', oto:'⚙ Otomatik eklendi', onay:'⚙ Otomatik öneri, onayla eklendi', belge:'📄 Belgeden aktarıldı', sek:'🔗 Kayıttan eklendi'};
 const ekY = (k, n) => [k, String(n || '').replace(/\|/g, '/').trim(), nowTS().slice(0, 16)].join('|');
-/* `ek` yokken (v18.1 öncesi kayıt) yalnız açıklamaya ekleme anında yazılmış ibareye bakılır; iz yoksa tahmin edilmez */
+/* `ek` yokken (v18.2 öncesi kayıt) yalnız açıklamaya ekleme anında yazılmış ibareye bakılır; iz yoksa tahmin edilmez */
 const EKOLD = [[/(?:^|\s·\s)(?:⚙ )?Otomatik: ([^·]*?)(?=\s·|$)/, 'oto'], [/(?:^|\s·\s)(Renal sekmesinden) eklendi(?=\s·|$)/, 'elle'], [/(?:^|\s·\s)(Antitrombotik \/ profilaksi bölümünden) eklendi(?=\s·|$)/, 'elle'],
   [/(?:^|\s·\s)(Transfüzyon sekmesi)nden(?=\s·|$)/, 'sek'], [/(?:^|\s·\s)📄 (e-Dosya order \([^)]*\))(?=\s·|$)/, 'belge'], [/(?:^|\s·\s)📷 (Tedavi planı fotoğraf)ından \(OCR\)/, 'belge'], [/(?:^|\s·\s)Paket: ([^·]*?)(?=\s·|$)/, 'elle']];
 function ekOf(it){
@@ -7076,7 +7076,7 @@ function ekEl(it){
   if(Array.isArray(it._lt)){ const G = new Map(); for(const e of it._lt){ const k = EKT[e.o] ? e.o : 'yok'; if(!G.has(k)) G.set(k, new Set()); G.get(k).add(e.s); }
     return [...G].map(([k, S0]) => el(k, (EKT[k] || 'Elle mi otomatik mi eklendiği kayıtlı değil')+' — '+[...S0].join(', '))); }
   const e = ekOf(it), t = ekTxt(e);
-  return el(e ? e.k : 'yok', t, t+(e && e.t ? ' ('+trDate(e.t.slice(0, 10))+' '+e.t.slice(11, 16)+')' : e ? '' : ' (bu bilgi v18.1’den önce tutulmuyordu)'));
+  return el(e ? e.k : 'yok', t, t+(e && e.t ? ' ('+trDate(e.t.slice(0, 10))+' '+e.t.slice(11, 16)+')' : e ? '' : ' (bu bilgi v18.2’den önce tutulmuyordu)'));
 }
 /* ekranda aynı neden iki kez yazılmasın: ekleme ibaresi açıklamadan yalnız gösterimde çıkarılır, kayıt değişmez */
 const ekAcik = it => { let a = String(it.acik || ''); if(ekOf(it) && !Array.isArray(it._lt)) for(const [re] of EKOLD.slice(0, 5).concat(EKOLD.slice(6))) a = a.replace(re, ''); return a.replace(/^\s*·\s*/, '').trim(); };
