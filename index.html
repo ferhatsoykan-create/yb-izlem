@@ -154,7 +154,8 @@ textarea{resize:vertical;min-height:34px;display:block}
 .oacts{display:flex;gap:2px;justify-content:flex-end}.ob{border:0;background:none;padding:2px 4px;border-radius:4px;font-size:13px;line-height:1;opacity:.55;cursor:pointer}.ob:hover{opacity:1;background:#e3e9f0}.ob.dng:hover{background:var(--badbg)}.ob.on{opacity:1;background:var(--warnbg)}
 .ordr.ord-ks b{text-decoration:line-through}.ordr.yeni .oa b,.ordr.yeni .od{color:var(--bad,#b3261e);font-weight:800}.ordr.ord-ks{opacity:.6}.ordr.ord-sd{background:var(--badbg)}
 .ordedit{padding:6px 10px 8px 32px;background:#f6fafa;border-top:1px dashed var(--teal)}
-@media(max-width:900px){.ordr{grid-template-columns:20px 1fr auto;}.ordr>span:nth-child(3),.ordr>span:nth-child(4),.ordr>span:nth-child(6),.ordr.ordhd>.odt{display:none}.ordr>.odt{grid-row:2;grid-column:2 / -1}}
+@media(max-width:900px){.ordr{grid-template-columns:20px 1fr auto;}.ordr>span:nth-child(3),.ordr>span:nth-child(4),.ordr>span:nth-child(6),.ordr.ordhd>.odt{display:none}.ordr>.odt{grid-row:2;grid-column:2 / -1}.ordr:not(.ordhd)>.oi{display:block!important;grid-row:3;grid-column:2 / -1}}
+.ekn{display:block;white-space:normal;font-size:11px;line-height:1.3;color:#5b6b7e;margin-top:1px}.ekn.ek-oto,.ekn.ek-onay{color:#6a4a00}.ekn.ek-belge,.ekn.ek-sek{color:#1f4e79}.ekn.ek-yok{color:#8a94a0;font-style:italic}
 .ordr:not(.ordhd) .odt{font-size:12px;font-variant-numeric:tabular-nums;color:#33475b}.ordr .odt .dk{color:#b3261e;font-weight:700}.ordr .odt .dv{color:#2e7d32}.ordr .odt .dp{color:#8a5a00}
 .ordgh.cutg{background:#e4e7eb;color:#4b5866;margin-top:12px}.ordgh.cutg .ogc{background:#7d8894}.ordgh.cutg .linkbtn{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500}
 .ordr.cutrow,.ordr.cutrow:hover{background:#f6f7f8;opacity:1}.ordr.cutrow .oa b,.ordr.cutrow .od{color:#6b7785!important;font-weight:600}.ordr.cutrow.past{cursor:default}
@@ -763,8 +764,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '18.0';
+const VER = '18.1';
 const VERSIONS = [
+  ['18.1', '23.12.2026', ['Order: her ilaç ve direktifin “Durum · açıklama” sütununda nasıl eklendiği yazar — elle (hangi pencereden / paketten), otomatik (hangi değer nedeniyle), otomatik öneri olup onayla, belgeden (e-Dosya, HBYS metni, fotoğraf) ya da Transfüzyon kaydından; üzerine gelince ekleme tarihi ve saati görünür', 'Bilgi sonraki günlere ilaçla birlikte taşınır; “Lab takibi” satırında her tahlil grubunun kaynağı ayrı yazılır. Önceki sürümlerde kaydedilmiş ve izi bulunmayan satırlarda “Eklenme nedeni kayıtlı değil” yazar']],
   ['18.0', '23.12.2026', ['Her hastaya “📄 PDF yükle” düğmesi (yatak listesi ve hasta kartı): taranmış sayfalar tarayıcı içinde OCR ile okunur, metni olan sayfalar doğrudan okunur; PDF hiçbir sunucuya gönderilmez', 'Okunan tahlil, kan gazı, order, konsültasyon, görüntüleme, kültür, klinik seyir ve anamnez kontrol penceresinde PDF ile yan yana gösterilir; onaydan sonra kendi tarihlerine işlenir. Kayıttakiyle çelişen değerler ve OCR ile okunan order’lar kendiliğinden seçilmez', 'Belgedeki ad / hasta no seçili hastayla uyuşmazsa onay istenir. PDF’ler hasta kartındaki “📎 PDF’ler” listesinde saklanır']],
   ['17.9', '23.12.2026', ['Order: “🧩 Hazır tedavi paketleri” penceresi — tanı tanı hazır tedavi paketleri; hastanın tanılarına uyan paketler kendiliğinden seçili gelir, işaretlenen ilaç ve direktifler tek düğmeyle order’a eklenir', 'Paketler hastaya göre uyarlanır: kilo ve GFR / HD / CRRT’ye göre doz, alerji, oral kapalı, kanama riski, K, kan basıncı ve nabız denetimi; order’da olan ilaç ikinci kez eklenmez, kesilmiş ilaç kendiliğinden seçilmez, yeni etkileşimler eklemeden önce gösterilir', 'Oral vankomisin (C. difficile) için IV renal doz uyarısı verilmez']],
   ['17.7', '23.12.2026', ['Tanılar: psikiyatrik tanılar eklendi — 7 başlıkta 47 tanı (psikotik, duygudurum, anksiyete / stres, alkol ve madde, bedensel belirti / yeme / uyku, kişilik ve nörogelişimsel, acil ve yoğun bakım)', 'Psikiyatrik tanılar belge metinlerinden otomatik tanınır; “ST depresyonu”, “solunum depresyonu”, “bipolar koter” gibi ifadeler tanı sayılmaz']],
@@ -2183,11 +2185,12 @@ function autoRx(rec, p, P, gate){
   let ch = false;
   const act = re => L.filter(x => hasData(x.ad) && re.test(x.ad) && ordState(x, day).k === 'ak');
   const push = it => { const e = L.findIndex(x => !hasData(x.ad)); if(e >= 0) L.splice(e, 1); L.push(Object.assign({bas:day, durum:'Aktif'}, it)); ch = true; };
-  const note = (it, t) => { const base = String(it.acik||'').replace(/\s*(?:·\s*)?⚙ [^·]*?(?=\s*·|$)/g, '').replace(/^\s*·\s*/,'').trim(); const nv = ['⚙ '+t, base].filter(Boolean).join(' · '); if(nv !== it.acik){ it.acik = nv; ch = true; } };
+  const note = (it, t) => { if(!it.ek){ const e = ekOf(it); if(e) it.ek = [e.k, e.n, ''].join('|'); }   /* eski kayıttaki ekleme ibaresi revizyon notuyla silinmesin */
+    const base = String(it.acik||'').replace(/\s*(?:·\s*)?⚙ [^·]*?(?=\s*·|$)/g, '').replace(/^\s*·\s*/,'').trim(); const nv = ['⚙ '+t, base].filter(Boolean).join(' · '); if(nv !== it.acik){ it.acik = nv; ch = true; } };
   const manual = it => it._rx && it._rx.d === day && it._rx.doz !== it.doz;
   const setDose = (re, ad, doz, yol, why, key) => {
     const its = act(re), it = its[0];
-    if(!it){ if(gate(key, 'Eklendi: '+ad+' '+doz+' '+yol+' ('+why+')', () => push({ad, doz, yol, acik:'⚙ Otomatik: '+why, _rx:{d:day, doz}}), 'Order’a ekle: '+ad+' '+doz+' '+yol+' — '+why)) ch = true; return; }
+    if(!it){ if(gate(key, 'Eklendi: '+ad+' '+doz+' '+yol+' ('+why+')', () => push({ad, doz, yol, acik:'⚙ Otomatik: '+why, ek:ekY('onay', why), _rx:{d:day, doz}}), 'Order’a ekle: '+ad+' '+doz+' '+yol+' — '+why)) ch = true; return; }
     if(manual(it)) return;
     if(it.doz !== doz){ const old = it.doz || '—';
       if(gate(key, 'Doz revize: '+it.ad+' '+old+' → '+doz+' ('+why+')', () => { it.doz = doz; if(yol) it.yol = yol; it._rx = {d:day, doz}; note(it, 'Otomatik revize: '+old+' → '+doz+' ('+why+')'); }, 'Doz revize: '+it.ad+' '+old+' → '+doz+' — '+why)) ch = true; }
@@ -2247,13 +2250,13 @@ function autoRx(rec, p, P, gate){
     if(alb > 0 && alb < 3 && !albTyping(rec, alb) && !albOnsSeen(p)){
       const why = 'albümin '+f(alb)+' g/dL < 3';
       if([].concat((d.bes||{}).tur || []).includes('Kapalı')) alog(rec, 'albons-npo', 'Albümin '+f(alb)+' g/dL (< 3) ama oral kapalı — Protifar / Abound eklenmedi, oral açılınca eklenecek');
-      else { push({ad:'Protifar / Abound', doz:'2×1', yol:'PO', acik:'⚙ Otomatik: '+why, _rx:{d:day, doz:'2×1'}}); d.albOns = day;
+      else { push({ad:'Protifar / Abound', doz:'2×1', yol:'PO', acik:'⚙ Otomatik: '+why, ek:ekY('oto', why), _rx:{d:day, doz:'2×1'}}); d.albOns = day;
         alog(rec, 'albons', 'Eklendi: Protifar / Abound 2×1 PO ('+why+')'); if(p === curP()) bedToast('🥛 Order’a eklendi: Protifar / Abound 2×1 PO — '+why); } } }
   /* metabolik alkaloz: HCO₃ > 36 → Diazomid (asetazolamid) 1×1 PO; < 35 → pasif */
   if(P.hco3 !== undefined){
     const DZ = /diazomid|asetazolamid|acetazolamid|diamox/i;
     if(P.hco3 > 36 && !act(DZ).length && !L.some(x => hasData(x.ad) && DZ.test(x.ad) && x.durum === 'Pasif' && x._dzp !== day)){
-      if(gate('dz+', 'Eklendi: Diazomid 250 mg tb 1×1 PO (HCO₃ '+f(P.hco3)+' > 36, metabolik alkaloz)', () => push({ad:'Diazomid 250 mg tb (asetazolamid)', doz:'1×1', yol:'PO', acik:'⚙ Otomatik: HCO₃ '+f(P.hco3)+' > 36', _rx:{d:day, doz:'1×1'}}),
+      if(gate('dz+', 'Eklendi: Diazomid 250 mg tb 1×1 PO (HCO₃ '+f(P.hco3)+' > 36, metabolik alkaloz)', () => push({ad:'Diazomid 250 mg tb (asetazolamid)', doz:'1×1', yol:'PO', acik:'⚙ Otomatik: HCO₃ '+f(P.hco3)+' > 36', ek:ekY('onay', 'HCO₃ '+f(P.hco3)+' > 36, metabolik alkaloz'), _rx:{d:day, doz:'1×1'}}),
         'Order’a ekle: Diazomid 250 mg tb 1×1 PO — HCO₃ '+f(P.hco3)+' mmol/L (> 36, metabolik alkaloz)')) ch = true; }
     else if(P.hco3 < 35) for(const it of act(DZ)) if(it.durum !== 'Pasif' && gate('dz-:'+it.ad, 'Pasife alındı: '+it.ad+' (HCO₃ '+f(P.hco3)+' < 35)', () => { it.durum = 'Pasif'; it._dzp = day; note(it, 'Otomatik pasif: HCO₃ '+f(P.hco3)+' < 35'); },
         'Diazomid pasife alınsın: '+it.ad+' — HCO₃ '+f(P.hco3)+' mmol/L (< 35)')) ch = true;
@@ -2294,12 +2297,12 @@ function autoRx(rec, p, P, gate){
       if([].concat(bs.tur || []).includes('Kapalı')){
         const DEX = /dekstroz|dextroz|dextrose|glukoz|%\s*(5|10|20|30)\s*dx|\bdx\b/i, par = [].concat(bs.par || []);
         const hasPN = act(TPN_RE).some(x => x.durum !== 'Pasif') || act(DEX).some(x => x.durum !== 'Pasif') || par.some(t => /^(Dx|N\d+|Mix)$/.test(t));
-        if(!hasPN && gate('nor-n7:'+day, 'Eklendi: Olimel N7E 1500 ml (santral) — oral kapalı, noradrenalin '+f(nv)+' > 0,3', () => { push({ad:'Olimel N7E 1500 ml', doz:'', u:'ml/saat', yol:'IV infüzyon (santral)', acik:'⚙ Otomatik: oral kapalı, noradrenalin '+f(nv)+' mcg/kg/dk — hız hedef kaloriye göre (≈ 1,1 kcal/ml)'}); bs.par = ['N7']; },
+        if(!hasPN && gate('nor-n7:'+day, 'Eklendi: Olimel N7E 1500 ml (santral) — oral kapalı, noradrenalin '+f(nv)+' > 0,3', () => { push({ad:'Olimel N7E 1500 ml', doz:'', u:'ml/saat', yol:'IV infüzyon (santral)', ek:ekY('onay', 'oral kapalı, noradrenalin '+f(nv)+' mcg/kg/dk (> 0,3)'), acik:'⚙ Otomatik: oral kapalı, noradrenalin '+f(nv)+' mcg/kg/dk — hız hedef kaloriye göre (≈ 1,1 kcal/ml)'}); bs.par = ['N7']; },
           'Oral kapalı ve dekstroz / TPN yok — Olimel N7E 1500 ml (santral) başlansın mı? (noradrenalin '+f(nv)+' mcg/kg/dk)')) ch = true; } } }
   /* yatışın ilk 4 gününde order’da EKG mutlaka olsun */
   { const y0 = p.yatis || (daysOf(p.id)[0] || {}).date; if(y0 && dayDiff(y0, day) >= 0 && dayDiff(y0, day) < 4){
       const E = L.filter(x => hasData(x.ad) && /\bekg\b|elektrokardiyo/i.test(x.ad) && ordState(x, day).k !== 'ks');
-      if(!E.length){ push({ad:'EKG çekilsin (12 derivasyon)', doz:'1×1', yol:'Direktif', acik:'⚙ Otomatik: yatışın ilk 4 günü her gün EKG ('+trDate(y0)+' – '+trDate(addDays(y0, 3))+')', kes:addDays(y0, 4)}); alog(rec, 'ekg4:'+day, 'Eklendi: EKG (yatışın ilk 4 günü)'); ch = true; }
+      if(!E.length){ push({ad:'EKG çekilsin (12 derivasyon)', doz:'1×1', yol:'Direktif', ek:ekY('oto', 'yatışın ilk 4 günü her gün EKG'), acik:'⚙ Otomatik: yatışın ilk 4 günü her gün EKG ('+trDate(y0)+' – '+trDate(addDays(y0, 3))+')', kes:addDays(y0, 4)}); alog(rec, 'ekg4:'+day, 'Eklendi: EKG (yatışın ilk 4 günü)'); ch = true; }
       else for(const x of E) if(x.durum === 'Pasif'){ x.durum = 'Aktif'; ch = true; } } }
   /* tek TPN: yeni başlanan TPN (ör. Olimel N7E) varken eskisi (N4E) kesilir */
   { const T = L.filter(x => hasData(x.ad) && TPN_RE.test(x.ad) && ordState(x, day).k === 'ak' && x.durum !== 'Pasif');
@@ -2434,7 +2437,7 @@ function paraSync(rec){
     const userChanged = c._s !== undefined && !!c.on !== c._s;
     if(userChanged){
       if(c.on && !act){ if(its[0]) its[0].durum = 'Aktif';
-        else { const e = list.findIndex(x => !hasData(x.ad)); if(e >= 0) list.splice(e, 1); list.push(Object.assign({bas:rec.date, durum:'Aktif', doz:hasData(c.d) ? c.d : '', acik:'Renal sekmesinden eklendi'}, def)); } }
+        else { const e = list.findIndex(x => !hasData(x.ad)); if(e >= 0) list.splice(e, 1); list.push(Object.assign({bas:rec.date, durum:'Aktif', doz:hasData(c.d) ? c.d : '', acik:'Renal sekmesinden eklendi', ek:ekY('elle', 'Renal sekmesinden')}, def)); } }
       else if(!c.on && act){ for(const x of its){ x.durum = 'Kesildi'; x.kes = rec.date; } }
       c._s = !!c.on; ch = true; continue;
     }
@@ -2469,7 +2472,7 @@ function proSync(rec){
     if(userChanged){
       if(c.on && !act){
         const pas = its[0];
-        if(pas){ pas.durum = 'Aktif'; } else { const e = list.findIndex(x => !hasData(x.ad)); if(e >= 0) list.splice(e, 1); list.push(Object.assign({bas:rec.date, durum:'Aktif', acik:'Antitrombotik / profilaksi bölümünden eklendi'}, def, hasData(c.d) ? {doz:c.d} : {})); }
+        if(pas){ pas.durum = 'Aktif'; } else { const e = list.findIndex(x => !hasData(x.ad)); if(e >= 0) list.splice(e, 1); list.push(Object.assign({bas:rec.date, durum:'Aktif', acik:'Antitrombotik / profilaksi bölümünden eklendi', ek:ekY('elle', 'Antitrombotik / profilaksi bölümünden')}, def, hasData(c.d) ? {doz:c.d} : {})); }
       } else if(!c.on && act){ for(const x of its) if(x.durum !== 'Pasif'){ x.durum = 'Pasif'; } }
       c._s = !!c.on; ch = true; continue;
     }
@@ -2702,7 +2705,7 @@ function sugList(rec, p){
     if(!isNaN(fo) && fo < 3 && !has(/folbiol|folik\s*asit|folat/i) && sg.fol === undefined){ const why = 'Folat '+fx2(fo)+' ng/mL (< 3)'; out.push({k:'fol', why, txt:'Folbiol tb 1×1 PO', it:{ad:'Folbiol tb', doz:'1×1', yol:'PO', acik:why}}); } }
   /* referans dışı tahliller → 3 gün günlük kontrol direktifi */
   try{ const ab = labAbnFollow(rec, p); if(ab.yeni.length && sg.labab === undefined)
-      out.push({k:'labab', why:'Referans dışı: '+ab.yeni.map(a => a.ad+' '+fx2(a.v)+(a.fl === 'hi' ? ' ↑' : ' ↓')).join(', '), txt:'3 gün günlük kontrol: '+ab.yeni.map(a => a.ad).join(', '), fn:arr => { labAbnAdd(arr, rec, ab.yeni); labRowSync(rec); }}); }catch(e){}
+      out.push({k:'labab', why:'Referans dışı: '+ab.yeni.map(a => a.ad+' '+fx2(a.v)+(a.fl === 'hi' ? ' ↑' : ' ↓')).join(', '), txt:'3 gün günlük kontrol: '+ab.yeni.map(a => a.ad).join(', '), fn:arr => { labAbnAdd(arr, rec, ab.yeni, 'onay'); labRowSync(rec); }}); }catch(e){}
   /* dışkılama > 3 gün → BT enema */
   const kab = disGap(rec, p);
   if(kab !== null && kab > 3 && !has(/enema|lavman/i) && sg.enema === undefined){
@@ -2741,7 +2744,7 @@ function sugCheck(){
         h('button', {type:'button', class:'btn sm pri', text:'Evet, ekle', onclick:() => {
           const o = rec.data.ord || (rec.data.ord = {}), arr = Array.isArray(o.list) ? o.list : (o.list = []);
           const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1);
-          if(s.fn) s.fn(arr); else arr.push(Object.assign({bas:rec.date, durum:'Aktif'}, s.it));
+          if(s.fn) s.fn(arr); else arr.push(Object.assign({bas:rec.date, durum:'Aktif', ek:ekY('onay', s.why)}, s.it));
           (rec.data.sug || (rec.data.sug = {}))[s.k] = 'evet'; touchD(rec); row.remove(); bedToast('💊 '+s.txt+' order’a eklendi'); done(); }}),
         h('button', {type:'button', class:'btn sm', text:'Hayır', onclick:() => { (rec.data.sug || (rec.data.sug = {}))[s.k] = 'hayır'; touchD(rec); row.remove(); done(); }}));
       body.append(row);
@@ -2787,8 +2790,8 @@ function ordGuard(rec, P, gate){
     if(!tur.includes('Kapalı')){ bes.tur = ['Kapalı'].concat(tur.filter(x => x !== 'Açık' && !/Rejim|diyet|Mama/i.test(x))); }
     const act = re => list.some(x => hasData(x.ad) && re.test(x.ad) && ordState(x, rec.date).k !== 'ks');
     const push = it => { const e = list.findIndex(x => !hasData(x.ad)); if(e >= 0) list.splice(e, 1); list.push(Object.assign({bas:rec.date, durum:'Aktif'}, it)); };
-    if(!act(/oral\s*stop|oral\s*almayacak|\bnpo\b/i)) push({ad:'Oral stop (oral almayacak)', doz:'', yol:'Diğer', acik:'Otomatik: PPI 1×5 infüzyona geçildi ('+tagP+')'});
-    if(!act(/%\s*20\s*de[kx]stroz|%\s*20\s*dextroz/i)) push({ad:'%20 Dekstroz', doz:'20 ml/saat', yol:'IV infüzyon', acik:'Otomatik: oral stop'});
+    if(!act(/oral\s*stop|oral\s*almayacak|\bnpo\b/i)) push({ad:'Oral stop (oral almayacak)', doz:'', yol:'Diğer', acik:'Otomatik: PPI 1×5 infüzyona geçildi ('+tagP+')', ek:ekY('onay', 'PPI 1×5 infüzyona geçildi: '+tagP)});
+    if(!act(/%\s*20\s*de[kx]stroz|%\s*20\s*dextroz/i)) push({ad:'%20 Dekstroz', doz:'20 ml/saat', yol:'IV infüzyon', acik:'Otomatik: oral stop', ek:ekY('onay', 'PPI infüzyonu nedeniyle oral stop: '+tagP)});
     const po = list.filter(x => hasData(x.ad) && x.yol === 'PO' && ordState(x, rec.date).k === 'ak');
     for(const x of po) setNoteM(x, '⚠', '⚠ Oral stop — PO verilemez, yolu gözden geçirin');
   }, 'PPI infüzyonu nedeniyle: oral stop + %20 dekstroz 20 ml/saat eklensin, PO ilaçlara uyarı yazılsın');
@@ -2809,7 +2812,7 @@ function ordGuard(rec, P, gate){
   if(pas.length && !(P && P.inr !== undefined && P.inr > 2.5) && !list.some(x => hasData(x.ad) && /varis|çorap|antiembolik|kompresyon|\bkpc\b|aralıklı\s*pnömatik/i.test(x.ad) && ordState(x, rec.date).k !== 'ks')){
     gate('varis', 'Eklendi: varis çorabı ('+pas.map(x => x.ad).join(', ')+' pasif — mekanik VTE profilaksisi)', () => {
     const e = list.findIndex(x => !hasData(x.ad)); if(e >= 0) list.splice(e, 1);
-    list.push({ad:'Varis çorabı (antiembolik çorap)', doz:'sürekli, iki alt ekstremite', yol:'Topikal', bas:rec.date, durum:'Aktif', _vc:1, acik:'Otomatik: '+pas.map(x => x.ad).join(', ')+' pasif — mekanik VTE profilaksisi'});
+    list.push({ad:'Varis çorabı (antiembolik çorap)', doz:'sürekli, iki alt ekstremite', yol:'Topikal', bas:rec.date, durum:'Aktif', _vc:1, ek:ekY('onay', pas.map(x => x.ad).join(', ')+' pasif, mekanik VTE profilaksisi'), acik:'Otomatik: '+pas.map(x => x.ad).join(', ')+' pasif — mekanik VTE profilaksisi'});
     ch = true; }, 'Varis çorabı (antiembolik) eklensin — '+pas.map(x => x.ad).join(', ')+' pasif, mekanik VTE profilaksisi');
   }
   return ch;
@@ -5850,7 +5853,7 @@ function applyOrderDump(obj, text, date){
     const it = ordToItem(o);
     const ex = arr.find(x => x.kod === it.kod) || arr.find(x => hasData(x.ad) && x.ad.trim().toLocaleLowerCase('tr-TR') === it.ad.toLocaleLowerCase('tr-TR'));
     if(ex){ Object.assign(ex, {ad:it.ad, doz:it.doz, yol:it.yol, saat:it.saat, acik:it.acik, kod:it.kod}); if(!ex.bas || it.bas < ex.bas) ex.bas = it.bas; if(it.durum === 'Kesildi'){ ex.durum = 'Kesildi'; ex.kes = it.kes; } nUpd++; }
-    else { const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1); arr.push(it); nAdd++; }
+    else { const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1); it.ek = ekY('belge', 'Nucleus / HBYS order metni'); arr.push(it); nAdd++; }
   }
   const keep = text.split(/\r?\n/).filter(l => l.trim() && !ORD_LINE.test(l.replace(/\t+/g,' ').replace(/ {2,}/g,' ')) && !/Order Durumu|Order Tipi|İşlem Tarihi/.test(l)).join('\n').trim();
   const st = ordSvcText(svc, date);
@@ -5914,7 +5917,7 @@ function edosOrderPlan(text, rec){
 function edosOrderApply(rec, plan, sel){
   const o = rec.data.ord || (rec.data.ord = {}), arr = Array.isArray(o.list) ? o.list : (o.list = []); let nA = 0, nU = 0, nS = 0;
   for(const d of plan.drugs){ if(!sel.has(d.kod)) continue;
-    const it = {ad:d.ad, doz:d.doz, yol:d.yol, kod:d.kod, bas:d.bas, durum:'Aktif', acik:'📄 e-Dosya order ('+trDate(plan.date).slice(0,5)+')'};
+    const it = {ad:d.ad, doz:d.doz, yol:d.yol, kod:d.kod, bas:d.bas, durum:'Aktif', acik:'📄 e-Dosya order ('+trDate(plan.date).slice(0,5)+')', ek:ekY('belge', trDate(plan.date).slice(0,5)+' tarihli e-Dosya / PDF order’ı')};
     const ex = d._ex && arr.includes(d._ex) ? d._ex : null;
     if(ex){ Object.assign(ex, {doz:it.doz, yol:it.yol || ex.yol, kod:it.kod}); if(!ex.bas || it.bas < ex.bas) ex.bas = it.bas; if(ex.durum !== 'Aktif'){ ex.durum = 'Aktif'; delete ex.kes; } nU++; }
     else { const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1); arr.push(it); nA++; } }
@@ -6466,7 +6469,7 @@ function openPick(ctx, arr, key){
         const old = ex.doz || '—'; ex.doz = doz; if(ex.durum === 'Pasif') ex.durum = 'Aktif'; ex.acik = ['Doz revize '+trDate(ctx.date).slice(0,5)+': '+old+' → '+doz, String(ex.acik||'').replace(/^Doz revize [^·]*·?\s*/,'')].filter(hasData).join(' · ');
         rv++; bedToast('✎ '+ex.ad+': doz '+old+' → '+doz); return true; }
       const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1);
-      const it = Object.assign({bas:ctx.date, durum:'Aktif'}, t, {doz}); delete it.u; delete it.re; delete it.flu; arr.push(it); n++; return true; };
+      const it = Object.assign({bas:ctx.date, durum:'Aktif', ek:ekY('elle', T.t.replace(/^\S+\s+/, ''))}, t, {doz}); delete it.u; delete it.re; delete it.flu; arr.push(it); n++; return true; };
     const msg = () => { info.textContent = ' '+n+' eklendi'+(rv ? ', '+rv+' doz revize edildi' : ''); };
     const draw = () => { body.innerHTML = '';
       const tb = h('div', {class:'pickl'});
@@ -6527,12 +6530,13 @@ function openAbx(ctx, arr, cfg){
       const cr = rnVal(cfg, st);
       const c = {cr:st.mode === 'crrt' ? 40 : (cr === null ? 100 : cr), mode:st.mode, kg:+String(st.kg).replace(',','.') || 0};
       const rtag = st.mode === 'hd' ? 'HD' : st.mode === 'crrt' ? 'CRRT' : cr === null ? rnLbl(cfg)+' ?' : rnLbl(cfg)+' '+cr+' — '+trDate(ctx.date);
-      const push = it => { const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1); arr.push(Object.assign({bas:ctx.date, durum:'Aktif', yol:'IV infüzyon'}, it)); };
+      const push = it => { const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1); arr.push(Object.assign({bas:ctx.date, durum:'Aktif', yol:'IV infüzyon', ek:ekA}, it)); };
+      const ekA = ekY('elle', cfg.unit+' penceresinden');
       const xg = a => Object.assign(a.yol ? {yol:a.yol} : {}, cfg.id === 'abx' ? {grp:'Antibiyotik'} : {});
       let n = 0, nb = 0;
       for(const id of st.sel){ const a = cfg.L().find(x => x.id === id), {L, M} = abxCalc(a, c);
         const past = st.bas && st.bas < ctx.date, b0 = past ? st.bas : ctx.date;
-        const ldIt = L ? Object.assign({ad:a.ad+' — yükleme', doz:(/×/.test(L.d) ? L.d : '1×'+L.d), saat:'hemen', sure:String(a.ms || 1), yol:'IV infüzyon', acik:'Yükleme dozu'+(L.n ? ': '+L.n : '')+' · '+a.inf}, xg(a)) : null;
+        const ldIt = L ? Object.assign({ad:a.ad+' — yükleme', doz:(/×/.test(L.d) ? L.d : '1×'+L.d), saat:'hemen', sure:String(a.ms || 1), yol:'IV infüzyon', acik:'Yükleme dozu'+(L.n ? ': '+L.n : '')+' · '+a.inf, ek:ekA}, xg(a)) : null;
         if(ldIt && !past) push(ldIt);
         const per = perOf(M);
         const mIt = Object.assign({ad:a.ad, doz:per, saat:M.q === 0 ? 'sürekli' : QSAAT(M.q), rt:{s:cfg.id, id:a.id, m:st.mode}, acik:'Renal ayar ('+rtag+')'+(M.n ? ': '+M.n : '')+' · '+a.inf}, xg(a));
@@ -6821,7 +6825,7 @@ function txEval(ctx, arr, c, st){
   for(const R of rows) if(R.dup || R.st === 'var') R.on = false;
   return rows;
 }
-const txItem = (ctx, R) => { const t = R.t, it = {bas:t.d1 ? addDays(ctx.date, 1) : ctx.date, durum:'Aktif', ad:t.ad, doz:String(R.doz || '').trim(), yol:t.yol, acik:[t.renal, t.acik, t.dir ? '' : 'Paket: '+R.T.t].filter(Boolean).join(' · ')};
+const txItem = (ctx, R) => { const t = R.t, it = {bas:t.d1 ? addDays(ctx.date, 1) : ctx.date, durum:'Aktif', ad:t.ad, doz:String(R.doz || '').trim(), yol:t.yol, ek:ekY('elle', 'hazır tedavi paketi: '+R.T.t), acik:[t.renal, t.acik, t.dir ? '' : 'Paket: '+R.T.t].filter(Boolean).join(' · ')};
   for(const k of ['saat', 'sure', 'grp']) if(t[k]) it[k] = t[k]; if(t.rt && R.doz === t.doz) it.rt = t.rt; return it; };
 function openTxPkg(ctx, arr){
   const p = ctx.p, st = txStart(ctx), M = txPkgs(p); for(const T of M.kes) st.sel.add(T.id); st.acik = !M.kes.length;
@@ -6907,7 +6911,7 @@ function openKendi(ctx, arr){
       h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn', text:'Vazgeç', onclick:() => api.close()}),
         h('button', {type:'button', class:'btn pri', text:'Seçilenleri ekle', onclick:() => {
           let n = 0; for(const x of L){ if(!sel.has(x) || has(x)) continue; const e = arr.findIndex(y => !hasData(y.ad)); if(e >= 0) arr.splice(e, 1);
-            const it = {ad:x.ad, doz:x.doz, yol:yo.value, bas:ctx.date, durum:'Aktif'}; if(kd.checked) it.kendi = 'Kendi ilacı'; arr.push(it); n++; }
+            const it = {ad:x.ad, doz:x.doz, yol:yo.value, bas:ctx.date, durum:'Aktif', ek:ekY('elle', 'devamlı kullandığı ilaçlar listesinden')}; if(kd.checked) it.kendi = 'Kendi ilacı'; arr.push(it); n++; }
           api.close(); ctx.changed(); bedToast('🏠 '+n+' devamlı ilaç order’a eklendi'); ctx.rerender(); }})));
   });
 }
@@ -6934,7 +6938,7 @@ function openDir(ctx, arr){
     const add = t => { if(!hasData(t)) return;
       if(has(t)){ const x = arr.find(y => low(y.ad) === low(t) && ordState(y, ctx.date).k !== 'ks'); if(x.durum === 'Pasif'){ x.durum = 'Aktif'; bedToast('▶ Direktif yeniden aktif: '+t); } else { x.durum = 'Pasif'; bedToast('⏸ Direktif pasife alındı: '+t); } ctx.changed(); draw(); return; }
       const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1);
-      arr.push({ad:t.trim(), doz:'', yol:'Direktif', bas:ctx.date, durum:'Aktif'}); n++; ctx.changed(); info.textContent = ' '+n+' direktif eklendi'; draw(); };
+      arr.push({ad:t.trim(), doz:'', yol:'Direktif', bas:ctx.date, durum:'Aktif', ek:ekY('elle', 'direktif penceresinden')}); n++; ctx.changed(); info.textContent = ' '+n+' direktif eklendi'; draw(); };
     const draw = () => {
       body.innerHTML = '';
       const si = h('input', {type:'search', placeholder:'Direktif ara…', value:q, style:'width:260px'});
@@ -7010,7 +7014,7 @@ function openPastOrd(ctx, arr){
           h('td', {text:tot ? tot+' gün' : '—'}), h('td', {text:sd}),
           h('td', null, h('button', {type:'button', class:'btn sm pri', text:'↩ Ana order’a taşı', onclick:() => {
             if(c){ c.durum = 'Aktif'; c.kes = ''; if(!c.bas || c.bas > ctx.date) c.bas = ctx.date; }
-            else { const n = clone(e.last); delete n._rx; delete n._auto; delete n._ppi; n.durum = 'Aktif'; n.kes = ''; n.bas = ctx.date; n.acik = [n.acik, 'Yeniden başlandı '+trDate(ctx.date)].filter(hasData).join(' · '); const ix = arr.findIndex(x => !hasData(x.ad)); if(ix >= 0) arr.splice(ix, 1); arr.push(n); }
+            else { const n = clone(e.last); delete n._rx; delete n._auto; delete n._ppi; n.ek = ekRe(e.last); n.durum = 'Aktif'; n.kes = ''; n.bas = ctx.date; n.acik = [n.acik, 'Yeniden başlandı '+trDate(ctx.date)].filter(hasData).join(' · '); const ix = arr.findIndex(x => !hasData(x.ad)); if(ix >= 0) arr.splice(ix, 1); arr.push(n); }
             L.splice(L.indexOf(e), 1); ctx.changed(); bedToast('↩ '+e.ad+' ana order’a taşındı'); draw(); }})))); }
       body.append(tb); };
     api.onclose = () => ctx.rerender();
@@ -7049,9 +7053,33 @@ function ordPastCut(p, date, arr){
   return [...M.values()].sort((a, b) => (b.kes || b.son).localeCompare(a.kes || a.son) || String(a.it.ad).localeCompare(String(b.it.ad), 'tr'));
 }
 function ordRestart(ctx, arr, last){
-  const n = clone(last); delete n._rx; delete n._auto; delete n._ppi; delete n._id; delete n._h0; delete n._bf; delete n.kt; delete n.dt; n.durum = 'Aktif'; n.kes = ''; n.sure = ''; n.bas = ctx.date; n.acik = [n.acik, 'Yeniden başlandı '+trDate(ctx.date)].filter(hasData).join(' · ');
+  const n = clone(last); delete n._rx; delete n._auto; delete n._ppi; delete n._id; delete n._h0; delete n._bf; delete n.kt; delete n.dt; n.ek = ekRe(last); n.durum = 'Aktif'; n.kes = ''; n.sure = ''; n.bas = ctx.date; n.acik = [n.acik, 'Yeniden başlandı '+trDate(ctx.date)].filter(hasData).join(' · ');
   const ix = arr.findIndex(x => !hasData(x.ad)); if(ix >= 0) arr.splice(ix, 1); arr.push(n);
 }
+/* ---------- eklenme nedeni: her order satırında `ek` = 'tür|neden|zaman'. Tek metin tutulur ki JSON birleştirmede tür ve neden birbirine karışmasın.
+   elle: hekim ekledi · oto: kural onaysız ekledi · onay: otomatik öneri, onayla eklendi · belge: PDF / metin / fotoğraf · sek: başka sekmedeki kayıt */
+const EKT = {elle:'✋ Elle eklendi', oto:'⚙ Otomatik eklendi', onay:'⚙ Otomatik öneri, onayla eklendi', belge:'📄 Belgeden aktarıldı', sek:'🔗 Kayıttan eklendi'};
+const ekY = (k, n) => [k, String(n || '').replace(/\|/g, '/').trim(), nowTS().slice(0, 16)].join('|');
+/* `ek` yokken (v18.1 öncesi kayıt) yalnız açıklamaya ekleme anında yazılmış ibareye bakılır; iz yoksa tahmin edilmez */
+const EKOLD = [[/(?:^|\s·\s)(?:⚙ )?Otomatik: ([^·]*?)(?=\s·|$)/, 'oto'], [/(?:^|\s·\s)(Renal sekmesinden) eklendi(?=\s·|$)/, 'elle'], [/(?:^|\s·\s)(Antitrombotik \/ profilaksi bölümünden) eklendi(?=\s·|$)/, 'elle'],
+  [/(?:^|\s·\s)(Transfüzyon sekmesi)nden(?=\s·|$)/, 'sek'], [/(?:^|\s·\s)📄 (e-Dosya order \([^)]*\))(?=\s·|$)/, 'belge'], [/(?:^|\s·\s)📷 (Tedavi planı fotoğraf)ından \(OCR\)/, 'belge'], [/(?:^|\s·\s)Paket: ([^·]*?)(?=\s·|$)/, 'elle']];
+function ekOf(it){
+  const m = String(it.ek || '').split('|'); if(EKT[m[0]]) return {k:m[0], n:m[1] || '', t:m[2] || ''};
+  const a = String(it.acik || ''); for(const [re, k] of EKOLD){ const x = a.match(re); if(x) return {k, n:(/Paket: /.test(x[0]) ? 'hazır tedavi paketi: ' : '')+x[1].trim(), t:''}; }
+  return null;
+}
+const ekTxt = e => e ? EKT[e.k]+(e.n ? ' — '+e.n : '') : 'Eklenme nedeni kayıtlı değil';
+const ekRe = it => { const e = ekOf(it); return ekY('elle', 'yeniden başlatıldı'+(e ? '; ilk kayıt: '+(e.n.startsWith('yeniden başlatıldı') ? e.n.replace(/^.*?ilk kayıt: |^yeniden başlatıldı$/, '') || 'elle eklendi' : EKT[e.k].replace(/^\S+\s/, '').toLocaleLowerCase('tr-TR')+(e.n ? ', '+e.n : '')) : '')); };
+/* “Durum · açıklama” sütunundaki satır; laboratuvar takibinde her kaynağın kendi türü */
+function ekEl(it){
+  const el = (k, t, ti) => h('span', {class:'ekn ek-'+k, title:ti || t, text:t});
+  if(Array.isArray(it._lt)){ const G = new Map(); for(const e of it._lt){ const k = EKT[e.o] ? e.o : 'yok'; if(!G.has(k)) G.set(k, new Set()); G.get(k).add(e.s); }
+    return [...G].map(([k, S0]) => el(k, (EKT[k] || 'Elle mi otomatik mi eklendiği kayıtlı değil')+' — '+[...S0].join(', '))); }
+  const e = ekOf(it), t = ekTxt(e);
+  return el(e ? e.k : 'yok', t, t+(e && e.t ? ' ('+trDate(e.t.slice(0, 10))+' '+e.t.slice(11, 16)+')' : e ? '' : ' (bu bilgi v18.1’den önce tutulmuyordu)'));
+}
+/* ekranda aynı neden iki kez yazılmasın: ekleme ibaresi açıklamadan yalnız gösterimde çıkarılır, kayıt değişmez */
+const ekAcik = it => { let a = String(it.acik || ''); if(ekOf(it) && !Array.isArray(it._lt)) for(const [re] of EKOLD.slice(0, 5).concat(EKOLD.slice(6))) a = a.replace(re, ''); return a.replace(/^\s*·\s*/, '').trim(); };
 /* order satırındaki “Başlandı – kesildi” sütunu */
 function ordDates(bas, kes, date, o){
   o = o || {}; const el = h('span', {class:'odt', title:o.kt ? 'Son karar: '+trDate(o.kt.slice(0, 10))+' '+o.kt.slice(11, 16) : null}, h('span', {title:'Başlama tarihi', text:trDate(bas) || '—'}), ' – ');
@@ -8286,13 +8314,13 @@ function renderField(f, obj, ctx){
         const rdz = RDZ && RDZ.get(it);
         const row = h('div', {class:'ordr ord-'+stt.k+(rdz ? ' rdblink' : '')+(cat && !old ? ' cat-'+cat : '')+(old ? ' cutrow' : '')+(it._lt ? ' labrow' : '')+(open?' op':'')+(yeni?' yeni':'')+(dzch?' dzch':'')+(selm && ORDSEL.has(it) ? ' sel' : ''), title:selm ? 'Seçmek için kutuyu işaretleyin' : 'Düzenlemek için tıklayın', onclick:() => { if(selm){ chk.click(); return; } if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); ctx.rerender(); }},
           selm ? h('span', {class:'on'}, chk) : h('span', {class:'on', text:String(ix+1)}),
-          h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), et ? h('small', {text:' '+et}) : null, old ? null : infEl(infKey(it)), yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (günlük revize edilir)', text:'⚙ oto'}) : null,
+          h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), et ? h('small', {text:' '+et}) : null, old ? null : infEl(infKey(it)), yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (doz günlük revize edilir); nasıl eklendiği açıklama sütununda', text:(ekOf(it) || {}).k === 'elle' ? '⚙ oto doz' : '⚙ oto'}) : null,
             (VAS && hasData(it.ad) && stt.k !== 'ks' && IVY_RE.test(it.yol||'')) ? (VAS.lv === 'per' && CENT_RE.test(it.ad) ? h('i', {class:'otag vy bad', title:'Santral yol gerektiren ilaç — santral kateter yok; CVP takılması önerilir', text:'⚠ Periferik — santral yol gerekli'}) : h('i', {class:'otag vy '+VAS.lv, title:'Bu ilaç: '+VAS.t, text:'↳ '+VAS.sh})) : null,
             RDC.has(it) ? h('i', {class:'otag rn '+RDC.get(it).k, title:RDC.get(it).msg, text:RDC.get(it).k === 'lo' ? '⬆ GFR düzeldi — doz' : RDC.get(it).k === 'hi' ? '⚠ renal doz yüksek' : '⚠ renal doz'}) : null, it.kendi ? h('i', {class:'okendi', title:'Hastanın kendi ilacı', text:'🏠 Kendi ilacı'}) : null, it.yuk === 'Yükleme' ? h('i', {class:'otag yk', title:'Yükleme dozu — yalnız bu gün; ertesi güne aktarılmaz', text:'⚡ yükleme'}) : null),
           h('span', {class:'od'}, it.doz||'', multiT && tm ? h('small', {text:' · '+tm}) : null),
           h('span', null, it.yol ? h('i', {class:'oy', text:YOLK[it.yol]||it.yol}) : null),
           hasData(it.ad) ? ordDates(it.bas, it.kes, ctx.date, {kt:it.kt, ks:old, sd:stt.k === 'sd', pas:it.durum === 'Pasif'}) : h('span', {class:'odt'}),
-          h('span', {class:'oi'}, h('i', {class:'ordinfo '+stt.k, text:stt.info.replace(/ · /g,' · ')}), hasData(it.acik) ? h('small', {text:' '+it.acik}) : null),
+          h('span', {class:'oi'}, h('i', {class:'ordinfo '+stt.k, text:stt.info.replace(/ · /g,' · ')}), ekAcik(it) ? h('small', {text:' '+ekAcik(it)}) : null, hasData(it.ad) ? ekEl(it) : null),
           h('span', {class:'oacts'},
             act('✎', open ? 'Düzenlemeyi kapat' : 'Düzenle', () => { if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); }),
             hasData(it.ad) && it.yol !== 'Direktif' ? h('button', {type:'button', class:'ob ogrpb'+(it.grp ? ' on' : ''), title:'İlaç grubu: '+((OCAT.find(c => c[0] === cat) || [,''])[1])+(it.grp ? ' (elle seçildi)' : ' (otomatik)')+' — değiştirmek için tıklayın', text:'🏷', onclick:e => { e.stopPropagation();
@@ -8314,7 +8342,7 @@ function renderField(f, obj, ctx){
           g.append(h('div', {class:'ordr ord-ks cutrow past', title:'Önceki günlerde kesildi — ayrıntı için o günün order’ına bakın'}, h('span', {class:'on'}),
             h('span', {class:'oa'}, h('b', {text:pm ? pm[1] : x.ad}), pm ? h('small', {text:' '+pm[2]}) : null), h('span', {class:'od', text:x.doz || ''}),
             h('span', null, x.yol ? h('i', {class:'oy', text:YOLK[x.yol] || x.yol}) : null), ordDates(c.bas, c.kes, ctx.date, Object.assign({kt:x.kt}, c)),
-            h('span', {class:'oi'}, h('i', {class:'ordinfo ks', text:c.rem ? 'Listeden çıkarıldı' : c.sure ? 'Süresi doldu' : 'Kesildi'}), hasData(x.acik) ? h('small', {text:' '+x.acik}) : null),
+            h('span', {class:'oi'}, h('i', {class:'ordinfo ks', text:c.rem ? 'Listeden çıkarıldı' : c.sure ? 'Süresi doldu' : 'Kesildi'}), ekAcik(x) ? h('small', {text:' '+ekAcik(x)}) : null, ekEl(x)),
             h('span', {class:'oacts'}, h('button', {type:'button', class:'ob', title:'Bugün yeniden başlat', text:'↺', onclick:e => { e.stopPropagation(); ordRestart(ctx, arr, x); ctx.changed(); ctx.rerender(); bedToast('↺ '+x.ad+' bugün yeniden başlandı'); }})))); } }
       if(S.ordSel){ const L0 = arr.filter(x => hasData(x.ad));
         g.append(h('div', {class:'ordselbar'}, h('b', {text:'Toplu silme: '}),
@@ -8329,7 +8357,7 @@ function renderField(f, obj, ctx){
           h('button', {type:'button', class:'linkbtn', text:'Vazgeç', onclick:() => { ORDSEL.clear(); S.ordSel = false; ctx.rerender(); }})));
       }
       g.append(h('div', {class:'ordbtns'},
-        h('button', {type:'button', class:'add', text:'+ İlaç ekle', onclick:() => { const n0 = {bas:ctx.date, durum:'Aktif'}; arr.push(n0); ORDOPEN.add(n0); ctx.changed(); ctx.rerender(); }}),
+        h('button', {type:'button', class:'add', text:'+ İlaç ekle', onclick:() => { const n0 = {bas:ctx.date, durum:'Aktif', ek:ekY('elle')}; arr.push(n0); ORDOPEN.add(n0); ctx.changed(); ctx.rerender(); }}),
         ctx.p && ctx.rec ? h('button', {type:'button', class:'btn txpkb', text:'🧩 Hazır tedavi paketleri', title:'Tanıya göre hazır tedavi paketleri — hastanın tanıları, kilosu, böbrek fonksiyonu, alerjisi ve mevcut order’ına göre uyarlanır; eklemeden önce seçilir', onclick:() => openTxPkg(ctx, arr)}) : null,
         h('button', {type:'button', class:'btn', text:'💊 Antibiyotik ekle', title:'Antibiyotik seçimi; yükleme dozu ve renal doz ayarı (Cockcroft-Gault CrCl / HD / CRRT) otomatik', onclick:() => openAbx(ctx, arr)}),
         h('button', {type:'button', class:'btn', text:'🧠 Antiepileptik', title:'Levetirasetam, fenitoin, valproat, lakozamid, fenobarbital, midazolam, diazepam, lorazepam — yükleme ve günlük eGFR’ye göre renal doz', onclick:() => openAbx(ctx, arr, RCFG.aed)}),
@@ -8349,7 +8377,7 @@ function renderField(f, obj, ctx){
           for(const t of ORD_TPL){
             if(arr.some(x => low(x.ad) === low(t.ad) && ordState(x, ctx.date).k !== 'ks')){ sk.push(t.ad); continue; }
             const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1);
-            arr.push(Object.assign({bas:ctx.date, durum:'Aktif'}, t)); n++;
+            arr.push(Object.assign({bas:ctx.date, durum:'Aktif', ek:ekY('elle', 'order şablonundan')}, t)); n++;
           }
           ctx.changed(); ctx.rerender();
           bedToast('📋 Şablondan '+n+' order eklendi'+(sk.length ? ' ('+sk.length+' tanesi zaten listede)' : ''));
@@ -10589,7 +10617,7 @@ function ocrApply(row){
   else if(row.type === 'goz'){ const a = d.act || (d.act = {}); if(has('ald')){ a.ald = N('ald'); oz.push('Aldığı '+v.ald+' ml'); } if(has('cik')){ a.cik = N('cik'); oz.push('Çıkardığı '+v.cik+' ml'); } }
   else if(row.type === 'ord'){ const o = d.ord || (d.ord = {}), arr = Array.isArray(o.list) ? o.list : (o.list = []), ad = [];
     for(const it of (row.ords || [])){ if(!it.on || !hasData(it.ad)) continue; const e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1);
-      arr.push({ad:String(it.ad).trim(), doz:String(it.doz || '').trim(), yol:it.yol || '', bas:rec.date, durum:'Aktif', acik:'📷 Tedavi planı fotoğrafından (OCR) — dozu doğrulayın'}); ad.push(it.ad); }
+      arr.push({ad:String(it.ad).trim(), doz:String(it.doz || '').trim(), yol:it.yol || '', bas:rec.date, durum:'Aktif', acik:'📷 Tedavi planı fotoğrafından (OCR) — dozu doğrulayın', ek:ekY('belge', 'tedavi planı görüntüsü (OCR)')}); ad.push(it.ad); }
     if(ad.length) oz.push('Order’a eklendi: '+ad.join(', ')); }
   if(!oz.length || !oz.join('')) return null;
   (Array.isArray(d.ocr) ? d.ocr : (d.ocr = [])).push({at:new Date().toISOString(), tur:row.type, oz:oz.join(' · ')});
@@ -10686,7 +10714,7 @@ function ordRetroApply(p, rec, it, load){
   const lst = r => { const o = r.data.ord || (r.data.ord = {}), L = Array.isArray(o.list) ? o.list : (o.list = []); const e = L.findIndex(x => !hasData(x.ad)); if(e >= 0) L.splice(e, 1); return L; };
   const tag = 'geriye dönük işlendi ('+trDate(rec.date)+')';
   for(const r of pl.miss){ const c = {ad:it.ad, doz:it.doz || '', yol:it.yol || '', bas:it.bas, durum:'Aktif', _bf:rec.date};
-    for(const k of ['saat','sure','grp','kendi']) if(hasData(it[k])) c[k] = it[k];
+    for(const k of ['saat','sure','grp','kendi','ek']) if(hasData(it[k])) c[k] = it[k];
     if(it.rt) c.rt = clone(it.rt);
     c.acik = [String(it.acik || '').trim(), tag].filter(Boolean).join(' · ');
     lst(r).push(c); touchD(r); }
@@ -10816,9 +10844,9 @@ function labRowSync(rec){
     if(R.ad !== ad){ R.ad = ad; ch = true; } if(R.acik !== ac){ R.acik = ac; ch = true; } }
   return ch;
 }
-function labSetAdd(arr, date, set){
+function labSetAdd(arr, date, set, o){
   const R = labRow(arr, date, true); let n = 0;
-  for(const [t, f] of set.L){ if(R._lt.some(e => e.s === set.ad && e.t === t)) continue; R._lt.push({t, f, s:set.ad, b:date, u:labFq(f) < 1 ? date : ''}); n++; }
+  for(const [t, f] of set.L){ if(R._lt.some(e => e.s === set.ad && e.t === t)) continue; R._lt.push({t, f, s:set.ad, b:date, u:labFq(f) < 1 ? date : '', o:o || 'elle'}); n++; }
   return n;
 }
 function labSetDel(arr, date, set){ const R = labRow(arr, date, false); if(!R) return 0; const n0 = R._lt.length; R._lt = R._lt.filter(e => e.s !== set.ad); return n0 - R._lt.length; }
@@ -10831,22 +10859,22 @@ function labDirAuto(rec, p, gate, P){
     const key = 'labdx:'+set.id;
     if((rec.data.rxNo || {})[key]){ (p.labDx || (p.labDx = {}))[set.id] = 'hayır'; touchP(p); continue; }
     if(labSetHas(arr, rec.date, set)){ (p.labDx || (p.labDx = {}))[set.id] = rec.date; touchP(p); continue; }
-    if(gate(key, set.ad+' tanısı: laboratuvar takibi order’a eklendi', () => { labSetAdd(arr, rec.date, set); (p.labDx || (p.labDx = {}))[set.id] = rec.date; touchP(p); },
+    if(gate(key, set.ad+' tanısı: laboratuvar takibi order’a eklendi', () => { labSetAdd(arr, rec.date, set, 'onay'); (p.labDx || (p.labDx = {}))[set.id] = rec.date; touchP(p); },
       set.ad+' tanısı — laboratuvar takibi order’a eklensin mi? '+set.L.map(x => x[0]+' '+x[1]).join(' · '))) ch = true; }
   /* akut pankreatit: yatış boyunca lipid paneli yoksa iste; trigliserid ≥ 1000 ise günlük trigliserid */
   if(labDxSets(p).some(x => x.id === 'pank')){
     const R0 = labRow(arr, rec.date, false), A0 = labAct(R0, rec.date), tgs = daysOf(p.id).map(r => num((r.data.lab || {}).tg)).filter(x => !isNaN(x));
-    if(!tgs.length){ if(!A0.some(e => /^Lipid paneli/.test(e.t)) && gate('lablipid', 'Akut pankreatit: lipid paneli istendi', () => { labRow(arr, rec.date, true)._lt.push({t:'Lipid paneli (TG, T. kolesterol, LDL, HDL)', f:'tek', s:'Akut pankreatit — lipid paneli eksik', b:rec.date, u:rec.date}); },
+    if(!tgs.length){ if(!A0.some(e => /^Lipid paneli/.test(e.t)) && gate('lablipid', 'Akut pankreatit: lipid paneli istendi', () => { labRow(arr, rec.date, true)._lt.push({t:'Lipid paneli (TG, T. kolesterol, LDL, HDL)', f:'tek', s:'Akut pankreatit — lipid paneli eksik', b:rec.date, u:rec.date, o:'onay'}); },
         'Akut pankreatit — yatış boyunca lipid paneli (trigliserid, kolesterol, LDL, HDL) bakılmamış: laboratuvar takibine eklensin mi? (hipertrigliseridemi etiyolojisi)')) ch = true; }
     else { if(R0 && R0._lt.some(e => /^Lipid paneli/.test(e.t))){ R0._lt = R0._lt.filter(e => !/^Lipid paneli/.test(e.t)); ch = true; }
       const mx = Math.max(...tgs), has = A0.some(e => e.s === 'Hipertrigliseridemi');
-      if(mx >= 1000 && !has && gate('labtg', 'Trigliserid '+fx2(mx)+' mg/dL: günlük trigliserid takibi eklendi', () => { labRow(arr, rec.date, true)._lt.push({t:'TG', f:'1×1', s:'Hipertrigliseridemi', b:rec.date, u:''}); },
+      if(mx >= 1000 && !has && gate('labtg', 'Trigliserid '+fx2(mx)+' mg/dL: günlük trigliserid takibi eklendi', () => { labRow(arr, rec.date, true)._lt.push({t:'TG', f:'1×1', s:'Hipertrigliseridemi', b:rec.date, u:'', o:'onay'}); },
         'Trigliserid '+fx2(mx)+' mg/dL (≥ 1000, hipertrigliseridemik pankreatit) — günlük trigliserid takibi eklensin mi? (hedef < 500 mg/dL)')) ch = true;
       const last = num((rec.data.lab || {}).tg); if(has && !isNaN(last) && last < 500){ const R = labRow(arr, rec.date, false); R._lt = R._lt.filter(e => e.s !== 'Hipertrigliseridemi'); alog(rec, 'labtg-off#'+rec.date, 'Trigliserid '+fx2(last)+' (< 500): günlük takip kaldırıldı'); ch = true; } }
   }
   /* albümin < 3 g/dL → günlük albümin takibi; ≥ 3 olunca kendiliğinden kalkar */
   { const R = labRow(arr, rec.date, false), has = R && R._lt.some(e => e.s === LABALB), a = P ? P.alb : undefined;
-    if(a !== undefined && a < 3 && !has){ if(gate('labalb', 'Albümin '+fx2(a)+' g/dL (< 3): günlük albümin takibi eklendi', () => { labRow(arr, rec.date, true)._lt.push({t:'Alb', f:'1×1', s:LABALB, b:rec.date, u:''}); },
+    if(a !== undefined && a < 3 && !has){ if(gate('labalb', 'Albümin '+fx2(a)+' g/dL (< 3): günlük albümin takibi eklendi', () => { labRow(arr, rec.date, true)._lt.push({t:'Alb', f:'1×1', s:LABALB, b:rec.date, u:'', o:'onay'}); },
         'Albümin '+fx2(a)+' g/dL (< 3) — günlük albümin takibi laboratuvar takibine eklensin mi?')) ch = true; }
     else if(a !== undefined && a >= 3 && has){ R._lt = R._lt.filter(e => e.s !== LABALB); alog(rec, 'labalb-off#'+rec.date, 'Albümin '+fx2(a)+' g/dL (≥ 3): günlük albümin takibi kaldırıldı'); ch = true; } }
   return ch;
@@ -10860,7 +10888,7 @@ function labAbnFollow(rec, p){
   const all = abnLabs(rec, p).filter(a => a.k in LABFOL), yeni = all.filter(a => !D.includes(ordNm(labNm(a))) && !(LABFOL[a.k] && D.some(d => d.includes(ordNm(LABFOL[a.k])))));
   return {all, yeni};
 }
-function labAbnAdd(arr, rec, L){ const R = labRow(arr, rec.date, true); for(const a of L) R._lt.push({t:labNm(a), f:'1×1', s:LABOUT, b:rec.date, u:addDays(rec.date, 2), n:labNm(a)+' '+fx2(a.v)+(a.fl === 'hi' ? '↑' : '↓')}); return L.length; }
+function labAbnAdd(arr, rec, L, o){ const R = labRow(arr, rec.date, true); for(const a of L) R._lt.push({t:labNm(a), f:'1×1', s:LABOUT, b:rec.date, u:addDays(rec.date, 2), o:o || 'elle', n:labNm(a)+' '+fx2(a.v)+(a.fl === 'hi' ? '↑' : '↓')}); return L.length; }
 /* ---------- konsültasyon branşları / görüntüleme türleri: arşivi branşa göre ayırma ---------- */
 const KBR = [['Kardiyoloji',/kardiyolo/],['Kalp Damar Cerrahisi',/kalp\s*(?:ve\s*)?damar|\bkvc\b/],['Göğüs Cerrahisi',/göğüs\s*cerr|gogus\s*cerr/],['Göğüs Hastalıkları',/göğüs|gogus/],['Enfeksiyon Hastalıkları',/enfeks|infeks|klinik\s*mikrob/],['Nefroloji',/nefrol/],
   ['Beyin Cerrahisi',/beyin|nöroşir|norosir|sinir\s*cerr/],['Nöroloji',/nörol|norol/],['Gastroenteroloji',/gastro/],['Genel Cerrahi',/genel\s*cerr/],['Endokrinoloji',/endokr/],['Hematoloji',/hematol/],['Onkoloji',/onkol/],['Psikiyatri',/psikiy|ruh\s*sağ/],['Üroloji',/ürol|urol/],
@@ -11620,7 +11648,7 @@ function openKan(ctx, arr){
       const opt = [st.cm ? 'cross-match' : '', st.isin ? 'ışınlanmış' : '', st.fil ? 'lökosit filtreli' : ''].filter(Boolean).join(', '), rez = st.mode !== 'Transfüzyon';
       let n = 0;
       for(const [id, u] of st.sel){ const it = KANP.find(x => x.id === id), e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1);
-        arr.push({ad:(rez ? 'Hazırlık: ' : '')+it.ad, doz:u+' Ü', yol:'IV infüzyon', saat:rez ? '' : 'hemen', sure:'1', bas:ctx.date, durum:'Aktif', grp:'Kan ürünü', acik:[lv(it), opt, rez ? 'rezerv / hazır bulundurulsun' : 'transfüzyon sırasında 15 dk vital takip'].filter(Boolean).join(' · ')}); n++; }
+        arr.push({ad:(rez ? 'Hazırlık: ' : '')+it.ad, doz:u+' Ü', yol:'IV infüzyon', saat:rez ? '' : 'hemen', sure:'1', bas:ctx.date, durum:'Aktif', grp:'Kan ürünü', ek:ekY('elle', 'kan ürünü penceresinden'), acik:[lv(it), opt, rez ? 'rezerv / hazır bulundurulsun' : 'transfüzyon sırasında 15 dk vital takip'].filter(Boolean).join(' · ')}); n++; }
       api.close(); ctx.changed(); ctx.rerender(); bedToast('🩸 '+n+' kan ürünü order’a eklendi'); }});
     api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'🩸 Kan ürünü ekle'}), h('div', {class:'tt', text:'Ürün, ünite ve hazırlık seçenekleri — '+trDate(ctx.date)})), body,
       h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn', text:'Vazgeç', onclick:() => api.close()}), addB));
@@ -11670,7 +11698,7 @@ function openRepl(ctx, arr){
       addB.disabled = !st.sel.size; };
     const addB = h('button', {type:'button', class:'btn pri', text:'Order’a ekle', onclick:() => { let n = 0;
       for(const [id, v] of st.sel){ const it = REPP.find(x => x.id === id), e = arr.findIndex(x => !hasData(x.ad)); if(e >= 0) arr.splice(e, 1);
-        arr.push({ad:it.ad, doz:v.doz, yol:v.yol, bas:ctx.date, durum:'Aktif', grp:'Diğer ilaç', acik:[lv(it), it.ip].filter(Boolean).join(' · ')}); n++; }
+        arr.push({ad:it.ad, doz:v.doz, yol:v.yol, bas:ctx.date, durum:'Aktif', grp:'Diğer ilaç', ek:ekY('elle', 'vitamin / hormon replasmanı penceresinden'), acik:[lv(it), it.ip].filter(Boolean).join(' · ')}); n++; }
       touchD(rec); api.close(); ctx.changed(); ctx.rerender(); bedToast('💊 '+n+' replasman order’a eklendi'); }});
     api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'💊 Vitamin / hormon replasmanı'}), h('div', {class:'tt', text:'D vitamini, B12, folat, tiamin, K vitamini, demir, steroidler, levotiroksin, desmopressin, insülinler (IV / SC) — '+trDate(ctx.date)})), body,
       h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn', text:'Vazgeç', onclick:() => api.close()}), addB));
@@ -11745,7 +11773,7 @@ function kanSync(rec){
   for(const e of log){ if(e._ok) continue; const U = [].concat(e.urun || []).filter(Boolean); if(!U.length) continue;
     const pr = U[0], k = nid(), ad = TXNAME[pr] || ('Kan ürünü: '+pr);
     const em = list.findIndex(x => !hasData(x.ad)); if(em >= 0) list.splice(em, 1);
-    list.push({ad, doz:(hasData(e.unite) ? e.unite : 1)+' Ü', yol:'IV infüzyon', saat:e.saat || '', sure:'1', bas:rec.date, durum:'Aktif', grp:'Kan ürünü', _txk:k, acik:['Transfüzyon sekmesinden', e.end].filter(hasData).join(' · ')});
+    list.push({ad, doz:(hasData(e.unite) ? e.unite : 1)+' Ü', yol:'IV infüzyon', saat:e.saat || '', sure:'1', bas:rec.date, durum:'Aktif', grp:'Kan ürünü', _txk:k, ek:ekY('sek', 'Transfüzyon sekmesindeki kayıt'), acik:['Transfüzyon sekmesinden', e.end].filter(hasData).join(' · ')});
     e._ok = k; e._fromTx = 1; e._ou = e.unite; ch = true; }
   /* elle girilen kayıtta ürün / miktar değişince order da güncellenir */
   for(const e of log){ if(!e._fromTx) continue; const it = list.find(x => x._txk === e._ok); if(!it) continue; const U = [].concat(e.urun || []).filter(Boolean)[0], dz = (hasData(e.unite) ? e.unite : 1)+' Ü', ad = TXNAME[U] || ('Kan ürünü: '+U);
