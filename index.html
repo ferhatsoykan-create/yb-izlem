@@ -426,6 +426,7 @@ table.gl td:first-child{font-weight:700;white-space:nowrap;width:1%}
 /* 14 günlük ayrıntılı grafik penceresi: normal genişliğin 2 katı (ekrana sığacak kadar) */
 .modal.wide.trend{max-width:1560px;width:96vw}.modal.trend .tchart{max-height:calc(100vh - 250px);width:100%}.modal.trend .tchart .ax{font-size:9px}.modal.trend .tchart .ml{font-size:9.5px}.modal.trend .tchart .ptl{font-size:8px}
 .modal.xwide{max-width:1280px;width:97vw}
+.modal.afrfull{max-width:none;max-height:none}.modal.afrfull .afrc{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}.modal.afrfull .afrhold{flex:1;min-height:320px}.modal.afrfull .afrhold svg{display:block;width:100%;height:100%}.modal.afrfull .afrlg{font-size:14px}.modal.afrfull .afrcl{font-size:13px}
 .modal.cimgv{max-width:none;background:#111;color:#eee}.modal.cimgv .mh{background:#1b1b1b;color:#eee}.cimgvi{font-size:12.5px;opacity:.85}
 .cimgvt{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 10px;background:#1f1f1f;border-bottom:1px solid #333}.cimgvt .btn{background:#2c2c2c;color:#eee;border-color:#444;min-width:34px}.cimgvt .btn.on,.cimgvt .btn.pri{background:#1f6fb5;border-color:#1f6fb5;color:#fff}.cimgvt .btn:disabled{opacity:.4}.cimgvt .sep{width:1px;height:22px;background:#444;margin:0 4px}.cimgvt select{width:auto!important;flex:0 0 auto;background:#2c2c2c;color:#eee;border:1px solid #444;border-radius:5px;height:30px}
 .cimgvz{min-width:44px;text-align:center;font-size:12px}.cimgcol{display:inline-flex;gap:3px}.cimgsw{width:20px;height:20px;border-radius:50%;border:2px solid #555;padding:0;cursor:pointer}.cimgsw.on{border-color:#fff;box-shadow:0 0 0 2px #1f6fb5}
@@ -7216,7 +7217,7 @@ function renderField(f, obj, ctx){
       tb.append(bd); box.append(tb); return box;
     }
     case 'ordmir': return ctx.rec ? ordMirror(ctx, f) : h('div');
-    case 'afrbtn': return h('div', {class:'f afrbw'}, ctx.p ? afrMini(ctx.p, ctx.date) : null, h('button', {type:'button', class:'btn', text:'📈 Tüm AFR belirteçlerini grafikte göster', title:'WBC, CRP, PCT, sedim, ferritin, nötrofil %, laktat ve ateş — tüm yatış tek grafikte; kültür üremeleri noktalı çizgiyle işaretlenir', onclick:() => ctx.p && openAfrChart(ctx.p)}));
+    case 'afrbtn': return h('div', {class:'f afrbw'}, ctx.p ? afrMini(ctx.p, ctx.date) : null, h('button', {type:'button', class:'btn', text:'📈 Tüm AFR belirteçlerini grafikte göster', title:'WBC, CRP, PCT, sedim, ferritin, nötrofil %, laktat ve ateş — tüm yatış tek grafikte; kültür üremeleri noktalı çizgiyle işaretlenir', onclick:() => ctx.p && openAfrChart(ctx.p, ctx.date)}));
     case 'brk': { const x = f._hx;
       return h('div', {class:'fbrk'}, f.l ? h('span', {text:f.l}) : null, x && (x.hid || x.open) ? h('button', {type:'button', class:'linkbtn hxb', text:x.open ? '▴ Boş olanları gizle' : '▾ Aç / göster ('+x.hid+' boş test gizli)', onclick:() => { if(x.open) S.fold.delete(x.key); else S.fold.add(x.key); saveUI(); ctx.rerender(); }}) : x ? h('span', {class:'hint', text:' (tümü dolu)'}) : null); }
     case 'tx': case 'num': case 'date': {
@@ -11331,11 +11332,11 @@ function afrSvg(A, dates, S, ref, o){
         LBL.push(...P.map(([x, y, pt]) => ({x, y, t:fx2(pt.v), col:s.col}))); if(P.length) END.push({x:P[P.length - 1][0], y:P[P.length - 1][1], t:AFR3[s.k] || String(s.ad).slice(0, 3).toLocaleUpperCase('tr-TR'), col:s.col, ad:s.ad});
         for(const [x, y, pt] of P){ const c = el('circle', {cx:x, cy:y, r:o.mini ? 2.8 : 3.5, fill:s.col}); c.append(el('title', {}, [document.createTextNode(s.ad+' '+fx2(pt.v)+' '+s.u+' — '+trDate(pt.d)+(rf ? ' (×'+fx2(Math.round(pt.v/rf*10)/10)+' üst sınır)' : ''))])); svg.append(c); } }
       /* çizgi sonunda 3 harfli kısaltma (WBC, CRP, PCT …) — üst üste binmeyecek şekilde dikey kaydırılır */
-      const EB = [], efs = o.mini ? 8.5 : 10; END.sort((a, b) => a.y - b.y); let yl = -1e9;
+      const EB = [], efs = o.efs || (o.mini ? 8.5 : 10); END.sort((a, b) => a.y - b.y); let yl = -1e9;
       for(const e of END){ let y = Math.max(e.y + efs*0.35, yl + efs + 1); y = Math.min(y, H - B + efs); yl = y; const x = e.x + 6;
         const t = tx(x, y, e.t, {'font-size':efs, fill:e.col, 'font-weight':800, class:'afrend'}); t.append(el('title', {}, [document.createTextNode(e.ad)])); svg.append(t);
         EB.push({x, y:y - efs, w:e.t.length*efs*0.66, h:efs + 2}); }
-      ptLabels(svg, LBL, {fs:o.mini ? 8 : 9.5, top:o.mini ? 0 : 18, bot:H - B + 2, W, boxes:EB});
+      ptLabels(svg, LBL, {fs:o.pfs || (o.mini ? 8 : 9.5), top:o.mini ? 0 : 18, bot:H - B + 2, W, boxes:EB});
       return svg;
 }
 /* Enfeksiyon sekmesi — AFR bölümünün sağında son 14 günlük mini grafik */
@@ -11344,7 +11345,7 @@ function afrMini(p, date){
   const dates = []; for(let i = 0; i < 14; i++) dates.push(addDays(st, i));
   const inr = d => d >= st && d <= end;
   const B = {D:dates, S:A.S.map(s => Object.assign({}, s, {pts:s.pts.filter(pt => inr(pt.d))})).filter(s => s.pts.length), K:A.K.filter(k => inr(k.d))};
-  const box = h('div', {class:'afrmini', title:'Son 14 gün ('+trDate(st)+' – '+trDate(end)+') — üst referans sınırının katı, logaritmik; dikey kesikli çizgi = kültür (kırmızı: üreme). Büyütmek için tıklayın', onclick:() => openAfrChart(p)});
+  const box = h('div', {class:'afrmini', title:'Son 14 gün ('+trDate(st)+' – '+trDate(end)+') — üst referans sınırının katı, logaritmik; dikey kesikli çizgi = kültür (kırmızı: üreme). Büyütmek için tıklayın', onclick:() => openAfrChart(p, date)});
   box.append(h('div', {class:'afrmh'}, h('b', {text:'📈 AFR seyri — son 14 gün'}), h('small', {text:trDate(st).slice(0, 5)+' – '+trDate(end).slice(0, 5)})));
   if(!B.S.length && !B.K.length){ box.append(h('div', {class:'hint', text:'Son 14 günde AFR değeri yok.'})); return box; }
   box.append(afrSvg(B, dates, B.S, ref, {W:620, H:190, L:40, T:14, B:22, fs:10, nx:14, mini:1}));
@@ -11371,26 +11372,39 @@ function openKulDel(obj, ctx){
       h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn', text:'Vazgeç', onclick:() => api.close()}), h('button', {type:'button', class:'btn dng', text:'Seçilenleri sil', onclick:go})));
   });
 }
-function openAfrChart(p){
-  const A = afrSeries(p), ref = s => s.k === '_tmax' ? 37.5 : (refOf(s.k, p) || [0, 0])[1];
-  const hide = new Set();
+function openAfrChart(p, date){
+  /* tam ekran; varsayılan son 3 hafta (seçili güne kadar 21 gün), istenirse tüm yatış */
+  const A0 = afrSeries(p), ref = s => s.k === '_tmax' ? 37.5 : (refOf(s.k, p) || [0, 0])[1];
+  const hide = new Set(); let mode = 'w3'; try{ if(localStorage.getItem('yb_afr_mode') === 'all') mode = 'all'; }catch(e){}
+  const end = date || today(), st = addDays(end, -20);
   openModal(api => {
-    api.box.classList.add('xwide');
-    const body = h('div', {class:'mb afrc'});
+    api.box.classList.add('afrfull');
+    const fit = () => { const z = htmlZoom(); api.box.style.width = Math.floor(window.innerWidth/z - 36)+'px'; api.box.style.height = Math.floor(window.innerHeight/z - 36)+'px'; };
+    fit();
+    const body = h('div', {class:'mb afrc'}), seg = h('div', {class:'seg tmode'}), sub = h('div', {class:'tt'});
+    const drawSeg = () => { seg.innerHTML = ''; for(const [m, t] of [['w3', 'Son 3 hafta'], ['all', 'Tüm yatış']]) seg.append(h('button', {type:'button', class:mode === m ? 'on' : '', text:t, onclick:() => { mode = m; try{ localStorage.setItem('yb_afr_mode', m); }catch(e){} drawSeg(); draw(); }})); };
     const draw = () => { body.innerHTML = '';
-      const dates = [...new Set(A.D.concat(A.K.map(k => k.d)))].sort(); if(!dates.length){ body.append(h('div', {class:'hint', text:'Henüz kayıtlı değer yok.'})); return; }
-      const svg = afrSvg(A, dates, A.S.filter(s => !hide.has(s.k)), ref, {});
-      body.append(svg);
+      let A = A0, dates;
+      if(mode === 'w3'){ const inr = d => d >= st && d <= end; dates = []; for(let i = 0; i < 21; i++) dates.push(addDays(st, i));
+        A = {D:dates, S:A0.S.map(s => Object.assign({}, s, {pts:s.pts.filter(pt => inr(pt.d))})).filter(s => s.pts.length), K:A0.K.filter(k => inr(k.d))};
+        sub.textContent = 'Son 3 hafta · '+trDate(st)+' – '+trDate(end)+' — WBC, CRP, PCT, sedim, ferritin, nötrofil %, laktat, ateş ve kültür üremeleri'; }
+      else { dates = [...new Set(A0.D.concat(A0.K.map(k => k.d)))].sort(); sub.textContent = 'Tüm yatış — WBC, CRP, PCT, sedim, ferritin, nötrofil %, laktat, ateş ve kültür üremeleri'; }
+      body.append(seg);
+      if(!dates.length || (!A.S.length && !A.K.length)){ body.append(h('div', {class:'hint', text:mode === 'w3' ? 'Son 3 haftada kayıtlı AFR değeri yok.' : 'Henüz kayıtlı değer yok.'})); return; }
       const lg = h('div', {class:'afrlg'});
       for(const s of A.S){ const last = s.pts[s.pts.length - 1];
         lg.append(h('label', {class:hide.has(s.k) ? 'off' : ''}, h('input', {type:'checkbox', checked:!hide.has(s.k), onchange:e => { if(e.target.checked) hide.delete(s.k); else hide.add(s.k); draw(); }}), h('i', {style:'background:'+s.col}), s.ad, h('small', {text:' son '+fx2(last.v)+' '+s.u+' ('+trDate(last.d).slice(0, 5)+')'}))); }
       lg.append(h('span', {class:'afrk'}, h('i', {class:'kp'}), 'üreme', h('i', {class:'kn'}), 'üreme yok'));
-      body.append(lg);
-      if(A.K.length) body.append(h('div', {class:'afrcl'}, A.K.slice().sort((a, b) => a.d.localeCompare(b.d)).map(k => h('div', {class:k.pos ? 'pos' : ''}, h('b', {text:trDate(k.d)}), ' '+k.yer+' — '+(k.pos ? k.bak : 'üreme yok')))));
+      const cl = A.K.length ? h('div', {class:'afrcl'}, A.K.slice().sort((a, b) => a.d.localeCompare(b.d)).map(k => h('div', {class:k.pos ? 'pos' : ''}, h('b', {text:trDate(k.d)}), ' '+k.yer+' — '+(k.pos ? k.bak : 'üreme yok')))) : null;
+      const holder = h('div', {class:'afrhold'}); body.append(holder, lg, cl);
+      const W = Math.max(600, holder.clientWidth - 2), Hh = Math.max(320, holder.clientHeight - 2);
+      holder.append(afrSvg(A, dates, A.S.filter(s => !hide.has(s.k)), ref, {W, H:Hh, L:64, R:48, T:36, B:44, fs:14, efs:14, pfs:12, nx:21}));
     };
-    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'📈 AFR / enfeksiyon belirteçleri'}), h('div', {class:'tt', text:'Tüm yatış — WBC, CRP, PCT, sedim, ferritin, nötrofil %, laktat, ateş ve kültür üremeleri'})), body,
-      h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn pri', text:'Kapat', onclick:() => api.close()})));
-    draw();
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'📈 AFR / enfeksiyon belirteçleri'}), sub), body,
+      h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn pri', text:'Kapat', onclick:() => { window.removeEventListener('resize', onR); api.close(); }})));
+    const onR = () => { if(!api.box.isConnected){ window.removeEventListener('resize', onR); return; } fit(); draw(); };
+    window.addEventListener('resize', onR);
+    drawSeg(); requestAnimationFrame(draw);
   });
 }
 /* ---------- Taburcu + epikriz (TXT + JSON, anonim ad, tam protokol no) ---------- */
