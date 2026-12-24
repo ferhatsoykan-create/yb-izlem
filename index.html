@@ -125,7 +125,8 @@ textarea{resize:vertical;min-height:34px;display:block}
 .tli.on .tgl .ts{background:var(--teal);color:#fff;font-weight:600}
 .tli.on .tgl .tn{font-weight:600}
 .tli input{flex:1;min-width:90px}
-.ordr:not(.ordhd) .oa{white-space:normal;overflow-wrap:anywhere}.etk{font-weight:500;color:var(--mut)}
+.ordr:not(.ordhd) .oa{white-space:normal;overflow-wrap:anywhere}.etk{font-weight:500;color:var(--mut)}.etq{font-size:11.5px;margin-left:4px;color:var(--warn)}.etdl{background:var(--warnbg)!important;color:var(--warn)}
+.etdup{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}.etdh{margin-bottom:6px;color:var(--bad)}.etdr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:5px 0}.etdr>span{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}.etdr input{flex:1 1 200px;min-width:0}
 .idr{font-weight:500;font-size:11px;color:var(--warn);white-space:normal}
 .tli .ref{flex:1 1 100%;font-size:11px;color:var(--warn);padding:0 6px 2px}
 .rep{display:flex;flex-direction:column;gap:8px}
@@ -765,8 +766,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '18.4';
+const VER = '18.5';
 const VERSIONS = [
+  ['18.5', '24.12.2026', ['Order: bütün ilaçların etken maddesi parantez içinde yazılır; adı zaten etken madde olanlar, serumlar ve beslenme ürünleri dahil', 'Listede olmayan ilaçta “(etken madde ?)” çıkar; “🧪 Etken maddeler” penceresinden elle yazılır ya da çevrimiçi yapay zekâya sorulur (yalnız ilaç adı gönderilir). Yapay zekâ yanıtı 🤖 ile işaretlenir, doğrulanınca işaret kalkar', 'Aynı etken madde order’da iki kez varsa (farklı marka adıyla olsa da) “sil / devam” onayı istenir; serumlar, beslenme, kan ürünleri ve yükleme dozları hariç. Aynı ilaç farklı doz ya da yolla yazılmışsa artık sormadan birleştirilmez']],
   ['18.4', '23.12.2026', ['Otomatik tanı: “izlenmedi / saptanmadı / öyküsü yok” gibi olumsuz ifadeler (virgüllü ve “ve” ile sayılanlar dahil), profilaksi, aşı ve soygeçmiş bilgisi artık tanı eklemez; “suisidal düşünce yok” ilaç zehirlenmesi sayılmaz. Büyük harfle yazılmış tanılar (PNÖMONİ, SEPSİS, HİPERTANSİYON) tanınır', 'e-Dosya’daki hasta durumu puanları (Septik Şok 1, Ventilator İlişkili Pnömoni 2 …) tanı ya da klinik not sayılmaz', 'Order: başlık listenin üstünde, altında ya da ortasında olsa da bütün satırlar okunur; dekstroz / izotonik torbasının çözeltisi ve hacmi yazılır; kan ürünü ilaç listesine değil nota gider; potasyum klorür yolu IV infüzyon olarak yazılır', 'Tahlil: büyük harfli adlar (KREATİNİN, ALBÜMİN), sayısız seroloji (HBsAg: Negatif), kan gazı saati ve klorürü okunur', 'Yapıştırılan metindeki kültür sonucu Kültür bölümüne işlenir; kontaminasyon üreme sayılmaz. Görüntüleme raporu içindeki cümle yeni rapor başlığı sanılmaz; grafiler ayrı rapor olur']],
   ['18.3', '23.12.2026', ['Yapıştırılan metin ve yüklenen PDF’teki hasta adı ile protokol numarası: hastada boşsa belgeden doldurulur, doluysa karşılaştırılır; uyuşmazsa yanlış hasta olup olmadığı sorulur, başka yataktaki hastaya aitse o hastaya işleme seçeneği çıkar', 'Tahlil ile order’ı birlikte içeren metin Laboratuvar ya da Nucleus order kutusuna yapıştırılınca tamamı kontrol penceresinde gösterilir ve birlikte işlenir', 'Düzeltme: sayfa sonunda bölünen kan gazı değeri (HCO₃) ve order listesi doğru okunur; sonraki sayfaya kalan ilaçlar kesilmiş sayılmaz', 'Yüklenen her PDF’in tüm sayfaları OCR’dan geçer; PDF’in kendi metni varsa OCR sonucuyla karşılaştırılır ve farklar gösterilir. e-Dosya, Nucleus order ve Çarşaf PDF düğmeleri de aynı kontrol penceresini açar; arşive toplu yüklemede taranmış sayfalar OCR ile okunur', 'Durum formundaki “Ventilatör ilişkili pnömoni” gibi başlıklar tanı olarak eklenmez']],
   ['18.2', '23.12.2026', ['Order: her ilaç ve direktifin “Durum · açıklama” sütununda nasıl eklendiği yazar — elle (hangi pencereden / paketten), otomatik (hangi değer nedeniyle), otomatik öneri olup onayla, belgeden (e-Dosya, HBYS metni, fotoğraf) ya da Transfüzyon kaydından; üzerine gelince ekleme tarihi ve saati görünür', 'Bilgi sonraki günlere ilaçla birlikte taşınır; “Lab takibi” satırında her tahlil grubunun kaynağı ayrı yazılır. Önceki sürümlerde kaydedilmiş ve izi bulunmayan satırlarda “Eklenme nedeni kayıtlı değil” yazar']],
@@ -1434,7 +1436,7 @@ levetirasetam:keppra
 lakozamid:vimpat
 fenitoin:epanutin,epdantoin
 fenobarbital:luminal,luminaletten
-valproik asit / sodyum valproat:depakin,convulex
+valproat:depakin,convulex
 karbamazepin:tegretol
 okskarbazepin:trileptal
 lamotrijin:lamictal
@@ -1475,7 +1477,7 @@ siyanokobalamin:dodex
 folik asit:folbiol
 kolekalsiferol:devit 3,devit,d cure,deltius
 kalsitriol:calcijex,rocaltrol
-B1 + B6 + B12 vitamini:benexol,apikobal
+tiamin + piridoksin + siyanokobalamin:benexol,apikobal
 demir karboksimaltoz:ferinject
 demir sükroz:venofer
 epoetin alfa:eprex
@@ -1516,28 +1518,202 @@ balık yağı:omegaven
 alanil-glutamin:dipeptiven
 suda çözünen vitaminler:soluvit
 yağda çözünen vitaminler (A, D, E, K):vitalipid
-eser elementler:addamel`;
+eser elementler:addamel
+sodyum klorür + sodyum asetat + sodyum glukonat + potasyum klorür + magnezyum klorür + fosfat:izolayt s,isolyte s,izolayt,isolyte
+yağda ve suda çözünen vitaminler:infuvit,cernevit,multivitamin
+süt proteini:protifar
+HMB + arjinin + glutamin:abound
+protein + karbonhidrat + yağ:nutrison,nutrison protein plus,fresubin,jevity,jevity plus,isosource,osmolite,peptamen,survimed,peptisorb,diben,glucerna,nepro,pulmocare,novasource,impact enteral,ensure,ensure plus,fortimel,diasip,resource protein`;
+/* adında etken maddesi yazan ilaçlar: ETKEN’deki etken maddelere ek olarak tanınan adlar. "gösterilen:başka yazılış,…" (etken madde + ile ayrılabilir) */
+const ETGEN = `adrenalin:epinefrin
+noradrenalin:norepinefrin,nöradrenalin
+izoproterenol:izoprenalin
+varfarin:warfarin
+heparin sodyum:heparin
+nitrogliserin:gliseril trinitrat
+valproat:sodyum valproat,valproik asit
+kolistimetat sodyum:kolistin,colistin
+trimetoprim + sülfametoksazol:kotrimoksazol
+klavulanik asit:klavulanat
+insan immünglobulini (IVIG):ivig,immünglobulin
+insan albümini:albümin,human albümin
+demir karboksimaltoz:karboksimaltoz demir
+fitomenadion:k vitamini,k1 vitamini
+kolekalsiferol:d vitamini,d3 vitamini
+siyanokobalamin:b12 vitamini,b12
+tiamin:b1 vitamini
+piridoksin:b6 vitamini
+askorbik asit:c vitamini
+regüler (insan) insülin:regüler insülin,kristalize insülin
+NPH (izofan) insülin:nph insülin
+insülin glarjin:glarjin
+insülin detemir:detemir
+insülin degludek:degludek
+insülin aspart:aspart
+insülin lispro:lispro
+insülin glulisin:glulisin
+polimiksin B:polimiksin
+amfoterisin B:amfoterisin
+fosfat:fosfor solüsyonu
+iyot + potasyum iyodür:lugol
+gliserol:gliserin
+L-ornitin L-aspartat:ornitin aspartat
+sodyum bikarbonat:bikarbonat
+magnezyum sülfat:mgso4
+atropin,efedrin,fenilefrin,dopamin,nikardipin,argatroban,bivalirudin,nalokson,glukagon,melatonin,dantrolen,bromokriptin,siproheptadin,eritromisin,aktif kömür,mannitol,kalsiyum glukonat,kalsiyum klorür,kalsiyum asetat,kalsiyum karbonat,potasyum fosfat,sodyum fosfat,magnezyum oksit
+morfin,hidromorfon,oksikodon,buprenorfin,kodein,lidokain,bupivakain,prilokain,neostigmin,glikopirolat,vekuronyum,teofilin,kafein,penisilin G,amoksisilin,doripenem,tobramisin,streptomisin,kloramfenikol,izoniyazid,etambutol,pirazinamid,ketokonazol,itrakonazol,favipiravir,remdesivir,tosilizumab,anakinra,rituksimab,albendazol
+hidroklorotiyazid,torasemid,amilorid,kaptopril,enalapril,lisinopril,losartan,irbesartan,olmesartan,klonidin,metildopa,hidralazin,labetalol,atenolol,sotalol,lerkanidipin,adenozin,trimetazidin,ranolazin,pentoksifilin,silostazol,dipiridamol,pravastatin,gemfibrozil
+ranitidin,loperamid,laktitol,makrogol,granisetron,somatostatin,mesalazin,çinko sülfat,selenyum,levokarnitin,metilen mavisi,hidroksokobalamin,fomepizol,deferoksamin,protamin,metotreksat,siklofosfamid
+klozapin,aripiprazol,sülpirid,amitriptilin,sitalopram,bupropion,klonazepam,klobazam,primidon,zonisamid,brivarasetam,vigabatrin,levodopa,karbidopa,entakapon,rasajilin,galantamin,tiyokolşikosid,zoledronik asit,alendronat,kalsitonin,oksitosin,progesteron
+febuksostat,ketorolak,tenoksikam,etodolak,indometazin,triamsinolon,betametazon,beklometazon,formoterol,salmeterol,indakaterol,glikopironyum,umeklidinyum,ambroksol,karbosistein,erdostein,levosetirizin,hidroksizin,difenhidramin,klorheksidin,povidon iyot`;
 let ETKM = null;
-const etNorm = s => ' '+acNorm(s).replace(/(\d)[.,](?=\d)/g, '$1_').replace(/[.,]/g, ' ').replace(/\s+/g, ' ').trim()+' ';
+const etNorm = s => ' '+acNorm(s).replace(/(\d)[.,](?=\d)/g, '$1_').replace(/[.,%]/g, ' ').replace(/\s+/g, ' ').trim()+' ';
 /* bileşik ürün eki (Plus, Co-, HCT …): yalın marka eşleşmesi eksik etken madde gösterir, bu yüzden gösterilmez */
-const ETKOMB = /^(?:co|plus|comb|combi|kombi|comp|komp|hct|duo)$/;
-function etkenOf(ad){
-  if(!ETKM) ETKM = ETKEN.split('\n').flatMap(l => { const i = l.lastIndexOf(':'); return l.slice(i + 1).split(',').map(b => [etNorm(b), l.slice(0, i)]); }).sort((a, b) => b[0].length - a[0].length);
-  const t0 = etNorm(ad), hit = new Set(); let t = t0;
-  for(const [b, e] of ETKM) if(t.includes(b)){ hit.add(e); t = t.split(b).join(' | '); }
-  if(hit.size !== 1 || t.trim().split(' ').some(w => ETKOMB.test(w)) || /\| d /.test(t)) return '';
-  return [...hit][0];
+const ETKOMB = /^(?:co|plus|comb|combi|kombi|comp|komp|hct|duo)$/, ETENT = 'protein + karbonhidrat + yağ';
+const etComp = e => String(e || '').split(/\s*(?:\+|\/|;)\s*/).filter(Boolean);
+/* bu bilgisayarda öğrenilen etken maddeler: s 'el' = elle yazıldı / onaylandı (her şeyin önünde), 'ai' = yapay zekâ yanıtı (yalnız listede yoksa). e boşsa yanıt bulunamadı. Hasta bilgisi tutulmaz */
+const ETA_K = 'yb_etken_arsiv', ETKEY_K = 'yb_ai_anahtar';
+let ETARS = null;
+function etArs(){ if(ETARS) return ETARS; try{ const x = JSON.parse(localStorage.getItem(ETA_K) || 'null'); if(isObj(x)) ETARS = x; }catch(e){} return ETARS || (ETARS = {}); }
+function etArsSave(){ try{ localStorage.setItem(ETA_K, JSON.stringify(etArs())); }catch(e){} }
+const etKey = ad => drugKey({ad}).replace(/ yukleme$/, '').trim();
+function etFind(ad){   /* {e: etken madde, s: 'list' | 'el' | 'ai' | ''} */
+  if(!ETKM){ const M = new Map(), put = (n, e, br) => { const k = etNorm(n); if(k.trim().length > 1 && !M.has(k)) M.set(k, [k, e, br]); };
+    const B = ETKEN.split('\n').map(l => { const i = l.lastIndexOf(':'); return [l.slice(0, i), l.slice(i + 1).split(',')]; });
+    for(const [e, L] of B) for(const b of L) put(b, e, 1);
+    for(const l of ETGEN.split('\n')){ const i = l.indexOf(':'); if(i < 0){ for(const g of l.split(',')) put(g, g, 0); } else { if(l.slice(0, i) !== 'fosfat') put(l.slice(0, i), l.slice(0, i), 0); for(const g of l.slice(i + 1).split(',')) put(g, l.slice(0, i), 0); } }
+    for(const [e] of B) if(e !== ETENT && !/amino asitler|lipid|yağı|vitaminler|elementler|HMB|proteini/.test(e)){ put(e, e, 0); for(const c of etComp(e)) if(c !== 'fosfat') put(c, c, 0); }
+    ETKM = [...M.values()].sort((a, b) => b[0].length - a[0].length); }
+  const A = etArs()[etKey(ad)]; if(A && A.s === 'el' && A.e) return {e:A.e, s:'el'};
+  const hit = []; let t = etNorm(String(ad).replace(/\s+[—–]\s+[^—–]*protokol[^—–]*$/i, '')), br = 0;   /* “— parasetamol protokolü” ilacın içeriği değildir */
+  for(const [k, e, b] of ETKM){ const i = t.indexOf(k); if(i < 0) continue; if(!hit.some(h => h.e === e)) hit.push({e, i}); if(b && e !== ETENT) br = 1; t = t.split(k).join(' '+'|'.repeat(k.length - 2)+' '); }
+  if(hit.length && !(br && (t.trim().split(' ').some(w => ETKOMB.test(w)) || /\| d /.test(t)))){
+    const H = hit.filter(h => !hit.some(o => o !== h && etComp(o.e).length > etComp(h.e).length && etComp(h.e).every(c => etComp(o.e).includes(c)))).sort((a, b) => a.i - b.i);
+    return {e:H.map(h => h.e).join(H.length > 1 && /\s\/\s/.test(ad) ? ' / ' : ' + '), s:'list'}; }
+  return A && A.e ? {e:A.e, s:'ai'} : {e:'', s:''};
 }
 /* etken maddenin bütün sözcükleri metinde geçiyor mu (yazım farkına karşı ilk 5 harf) */
-const etIn = (e, txt) => { const t = etNorm(txt); const w = etNorm(e).trim().split(' ').filter(x => x.length > 3);
-  return (/insulin/.test(etNorm(e)) && /insulin/.test(t)) || (w.length > 0 && w.every(x => t.includes(x.slice(0, 5)))); };
-/* order satırındaki ad → {nm: ad, et: parantez içi}. Adın sonundaki parantez korunur; eksik bileşen varsa tam etken madde yazılır */
+const etIn = (e, txt) => { const t = etNorm(txt), w = etNorm(e).trim().split(' ').filter(x => x.length > 3); return w.length > 0 && w.every(x => t.includes(x.slice(0, 5))); };
+/* order satırındaki ad → {nm: ad, et: parantez içi, s: kaynak}. Etken madde adın içinde zaten parantezdeyse yinelenmez; sondaki parantez eksik bileşen içeriyorsa tam etken madde yazılır */
 function adEt(ad, dir){
-  const s = String(ad || ''), m = s.match(/^(.*?)\s*\(([^()]*(?:\([^()]*\))?[^()]*)\)\s*$/), nm = m ? m[1] : s, et = m ? m[2] : '', e = dir ? '' : etkenOf(s);
-  if(!e || etIn(e, s)) return {nm, et};
-  return {nm, et:!et || etIn(et, e) ? e : et+'; '+e};
+  const s = String(ad || ''), m = s.match(/^(.*?)\s*\(([^()]*(?:\([^()]*\))?[^()]*)\)\s*$/), F = dir ? {e:'', s:''} : etFind(s), e = F.e;
+  if(!e) return {nm:m ? m[1] : s, et:m ? m[2] : '', s:''};
+  if(m && etIn(e, m[2])) return {nm:m[1], et:m[2], s:F.s};
+  if((s.match(/\([^()]*\)/g) || []).some(g => etIn(e, g))) return {nm:s, et:'', s:F.s};
+  return m && etIn(m[2], e) ? {nm:m[1], et:e, s:F.s} : {nm:s, et:e, s:F.s};
 }
-const etEl = et => et ? h('small', {class:'etk', title:'Etken madde: '+et, text:' ('+et+')'}) : null;
+const etEl = (et, src) => et ? h('small', {class:'etk', title:src === 'ai' ? 'Etken madde yapay zekâ yanıtıdır — “🧪 Etken maddeler” penceresinden doğrulayın' : 'Etken madde: '+et, text:' ('+et+(src === 'ai' ? ' 🤖' : '')+')'}) : null;
+/* etken madde yazılması gereken satır (direktif, lab takibi, kan ürünü ve adsız “Serum” hariç) */
+const etWant = it => hasData(it.ad) && it.yol !== 'Direktif' && !Array.isArray(it._lt) && ordCat(it) !== 'kan' && ordCat(it) !== 'dir' && etKey(it.ad).length > 2;
+const etMiss = L => { const M = new Map(); for(const it of L) if(etWant(it) && !etFind(it.ad).e) M.set(etKey(it.ad), it.ad); return [...M]; };
+/* ---------- aynı etken madde order’da iki kez: “sil / devam” onayı (serumlar, TPN, beslenme ve kan ürünleri hariç) ---------- */
+const ETSER = /^(?:sodyum klorür|dekstroz|mannitol|sodyum laktat|sodyum asetat|amino asitler|lipid|soya yağı|balık yağı|protein|karbonhidrat|insan albümini)$/;
+function etSet(it){
+  if(!etWant(it) || TPN_RE.test(it.ad) || (MAYI_RE.test(it.ad) && !ELE_RE.test(it.ad))) return [];
+  const C = etComp(etFind(it.ad).e); return C.some(c => ETSER.test(c.toLocaleLowerCase('tr-TR'))) ? [] : [...new Set(C.map(c => etNorm(c).trim()))];
+}
+const etLoad = x => x.yuk === 'Yükleme' || /— yükleme$/.test(String(x.ad || '')) || /yükleme|yukleme|loading|ilk doz|başlangıç dozu/i.test(String(x.acik || '')+' '+String(x.doz || ''));
+function etDups(rec, p){
+  const day = rec.date, A = ((rec.data.ord || {}).list || []).filter(x => hasData(x.ad) && ordState(x, day).k === 'ak' && x.durum !== 'Pasif' && !etLoad(x)), M = new Map(), G = new Map();
+  for(const x of A){ const S = etSet(x); if(S.length) for(const c of S){ if(!M.has(c)) M.set(c, []); M.get(c).push(x); } else if(etWant(x) && !etFind(x.ad).e){ const c = '='+drugKey(x); if(!M.has(c)) M.set(c, []); M.get(c).push(x); } }
+  for(const [c, L] of M){ if(L.length < 2) continue; const id = L.map(x => A.indexOf(x)).join(','), g = G.get(id); if(g) g.c.push(c); else G.set(id, {c:[c], L}); }
+  const ok = p.etOk || {};
+  return [...G.values()].map(g => { const nm = g.c.map(c => { for(const x of g.L){ const f = etComp(etFind(x.ad).e).find(y => etNorm(y).trim() === c); if(f) return f; } return g.L[0].ad; });
+    return {t:nm.join(' + '), L:g.L, k:g.c.slice().sort().join('+')+'#'+g.L.map(x => drugKey(x)+'|'+(x.yol || '')).sort().join(',')}; }).filter(g => !ok[g.k]);
+}
+function etCheck(force){
+  const p = curP(), rec = curRec(); if(!p || !rec || S.view !== 'form' || document.body.classList.contains('locked') || !isLatest(rec, p)) return;
+  if(document.querySelector('.modal')){ if(!document.querySelector('.etdm') && etDups(rec, p).length){ clearTimeout(S._etT); S._etT = setTimeout(etCheck, 3000); } return; }   /* başka pencere açıkken bekler, kapanınca sorar */
+  const sz = S._etSnooze || (S._etSnooze = {}); if(!force && sz[rec.key] && Date.now() - sz[rec.key] < 10*60*1000) return;
+  const ae = document.activeElement; if(!force && ae && ae.closest && ae.closest('.ordedit')){ clearTimeout(S._etT); S._etT = setTimeout(etCheck, 3000); return; }   /* ad / doz yazılırken sorulmaz */
+  if(!etDups(rec, p).length) return;
+  openModal(api => {
+    const body = h('div', {class:'mb'}), tt = h('div', {class:'tt'}), o = rec.data.ord;
+    const save = () => { touchD(rec); try{ applyAuto(rec, p); }catch(e){ console.error(e); } if(etDups(rec, p).length) draw(); else { api.close(); renderAll(); } };
+    const draw = () => { const D = etDups(rec, p); body.innerHTML = ''; tt.textContent = 'Yatak '+(p.yatak || '—')+' — '+D.length+' etken madde order’da birden fazla kez var';
+      for(const g of D){ const bx = h('div', {class:'etdup'}, h('div', {class:'etdh'}, h('b', {text:g.t}), ' — '+g.L.length+' ilaç'));
+        for(const x of g.L) bx.append(h('div', {class:'etdr'}, h('span', null, h('b', {text:x.ad}), ' '+[x.doz, x.yol, x.bas ? 'başlangıç '+trDate(x.bas) : ''].filter(hasData).join(' · ')),
+          h('button', {type:'button', class:'btn sm dng', text:'🗑 Bunu sil', onclick:() => { if(!delOK(x.ad+' '+(x.doz || '')+' order listesinden silinecek.')) return;
+            const i = o.list.indexOf(x); if(i < 0) return; ordDelLog(x, o, {p, date:rec.date}); o.list.splice(i, 1);
+            for(const y of g.L) if(y !== x && drugKey(y) === drugKey(x) && x.bas && (!y.bas || x.bas < y.bas)) y.bas = x.bas;   /* aynı ilaç: ilk başlangıç günü korunur */
+            bedToast('🗑 Silindi: '+x.ad); save(); }})));
+        bx.append(h('button', {type:'button', class:'btn sm pri', text:'✓ Hepsi devam etsin', title:'Bu ilaçlar için bu hastada bir daha sorulmaz', onclick:() => { (p.etOk || (p.etOk = {}))[g.k] = rec.date; touchP(p); bedToast('✓ Devam: '+g.t); save(); }}));
+        body.append(bx); } };
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'⚠ Aynı etken madde iki kez'}), tt), body,
+      h('div', {class:'mf'}, h('span', {class:'hint', text:'Serumlar, beslenme ve kan ürünleri ile yükleme dozları sorulmaz. Silinen ilaç “↶ Geri al” ile geri gelir.'}), h('span', {class:'sp'}),
+        h('button', {type:'button', class:'btn', text:'Sonra sor', onclick:() => { sz[rec.key] = Date.now(); api.close(); }})));
+    draw();
+  }, 'etdm');
+}
+/* ---------- etken maddesi bilinmeyen ilaç: çevrimiçi yapay zekâ (Claude, web aramalı). Dışarıya yalnız ilaç adı gider; anahtar yalnız bu tarayıcıda durur, dışa aktarılmaz ---------- */
+const etAiKey = () => { try{ return localStorage.getItem(ETKEY_K) || ''; }catch(e){ return ''; } };
+/* gönderilecek ad: sayı ve kısa simgeler dışında yalın ilaç adı (güç / doz çıkarılır); hastanın adını içeren satır hiç gönderilmez */
+function etSafe(ad){
+  const P = new Set(S.patients.flatMap(p => etNorm(p.ad || '').trim().split(' ')).filter(w => w.length > 2)), t = String(ad).replace(/%?\s*\d+(?:[.,]\d+)*\s*(?:mg|mcg|µg|gr|g|ml|mL|cc|iu|IU|ü|Ü|ünite|mEq|mmol|%)(?:\s*\/\s*\d*(?:[.,]\d+)?\s*(?:ml|mL|doz|saat|gün|kg))?(?![\p{L}\d])/gu, ' ').replace(/\d{5,}/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+  return etNorm(t).trim().split(' ').some(w => P.has(w)) ? '' : t;
+}
+const etAsk = L => 'Aşağıdaki Türkiye’de kullanılan ilaç / ürün adlarının etken maddelerini Türkçe yazımla bul. Emin değilsen tahmin etme, "bilinmiyor" yaz. Birden çok etken maddeyi " + " ile ayır; doz, açıklama ya da kaynak yazma.\nHer satırı "numara = etken madde" biçiminde yaz, başka bir şey yazma.\n\n'+L.map((x, i) => (i + 1)+'. '+x).join('\n');
+function etParse(txt, n){   /* "3 = meropenem" satırları → {3:'meropenem'}; bilinmeyen '' */
+  const R = {}; for(const l of String(txt || '').split(/\r?\n/)){ const m = l.replace(/[*`]/g, '').match(/^\s*(\d{1,3})\s*[.)]?\s*(?:[^=\n]*?)=\s*(.+?)\s*$/); if(!m || +m[1] < 1 || +m[1] > n) continue;
+    const v = m[2].replace(/[.;]\s*$/, '').trim(); R[m[1]] = /bilinmiyor|bulunamad/i.test(v) || v.length > 140 || !/\p{L}{3}/u.test(v) || /[<>{}=]/.test(v) ? '' : v; }
+  return R;
+}
+function etStore(M, R, src){ let n = 0; M.forEach(([k], i) => { const v = R[i + 1]; if(v === undefined) return; const A = etArs(); if(A[k] && A[k].s === 'el') return; A[k] = {e:v, s:src, t:today()}; if(v) n++; }); etArsSave(); return n; }
+async function etAiCall(names, key){
+  const messages = [{role:'user', content:etAsk(names)}]; let txt = '';
+  for(let i = 0; i < 4; i++){
+    const r = await fetch('https://api.anthropic.com/v1/messages', {method:'POST', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(180000),
+      headers:{'content-type':'application/json', 'x-api-key':key, 'anthropic-version':'2026-10-21', 'anthropic-beta':'server-side-fallback-2026-07-01', 'anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-opus-5-6', max_tokens:16000, output_config:{effort:'medium'}, fallbacks:'default', tools:[{type:'web_search_20260318', name:'web_search', max_uses:8}], messages})});
+    if(!r.ok){ let m = ''; try{ m = ((await r.json()).error || {}).message || ''; }catch(e){} throw new Error(r.status === 401 ? 'anahtar geçersiz' : r.status === 429 ? 'kullanım sınırı doldu, biraz sonra deneyin' : 'hata '+r.status+(m ? ': '+m.slice(0, 160) : '')); }
+    const j = await r.json(); if(j.stop_reason === 'refusal') throw new Error('yanıt verilmedi');
+    txt += (j.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    if(j.stop_reason !== 'pause_turn') return txt;
+    messages.push({role:'assistant', content:j.content});
+  }
+  return txt;
+}
+let ETBUSY = false, ETERR = 0;
+async function etAiRun(M, quiet){
+  const key = etAiKey(), N = M.map(([k, ad]) => [k, etSafe(ad)]).filter(x => x[1]).slice(0, 25); if(!key || !N.length || ETBUSY) return -1;
+  ETBUSY = true;
+  try{ const R = etParse(await etAiCall(N.map(x => x[1]), key), N.length); if(!Object.keys(R).length) throw new Error('yanıt okunamadı'); ETERR = 0; const n = etStore(N, R, 'ai'); bedToast('🤖 '+n+' / '+N.length+' ilacın etken maddesi bulundu'); return n; }
+  catch(e){ ETERR = Date.now(); const m = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? 'internet bağlantısı yok ya da adres engelli' : e.name === 'TimeoutError' ? 'süre doldu' : e.message; if(quiet) console.warn('etken madde sorgusu:', m); else alert('Yapay zekâ sorgusu yapılamadı: '+m); return -1; }
+  finally{ ETBUSY = false; }
+}
+/* anahtar kayıtlıysa order’daki bilinmeyen ilaçlar kendiliğinden sorulur; yanıt alınamayan ad 7 gün yeniden sorulmaz */
+function etAuto(){
+  clearTimeout(S._etA); S._etA = setTimeout(async () => { const rec = curRec(), ae = document.activeElement; if(!rec || !etAiKey() || ETBUSY || Date.now() - ETERR < 10*60*1000) return;
+    if(ae && ae.closest && ae.closest('.ordedit')) return etAuto();
+    const A = etArs(), M = etMiss((rec.data.ord || {}).list || []).filter(([k]) => !(A[k] && dayDiff(A[k].t, today()) < 7)); if(!M.length) return;
+    if(await etAiRun(M, true) >= 0 && !document.querySelector('.modal') && !(document.activeElement && /^(?:INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) renderMain(); }, 4000);
+}
+function openEtken(ctx, arr){
+  openModal(api => { api.box.classList.add('xwide');
+    const body = h('div', {class:'mb'}), api2 = {close(){ api.close(); ctx.rerender(); }};
+    const draw = () => { body.innerHTML = ''; const M = etMiss(arr), A = etArs(), ai = [...new Map(arr.filter(x => etWant(x) && etFind(x.ad).s === 'ai').map(x => [etKey(x.ad), x.ad]))];
+      const row = (k, ad, v, src) => { const i = h('input', {type:'text', value:v, placeholder:'etken madde (birden çoksa + ile)', 'aria-label':ad+' etken maddesi'});
+        return h('div', {class:'etdr'}, h('span', null, h('b', {text:ad}), src ? ' 🤖 yapay zekâ yanıtı' : A[k] ? ' yapay zekâ bulamadı' : ''), i, h('button', {type:'button', class:'btn sm pri', text:src ? '✓ Doğru' : 'Kaydet', onclick:() => { const t = i.value.trim(); if(t.length < 3){ bedToast('Etken maddeyi yazın'); return; } A[k] = {e:t, s:'el', t:today()}; etArsSave(); draw(); }})); };
+      body.append(h('div', {class:'subh', text:'Etken maddesi bilinmeyen ilaçlar ('+M.length+')'}));
+      if(!M.length) body.append(h('div', {class:'hint', text:'Bu order’daki bütün ilaçların etken maddesi yazılı.'}));
+      for(const [k, ad] of M) body.append(row(k, ad, ''));
+      if(ai.length){ body.append(h('div', {class:'subh', text:'Doğrulamanızı bekleyen yapay zekâ yanıtları ('+ai.length+')'})); for(const [k, ad] of ai) body.append(row(k, ad, A[k].e, 1)); }
+      const S0 = M.map(([k, ad]) => [k, etSafe(ad)]).filter(x => x[1]);
+      if(S0.length){ const ta = h('textarea', {rows:3, placeholder:'Yanıtı buraya yapıştırın (1 = …)', style:'width:100%'});
+        body.append(h('div', {class:'subh', text:'Anahtarsız: herhangi bir yapay zekâ ile'}), h('div', {class:'etdr'}, h('span', {text:'Soruyu kopyalayıp kullandığınız yapay zekâya yapıştırın, yanıtını aşağıya getirin.'}),
+          h('button', {type:'button', class:'btn sm', text:'📋 Soruyu kopyala', onclick:async () => { const q = etAsk(S0.map(x => x[1])); try{ await navigator.clipboard.writeText(q); bedToast('📋 Soru kopyalandı'); }catch(e){ ta.value = q; ta.select(); } }}),
+          h('button', {type:'button', class:'btn sm pri', text:'Yanıtı işle', onclick:() => { const R = etParse(ta.value, S0.length); if(!Object.keys(R).length){ alert('Yanıt okunamadı. Her satır “1 = etken madde” biçiminde olmalı.'); return; } bedToast('🤖 '+etStore(S0, R, 'ai')+' etken madde işlendi'); draw(); }})), ta); }
+      const ki = h('input', {type:'password', autocomplete:'off', placeholder:'sk-ant-…', 'aria-label':'Claude API anahtarı'}), has = !!etAiKey();
+      body.append(h('div', {class:'subh', text:'Otomatik sorgu (Claude, internet aramalı)'}), h('div', {class:'etdr'}, h('span', {text:has ? '✓ Anahtar bu bilgisayarda kayıtlı; bilinmeyen ilaçlar kendiliğinden sorulur.' : 'Claude API anahtarı girilirse bilinmeyen ilaçlar kendiliğinden sorulur (ücretlidir).'}),
+        has ? h('button', {type:'button', class:'btn sm', text:'Anahtarı sil', onclick:() => { try{ localStorage.removeItem(ETKEY_K); }catch(e){} draw(); }}) : ki,
+        has ? (S0.length ? h('button', {type:'button', class:'btn sm pri', text:'🤖 Şimdi sor', onclick:async e => { e.target.disabled = true; e.target.textContent = 'Soruluyor…'; await etAiRun(M, false); draw(); }}) : null)
+          : h('button', {type:'button', class:'btn sm pri', text:'Anahtarı kaydet', onclick:() => { const v = ki.value.trim(); if(!/^sk-ant-\S{20,}$/.test(v)){ alert('Anahtar “sk-ant-” ile başlamalı.'); return; } try{ localStorage.setItem(ETKEY_K, v); ETERR = 0; }catch(e){ alert('Anahtar kaydedilemedi.'); } draw(); }})),
+        h('div', {class:'hint', text:'Dışarıya yalnız ilaç adı gönderilir; hasta adı, numarası, tanı ya da doz gönderilmez. Anahtar yalnız bu tarayıcıda durur, yedek dosyasına yazılmaz; ortak kullanılan bilgisayarda bu tarayıcıyı açan herkes kullanabilir, bu yüzden harcama sınırı olan ayrı bir anahtar kullanın.'})); };
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'🧪 Etken maddeler'}), h('div', {class:'tt', text:'Order’daki ilaçların etken maddeleri'})), body,
+      h('div', {class:'mf'}, h('span', {class:'sp'}), h('button', {type:'button', class:'btn pri', text:'Kapat', onclick:() => api2.close()})));
+    draw();
+  });
+}
 function refText(key, kilo){
   const d = INFD[key];
   if(d){ if(!d.k || isNaN(kilo) || !(kilo > 0)) return '';
@@ -2615,12 +2791,12 @@ function autoRx(rec, p, P, gate){
   for(const x of L){ if(!hasData(x.ad) || x.yol === 'Direktif') continue; const st = ordState(x, day);
     if(st.k === 'sd' && x.durum !== 'Pasif'){ x.durum = 'Pasif'; note(x, 'Otomatik pasif: süresi doldu ('+trDate(day)+')'); alog(rec, 'sdp:'+x.ad, 'Pasife alındı: '+x.ad+' — süresi doldu'); ch = true; }
     else if(x.kes && x.kes <= day && x.durum === 'Aktif'){ x.durum = 'Pasif'; alog(rec, 'ksp:'+x.ad, 'Pasife alındı: '+x.ad+' — kesilme günü ('+trDate(x.kes)+')'); ch = true; } }
-  /* aynı ilaç order’da iki kez olmasın (açıklamasında “yükleme” olan hariç): eski kayıt korunur (başlangıç günü), yeni doz / yol ona işlenir */
+  /* aynı ilaç aynı doz ve yolla iki kez yazılmışsa (açıklamasında “yükleme” olan hariç) tek satırda birleşir, eski kayıt korunur */
   { const dk = drugKey; const _dk0 = x => acNorm(String(x.ad || '')).replace(/[%\d.,]+/g, ' ').replace(/\b(mg|mcg|µg|g|gr|ml|iu|ıu|ü|ünite|unite|flakon|flk|ampul|amp|tb|tablet|kapsül|kaps|kap|şişe|saşe|şurup|film|tablet|draje|enj|enjektör|solüsyon|sol|ser|serum|torba|lt|l)\b/g, ' ').replace(/\s+/g, ' ').trim();
     const yk = x => x.yuk === 'Yükleme' || /yükleme|yukleme|loading|ilk doz|başlangıç dozu/i.test(String(x.acik || '')+' '+String(x.doz || ''));
     const A = L.filter(x => hasData(x.ad) && x.yol !== 'Direktif' && !Array.isArray(x._lt) && !TPN_RE.test(x.ad) && ordState(x, day).k === 'ak' && x.durum !== 'Pasif' && !yk(x)), seen = new Map();
-    for(const x of A){ const k = dk(x); if(k.length < 3) continue; const o = seen.get(k);
-      if(!o){ seen.set(k, x); continue; }
+    for(const x of A){ const k = dk(x); if(k.length < 3) continue; const dn = v => String(v || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ''), k2 = k+'|'+dn(x.doz)+'|'+dn(x.yol), o = seen.get(k2);   /* doz ya da yol farklıysa birleştirilmez: etCheck sil / devam diye sorar */
+      if(!o){ seen.set(k2, x); continue; }
       for(const f of ['doz','yol','u','hiz','acik']) if(hasData(x[f]) && x[f] !== o[f]) o[f] = x[f];
       const i = L.indexOf(x); if(i >= 0) L.splice(i, 1); if(x._id){ const D0 = Array.isArray(o._del0) ? o._del0 : null; const dl = Array.isArray(d.ord._del) ? d.ord._del : (d.ord._del = []); if(!dl.includes(x._id)) dl.push(x._id); }
       alog(rec, 'dup:'+k, 'Tekrar eden ilaç birleştirildi: '+x.ad+' → '+o.ad); bedToast('💊 '+x.ad+' zaten order’da — tek satırda birleştirildi'); ch = true; } }
@@ -6019,8 +6195,9 @@ const DB = {
 const LSK = 'yb_gunluk_izlem_v1', UIK = 'yb_gunluk_izlem_ui';
 const exportData = () => ({app:'yb_gunluk_izlem', version:2, exported:new Date().toISOString(), patients:S.patients, days:[...S.days.values()], notes:S.notes, settings:exportSettings()});
 /* kurallar ve ayarlar: ilaç arşivi, grafik tipi vb. — JSON ile yeni koda aktarılır */
-function exportSettings(){ const o = {}; try{ o.ilacArsiv = ilArc(); }catch(e){} for(const k of ['yb_trend_mode']) try{ const v = localStorage.getItem(k); if(v !== null) o[k] = v; }catch(e){} o.ver = VER; return o; }
+function exportSettings(){ const o = {}; try{ o.ilacArsiv = ilArc(); o.etkenArsiv = etArs(); }catch(e){} for(const k of ['yb_trend_mode']) try{ const v = localStorage.getItem(k); if(v !== null) o[k] = v; }catch(e){} o.ver = VER; return o; }
 function importSettings(x){ if(!x || typeof x !== 'object') return 0; let n = 0;
+  try{ if(isObj(x.etkenArsiv)){ const A = etArs(); for(const [k, v] of Object.entries(x.etkenArsiv)) if(isObj(v) && typeof v.e === 'string' && v.e.length <= 140 && (!A[k] || (v.s === 'el' && A[k].s !== 'el') || (v.e && !A[k].e))) A[k] = {e:v.e, s:v.s === 'el' ? 'el' : 'ai', t:/^\d{4}-\d\d-\d\d$/.test(v.t) ? v.t : today()}; etArsSave(); } }catch(e){}
   try{ if(x.ilacArsiv && x.ilacArsiv.L){ const A = ilArc(); for(const [k, v] of Object.entries(x.ilacArsiv.L)){ const o = A.L[k]; if(!o || (v.n || 0) > (o.n || 0) || (v.man && !o.man)){ A.L[k] = Object.assign({}, o || {}, v); n++; } } for(const k of x.ilacArsiv.hide || []) if(!A.hide.includes(k)){ A.hide.push(k); delete A.L[k]; } ilArcSave(A); DRUGT = 0; } }catch(e){}
   for(const k of ['yb_trend_mode']) try{ if(typeof x[k] === 'string' && localStorage.getItem(k) === null) localStorage.setItem(k, x[k]); }catch(e){}
   return n; }
@@ -7442,7 +7619,7 @@ function openPastOrd(ctx, arr){
       const tb = h('table', {class:'pastt'}, h('tr', null, ...['İlaç','Son doz / yol','Aldığı tarihler','Gün','Son durum',''].map(t => h('th', {text:t}))));
       for(const e of L){ const c = e.cur, st = c ? ordState(c, ctx.date) : null, tot = e.days.length;
         const sd = c ? (st.k === 'ks' ? 'Kesildi'+(c.kes ? ' '+trDate(c.kes).slice(0,5) : '') : c.durum === 'Pasif' ? 'Pasif' : st.info) : (e.st === 'ks' || e.last.kes) ? 'Kesildi '+trDate(e.last.kes || e.lastDate).slice(0,5) : e.last.durum === 'Pasif' ? 'Pasif (son: '+trDate(e.lastDate).slice(0,5)+')' : 'Listede yok (son: '+trDate(e.lastDate).slice(0,5)+')';
-        tb.append(h('tr', {class:'cat-'+ordCat(e.last)}, h('td', null, h('b', {text:adEt(e.ad).nm}), etEl(adEt(e.ad, e.last.yol === 'Direktif').et)), h('td', {text:[e.last.doz, e.last.yol].filter(hasData).join(' · ')}),
+        tb.append(h('tr', {class:'cat-'+ordCat(e.last)}, h('td', null, h('b', {text:adEt(e.ad, e.last.yol === 'Direktif').nm}), etEl(adEt(e.ad, e.last.yol === 'Direktif').et)), h('td', {text:[e.last.doz, e.last.yol].filter(hasData).join(' · ')}),
           h('td', {text:e.ranges.length ? e.ranges.map(r => r[0] === r[1] ? trDate(r[0]).slice(0,5) : trDate(r[0]).slice(0,5)+' – '+trDate(r[1]).slice(0,5)).join(', ') : '—'}),
           h('td', {text:tot ? tot+' gün' : '—'}), h('td', {text:sd}),
           h('td', null, h('button', {type:'button', class:'btn sm pri', text:'↩ Ana order’a taşı', onclick:() => {
@@ -7572,7 +7749,7 @@ function ordMatrixData(p, date){
 }
 function ordMxHTML(p, date, mode){
   const D = ordMatrixData(p, date), e = esc;
-  const nm = a => { const m = adEt(a); return '<b>'+e(m.nm)+'</b>'+(m.et ? ' <small>('+e(m.et)+')</small>' : ''); };
+  const nm = a => { const m = adEt(a); return '<b>'+e(m.nm)+'</b>'+(m.et ? ' <small>('+e(m.et)+(m.s === 'ai' ? ' 🤖' : '')+')</small>' : ''); };
   if(mode === 'h'){
     let t = '<table class="omx"><thead><tr><th class="l">İlaç / sıvı</th><th>Doz</th><th>Yol</th>'+MX_H.map(x => '<th class="hh'+(x===8||x===16||x===0?' sh':'')+'">'+String(x).padStart(2,'0')+'</th>').join('')+'</tr></thead><tbody>';
     for(const it of D.today){
@@ -8718,6 +8895,9 @@ function renderField(f, obj, ctx){
       const cutHead = () => h('div', {class:'ordgh cutg'}, h('span', {class:'ogc'}), 'Kesilen ilaçlar ('+(cut.length + past.length)+')',
         past.length ? h('button', {type:'button', class:'linkbtn', text:pastHid ? '▾ Önceki günlerde kesilenleri göster ('+past.length+')' : '▴ Önceki günlerde kesilenleri gizle', onclick:() => { if(pastHid) S.fold.delete('ordcut:hid'); else S.fold.add('ordcut:hid'); saveUI(); ctx.rerender(); }}) : null);
       if(arr.some(it => hasData(it.ad))) g.append(h('div', {class:'ordr ordhd'}, h('span', {text:'#'}), h('span', {text:'İlaç'}), h('span', {text:'Doz · saat'}), h('span', {text:'Yol'}), h('span', {class:'odt', text:'Başlandı – kesildi'}), h('span', {text:'Durum · açıklama'}), h('span')));
+      if(ctx.rec && ctx.p && isLatest(ctx.rec, ctx.p)) try{ const DU = etDups(ctx.rec, ctx.p);
+        if(DU.length){ g.append(h('div', {class:'vasln etdl'}, h('b', {text:'⚠ Aynı etken madde iki kez: '}), DU.map(x => x.t+' ('+x.L.map(y => y.ad).join(' + ')+')').join(' · ')+' ', h('button', {type:'button', class:'btn sm', text:'Sil / devam seç', onclick:() => etCheck(true)}))); clearTimeout(S._etT); S._etT = setTimeout(etCheck, 600); }
+        etAuto(); }catch(e){ console.error(e); }
       const low0 = x => String(x||'').trim().toLocaleLowerCase('tr-TR');
       const prevR = ctx.p ? daysOf(ctx.p.id).filter(r => r.date < ctx.date && r.data.ord && Array.isArray(r.data.ord.list)).pop() : null;
       const pmap = new Map(prevR ? prevR.data.ord.list.filter(x => hasData(x.ad)).map(x => [low0(x.ad), x]) : []);
@@ -8738,7 +8918,7 @@ function renderField(f, obj, ctx){
         const dzch = !!(po && stt.k !== 'ks' && ((po.doz||'').trim() !== (it.doz||'').trim() || (po.yol||'') !== (it.yol||'')));
         const open = ORDOPEN.has(it) || !hasData(it.ad);
         const act = (txt, tt, fn, cls) => h('button', {type:'button', class:'ob'+(cls?' '+cls:''), title:tt, text:txt, onclick:e => { e.stopPropagation(); if(fn() === false) return; ctx.changed(); ctx.rerender(); }});
-        const {nm:nm0, et} = adEt(it.ad, it.yol === 'Direktif' || it._lt), nm = nm0 || '(adsız)';
+        const {nm:nm0, et, s:etS} = adEt(it.ad, it.yol === 'Direktif' || it._lt), nm = nm0 || '(adsız)', etQ = !etS && etWant(it);
         const tm = shT(it.saat), multiT = String(it.saat||'').includes(',');
         const yeni = hasData(it.ad) && stt.k !== 'ks' && (it.bas || ctx.date) === ctx.date;
         const selm = !!S.ordSel, chk = selm ? h('input', {type:'checkbox', title:'Toplu silme için seç'}) : null;
@@ -8746,7 +8926,7 @@ function renderField(f, obj, ctx){
         const rdz = RDZ && RDZ.get(it);
         const row = h('div', {class:'ordr ord-'+stt.k+(rdz ? ' rdblink' : '')+(cat && !old ? ' cat-'+cat : '')+(old ? ' cutrow' : '')+(it._lt ? ' labrow' : '')+(open?' op':'')+(yeni?' yeni':'')+(dzch?' dzch':'')+(selm && ORDSEL.has(it) ? ' sel' : ''), title:selm ? 'Seçmek için kutuyu işaretleyin' : 'Düzenlemek için tıklayın', onclick:() => { if(selm){ chk.click(); return; } if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); ctx.rerender(); }},
           selm ? h('span', {class:'on'}, chk) : h('span', {class:'on', text:String(ix+1)}),
-          h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), etEl(et), old ? null : infEl(infKey(it)), yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (doz günlük revize edilir); nasıl eklendiği açıklama sütununda', text:(ekOf(it) || {}).k === 'elle' ? '⚙ oto doz' : '⚙ oto'}) : null,
+          h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), etEl(et, etS), etQ ? h('button', {type:'button', class:'linkbtn etq', title:'Etken maddesi listede yok — yazmak ya da yapay zekâya sormak için tıklayın', text:'(etken madde ?)', onclick:e => { e.stopPropagation(); openEtken(ctx, arr); }}) : null, old ? null : infEl(infKey(it)), yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (doz günlük revize edilir); nasıl eklendiği açıklama sütununda', text:(ekOf(it) || {}).k === 'elle' ? '⚙ oto doz' : '⚙ oto'}) : null,
             (VAS && hasData(it.ad) && stt.k !== 'ks' && IVY_RE.test(it.yol||'')) ? (VAS.lv === 'per' && CENT_RE.test(it.ad) ? h('i', {class:'otag vy bad', title:'Santral yol gerektiren ilaç — santral kateter yok; CVP takılması önerilir', text:'⚠ Periferik — santral yol gerekli'}) : h('i', {class:'otag vy '+VAS.lv, title:'Bu ilaç: '+VAS.t, text:'↳ '+VAS.sh})) : null,
             RDC.has(it) ? h('i', {class:'otag rn '+RDC.get(it).k, title:RDC.get(it).msg, text:RDC.get(it).k === 'lo' ? '⬆ GFR düzeldi — doz' : RDC.get(it).k === 'hi' ? '⚠ renal doz yüksek' : '⚠ renal doz'}) : null, it.kendi ? h('i', {class:'okendi', title:'Hastanın kendi ilacı', text:'🏠 Kendi ilacı'}) : null, it.yuk === 'Yükleme' ? h('i', {class:'otag yk', title:'Yükleme dozu — yalnız bu gün; ertesi güne aktarılmaz', text:'⚡ yükleme'}) : null),
           h('span', {class:'od'}, it.doz||'', multiT && tm ? h('small', {text:' · '+tm}) : null),
@@ -8772,7 +8952,7 @@ function renderField(f, obj, ctx){
       if(past.length){ if(!gseen.has('_cut')) g.append(cutHead());
         if(!pastHid) for(const c of past){ const x = c.it, pm = adEt(x.ad, x.yol === 'Direktif');
           g.append(h('div', {class:'ordr ord-ks cutrow past', title:'Önceki günlerde kesildi — ayrıntı için o günün order’ına bakın'}, h('span', {class:'on'}),
-            h('span', {class:'oa'}, h('b', {text:pm.nm}), etEl(pm.et)), h('span', {class:'od', text:x.doz || ''}),
+            h('span', {class:'oa'}, h('b', {text:pm.nm}), etEl(pm.et, pm.s)), h('span', {class:'od', text:x.doz || ''}),
             h('span', null, x.yol ? h('i', {class:'oy', text:YOLK[x.yol] || x.yol}) : null), ordDates(c.bas, c.kes, ctx.date, Object.assign({kt:x.kt}, c)),
             h('span', {class:'oi'}, h('i', {class:'ordinfo ks', text:c.rem ? 'Listeden çıkarıldı' : c.sure ? 'Süresi doldu' : 'Kesildi'}), ekAcik(x) ? h('small', {text:' '+ekAcik(x)}) : null, ekEl(x)),
             h('span', {class:'oacts'}, h('button', {type:'button', class:'ob', title:'Bugün yeniden başlat', text:'↺', onclick:e => { e.stopPropagation(); ordRestart(ctx, arr, x); ctx.changed(); ctx.rerender(); bedToast('↺ '+x.ad+' bugün yeniden başlandı'); }})))); } }
@@ -8799,6 +8979,7 @@ function renderField(f, obj, ctx){
         h('button', {type:'button', class:'btn', text:'⚡ Mayi / elektrolit', title:'IV mayiler (SF, Laktatlı Ringer, İzolayt, dekstroz, %0,45 NaCl, mannitol, albümin) + KCl, %3 NaCl, Mg, Ca, fosfor, NaHCO₃, Normoasidoz, Potex, Pot-K, anti-fosfat, furosemid, Aldactone, Aldactazide — günde kaç kez; varsa dozu revize eder', onclick:() => openPick(ctx, arr, 'ele')}),
         h('button', {type:'button', class:'btn', text:'🧮 Tedavi matrisi', title:'Tüm yatış boyunca verilen tedaviler — ilaç × gün tablosu', onclick:() => ctx.p && openTxMatrix(ctx.p)}),
         h('button', {type:'button', class:'btn', text:'🩸 Kan ürünü', title:'ES, TDP, trombosit (random / aferez), kriyopresipitat, tam kan — ünite, cross-match, ışınlanmış / filtreli; transfüzyon ya da hazırlık (rezerv)', onclick:() => openKan(ctx, arr)}),
+        h('button', {type:'button', class:'btn', text:'🧪 Etken maddeler', title:'Etken maddesi bilinmeyen ilaçlar: elle yazma ya da çevrimiçi yapay zekâya sorma', onclick:() => openEtken(ctx, arr)}),
         h('button', {type:'button', class:'btn', text:'📚 İlaç arşivi', title:'İlaç adı yazarken tahminlerin geldiği arşiv — ara, elle ekle, gizle, yeniden oluştur', onclick:() => openIlacArsiv(ctx)}),
         h('button', {type:'button', class:'btn', text:'🍼 Beslenme (IV / enteral)', title:'Parenteral: Olimel N4E / N5E / N7E / N9E / N12E, SMOFKabiven, Kabiven (santral / periferal), Nutriflex, Aminoven, N-Hepa, Nephrosteril, SMOFlipid, Lipofundin, Omegaven, Dipeptiven, Soluvit, Vitalipid, Addamel · Enteral (NG / PEG): Nutrison, Fresubin, Jevity, Isosource, Osmolite, Peptamen, Survimed, Diben, Glucerna, Nepro, Pulmocare, Novasource, Impact · Oral: Ensure, Fortimel, Diasip …', onclick:() => openPick(ctx, arr, 'besl')}),
         h('button', {type:'button', class:'btn', text:'💊 Vitamin / hormon replasmanı', title:'D vitamini, B12, folat, tiamin, K vitamini, demir, steroidler (hidrokortizon, metilprednizolon, deksametazon, fludrokortizon), levotiroksin, desmopressin, insülinler (IV infüzyon / bolus, SC regüler, hızlı etkili, NPH, bazal, premiks)', onclick:() => openRepl(ctx, arr)}),
@@ -10269,7 +10450,7 @@ function renderMain(){
     const body = h('div', {class:'body'});
     const mir = s.parts && s.parts.some(pt => pt.mirror);
     const sync = () => { if(!mir) return; const ms = new Set(s.parts.filter(pt => pt.mirror).map(pt => pt.mirror)); for(const o of LAYOUT) if(o.id !== s.id && o.parts && o.parts.some(pt => ms.has(pt.mirror)) && SECR[o.id]) SECR[o.id](); };
-    const ctx = {date:rec.date, p, rec, changed(){ touchD(rec); txSync(rec); arrSync(rec); o2Sync(rec); clearTimeout(S._txT); S._txT = setTimeout(() => { try{ txRemind(false); rxCheck(); sugCheck(); bomCheck(); sclCheck(); ddiCheck(); }catch(e){} }, 2500); applyAuto(rec, p); refreshCalcs(); updateIdx(); clearTimeout(SYNCT[s.id]); SYNCT[s.id] = setTimeout(sync, 400); }, rerender(){ draw(); sync(); }};
+    const ctx = {date:rec.date, p, rec, changed(){ touchD(rec); txSync(rec); arrSync(rec); o2Sync(rec); clearTimeout(S._txT); S._txT = setTimeout(() => { try{ txRemind(false); rxCheck(); etCheck(); sugCheck(); bomCheck(); sclCheck(); ddiCheck(); }catch(e){} }, 2500); applyAuto(rec, p); refreshCalcs(); updateIdx(); clearTimeout(SYNCT[s.id]); SYNCT[s.id] = setTimeout(sync, 400); }, rerender(){ draw(); sync(); }};
     const draw = () => {
       body.innerHTML = ''; body._col = null; if(s.cols) body.classList.add('cols2');
       if(s.custom) renderFM(body, ctx);
