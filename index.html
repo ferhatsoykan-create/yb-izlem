@@ -766,8 +766,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '18.6';
+const VER = '18.7';
 const VERSIONS = [
+  ['18.7', '24.12.2026', ['Tahlil yapıştırma: metnin en üstünde protokol numarası ve hasta adı aranır. Biri yoksa ya da seçili hastayla uyuşmuyorsa “Hasta verileri uyumsuz” uyarısı çıkar; onaylanmadan hiçbir değer işlenmez', 'Kısa tahlil metinleri de denetlenir; hastanın adı ya da numarası boşsa metinden doldurulmaya devam eder']],
   ['18.6', '24.12.2026', ['Order: aynı etken madde iki kez varsa artık sorulmaz, fazlası kendiliğinden pasife alınır (silinmez). Önce adında etken maddesi yazmayan, eşitse adı kısa olan pasif olur; nedeni satırında yazar', 'Pasife alınan ilaç ▶ ile ya da “↶ Geri al” ile geri açılırsa program onu yeniden pasife almaz', 'Veriliş yolu farklı (ör. oral ve IV vankomisin) ya da bileşimi yalnız kısmen aynı (ör. İprasal ve Ventolin) olan ilaçlara dokunulmaz, order’ın üstünde uyarı çıkar. Serumlar, beslenme, kan ürünleri ve yükleme dozları hariç']],
   ['18.5', '24.12.2026', ['Order: bütün ilaçların etken maddesi parantez içinde yazılır; adı zaten etken madde olanlar, serumlar ve beslenme ürünleri dahil', 'Listede olmayan ilaçta “(etken madde ?)” çıkar; “🧪 Etken maddeler” penceresinden elle yazılır ya da çevrimiçi yapay zekâya sorulur (yalnız ilaç adı gönderilir). Yapay zekâ yanıtı 🤖 ile işaretlenir, doğrulanınca işaret kalkar', 'Aynı etken madde order’da iki kez varsa (farklı marka adıyla olsa da) “sil / devam” onayı istenir; serumlar, beslenme, kan ürünleri ve yükleme dozları hariç. Aynı ilaç farklı doz ya da yolla yazılmışsa artık sormadan birleştirilmez']],
   ['18.4', '23.12.2026', ['Otomatik tanı: “izlenmedi / saptanmadı / öyküsü yok” gibi olumsuz ifadeler (virgüllü ve “ve” ile sayılanlar dahil), profilaksi, aşı ve soygeçmiş bilgisi artık tanı eklemez; “suisidal düşünce yok” ilaç zehirlenmesi sayılmaz. Büyük harfle yazılmış tanılar (PNÖMONİ, SEPSİS, HİPERTANSİYON) tanınır', 'e-Dosya’daki hasta durumu puanları (Septik Şok 1, Ventilator İlişkili Pnömoni 2 …) tanı ya da klinik not sayılmaz', 'Order: başlık listenin üstünde, altında ya da ortasında olsa da bütün satırlar okunur; dekstroz / izotonik torbasının çözeltisi ve hacmi yazılır; kan ürünü ilaç listesine değil nota gider; potasyum klorür yolu IV infüzyon olarak yazılır', 'Tahlil: büyük harfli adlar (KREATİNİN, ALBÜMİN), sayısız seroloji (HBsAg: Negatif), kan gazı saati ve klorürü okunur', 'Yapıştırılan metindeki kültür sonucu Kültür bölümüne işlenir; kontaminasyon üreme sayılmaz. Görüntüleme raporu içindeki cümle yeni rapor başlığı sanılmaz; grafiler ayrı rapor olur']],
@@ -8117,7 +8118,7 @@ function renderField(f, obj, ctx){
     case 'ta': {
       if(!(f.parse || f.abg || f.kul || f.ordp || f.more || f.plain)) return wrap(f, rteEl(f, obj, ctx));
       const ta = h('textarea', {rows:f.rows||2, placeholder:f.ph||''});
-      ta.value = obj[f.k] || ''; if(f.parse || f.ordp) ta.dataset.imp = '1';
+      ta.value = obj[f.k] || ''; if(f.parse || f.ordp) ta.dataset.imp = '1'; if(f.parse) ta.dataset.lab = '1';
       let info = null, tmr = null, pasted = false;
       if(f.parse && ctx.rec){
         info = h('div', {class:'pinfo'});
@@ -11934,14 +11935,34 @@ function idFill(p, id){
   return o;
 }
 const idAccept = (p, id) => { if(id.no && idOK(p.barkod) && String(p.barkod).replace(/\D/g, '') !== id.no && nameCmp(p.ad, id.ad) === true && !(p.idAlt || []).includes(id.no)){ (p.idAlt = p.idAlt || []).push(id.no); touchP(p); } };
+/* tahlil metninin en üstündeki (ilk 15 dolu satır) protokol no ve ad; tek satırda, ayrı satırlarda ya da etiketli olabilir */
+function labTopId(txt, p){
+  const L = String(txt || '').split('\n').map(l => l.replace(/\t+/g, ' ').trim()).filter(Boolean).slice(0, 15), id = pdfIdent(L.join('\n'), '');
+  if(id.ad && (LAB_SEC_RE.test(id.ad) || LAB_TIT.test(id.ad))) id.ad = id.no = '';
+  const N = "[A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜa-zçğıöşü'.-]+(?: [A-ZÇĞİÖŞÜ][A-ZÇĞİÖŞÜa-zçğıöşü'.-]+){1,4}", tit = x => trTitle(x), ok = x => !LAB_TIT.test(x) && !LAB_SEC_RE.test(x);
+  if(!id.no || !id.ad) for(let i = 0; i < Math.min(L.length, 4); i++){
+    const l = L[i].replace(/\s+/g, ' '); let m;
+    if((m = l.match(new RegExp('^(\\d{5,12})\\s*[-–,;:/|]\\s*('+N+')$'))) && ok(m[2])){ id.no = id.no || m[1]; id.ad = id.ad || tit(m[2]); break; }
+    if((m = l.match(new RegExp('^('+N+')\\s*[-–,;:/|(]?\\s*(\\d{5,12})\\)?$'))) && ok(m[1])){ id.ad = id.ad || tit(m[1]); id.no = id.no || m[2]; break; }
+    const nx = (L[i + 1] || '').replace(/\s+/g, ' '), one = new RegExp('^'+N+'$');
+    if(/^\d{5,12}$/.test(l) && one.test(nx) && ok(nx)){ id.no = id.no || l; id.ad = id.ad || tit(nx); break; }
+    if(/^\d{5,12}$/.test(nx) && one.test(l) && ok(l)){ id.ad = id.ad || tit(l); id.no = id.no || nx; break; } }
+  /* seçili hastanın kendi numarası / adı üst satırlarda düz yazılmışsa o da kabul edilir */
+  if(p && (!id.no || !id.ad)){ const T = nameNorm(L.slice(0, 6).join(' ')).split(' '), no = String(p.barkod || '').replace(/\D/g, ''), nm = nameNorm(p.ad).split(' ').filter(x => x.length > 1);
+    if(!id.no && no.length >= 5 && T.includes(no)) id.no = no;
+    if(!id.ad && nm.length > 1 && nm.every(x => T.includes(x))) id.ad = p.ad; }
+  return id;
+}
+/* ad sanılabilecek tahlil / kurum başlıkları (Kandemir, Gazi gibi adlar etkilenmesin diye tam sözcük) */
+const LAB_TIT = {test:x => /(?:^| )(?:hemogram|biyokimya|koagulasyon|tetkik(?:leri)?|tahlil(?:leri)?|sonuc(?:u|lari)?|laboratuvari?|numune|hastanesi?|universitesi?|bakanligi|protein|kreatinin|glukoz|testleri?|kan (?:sayimi|gazi|grubu|sekeri))(?= |$)/.test(nameNorm(x).replace(/[ÇĞİIÖŞÜ]/g, c => 'cgiiosu'['ÇĞİIÖŞÜ'.indexOf(c)]).toLowerCase())};
 /* uyumluysa hemen go(p, false); uyumsuzsa sorar: vazgeç / belgedeki hastaya işle / yine de seçili hastaya */
-function idGate(p, id, go){
-  const {why, other} = idCheck(p, id); if(!why){ go(p, false); return true; }
+function idGate(p, id, go, miss){   /* miss: kimlik uyuşsa da sorulacak eksiklik (ör. metinde ad yok) */
+  const ck = idCheck(p, id), other = ck.other, why = ck.why || miss; if(!why){ go(p, false); return true; }
   const bed = x => 'Yatak '+(x.yatak || '—')+' — '+(x.ad || '(isimsiz)');
   openModal(api => {
-    api.box.append(h('div', {class:'mh'}, h('div', {class:'tt', text:'⚠ Yanlış hasta olabilir — '+why})),
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'tt', text:'⚠ Hasta verileri uyumsuz — '+why})),
       h('div', {class:'mb'},
-        h('p', {text:other ? 'Bu veri '+bed(other)+' hastasına ait görünüyor. Hangi hastaya işlensin?' : 'Belgedeki kimlik seçili hastayla uyuşmuyor. Yanlış hastaya veri girmemek için kontrol edin.'}),
+        h('p', {text:other ? 'Bu veri '+bed(other)+' hastasına ait görünüyor. Hangi hastaya işlensin?' : !ck.why ? 'Tahlil metninin en üstünde protokol numarası ve hasta adı birlikte olmalı. Bu metnin seçili hastaya ait olduğu doğrulanamadı.' : 'Belgedeki kimlik seçili hastayla uyuşmuyor. Yanlış hastaya veri girmemek için kontrol edin.'}),
         h('table', {class:'ttab'}, h('tr', null, h('th', {text:''}), h('th', {text:'Seçili hasta'}), h('th', {text:'Belgede okunan'})),
           h('tr', null, h('td', {text:'Ad soyad'}), h('td', {text:p.ad || '—'}), h('td', {text:id.ad || '—'})),
           id.tc || p.tc ? h('tr', null, h('td', {text:'TC'}), h('td', {text:p.tc || '—'}), h('td', {text:id.tc || '—'})) : null,
@@ -11957,16 +11978,19 @@ function idGate(p, id, go){
 const isMixed = t => t.length > 300 && t.split('\n').some(dateOfLine) && (t.match(ENTRY_RE) || []).length >= 5 && parseEdosOrders(t).length > 0;
 document.addEventListener('paste', e => {
   if(S._pasteOk) return; const tg = e.target; if(!tg || !tg.closest || !tg.closest('#main') || !(tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' || tg.isContentEditable)) return;
-  const txt = (e.clipboardData || window.clipboardData || {getData:() => ''}).getData('text/plain') || ''; if(txt.length < 30) return;
+  const txt = (e.clipboardData || window.clipboardData || {getData:() => ''}).getData('text/plain') || ''; const lab = !!(tg.dataset && tg.dataset.lab); if(lab ? txt.trim().length < 3 : txt.length < 30) return;
   const p = S.patients.find(x => x.id === S.pid); if(!p) return; let id = null; try{ id = pdfIdent(txt, ''); }catch(err){ return; }
+  let miss = '';
+  if(lab){ const t = labTopId(txt, p); miss = !t.no && !t.ad ? 'metinde protokol no ve hasta adı yok' : !t.no ? 'metinde protokol no yok' : !t.ad ? 'metinde hasta adı yok' : ''; id = {tc:id.tc, no:t.no, ad:t.ad}; }
   const mix = !!(tg.dataset && tg.dataset.imp) && isMixed(txt), chk = idCheck(p, id);
-  if(!chk.why && !mix){ idFill(p, id); return; }
+  if(!chk.why && !miss && !mix){ idFill(p, id); return; }
   e.preventDefault(); e.stopImmediatePropagation();
   const again = () => { S._pasteOk = true; S._ownT = Date.now(); try{ tg.focus(); const dt = new DataTransfer(); dt.setData('text/plain', txt); tg.dispatchEvent(new ClipboardEvent('paste', {clipboardData:dt, bubbles:true, cancelable:true})); document.execCommand('insertText', false, txt); } finally { S._pasteOk = false; } };
   idGate(p, id, (q, forced) => {
+    if(forced && !chk.why) idFill(p, id);
     if(mix || (q !== p && isStructured(txt) && txt.length > 300)){ openPatPdf(q, [{txt, okId:forced}]); return; }
     if(q === p){ again(); return; }
-    S.pid = q.id; renderAll(); bedToast('Yatak '+(q.yatak || '—')+' açıldı — metni burada ilgili alana yeniden yapıştırın'); });
+    S.pid = q.id; renderAll(); bedToast('Yatak '+(q.yatak || '—')+' açıldı — metni burada ilgili alana yeniden yapıştırın'); }, miss);
 }, true);
 const idKeys = id => [id.tc ? 'tc:'+id.tc : '', id.no ? 'no:'+id.no : '', id.ad && nameNorm(id.ad).split(' ').length >= 2 ? 'ad:'+nameNorm(id.ad) : ''].filter(Boolean);
 const KSY_T = /seyir|gözlem|vizit|hekim\s*not|doktor\s*not|klinik\s*not|yoğun\s*bakım|reanimasyon|izlem|takip\s*not|servis/i;
