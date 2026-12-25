@@ -769,8 +769,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '19.0';
+const VER = '19.1';
 const VERSIONS = [
+  ['19.1', '25.12.2026', ['Order: gönderilen iki ilaç listesindeki adlar ve Türkiye’deki eşdeğer markaları programın kendi listesine eklendi; etken madde internet ya da anahtar olmadan parantez içinde yazılır', 'Norlopin amlodipin olarak yazılır (norepinefrin değil). Semotidin deksmedetomidin, Metadem ve Ketavel deksketoprofen, Devasid ampisilin + sulbaktam, İsorat isosorbid mononitrat olarak tanınır', 'Sistemik antibiyotik, antifungal ve antiviraller etken madde adıyla yazıldığında da tanınır (İngilizce yazılışların çoğu dahil)', 'Neofleks, Polifleks, Turkfleks gibi serum markalarında içerik addaki yüzdeden okunur']],
   ['19.0', '25.12.2026', ['Temel laboratuvar değerleri: BUN ile Na arasına BUN/Kreatinin oranı eklendi; üre ve kreatinin girilince kendiliğinden hesaplanır']],
   ['18.9', '25.12.2026', ['Order: “⚖ Dozları kreatinin / GFR’ye göre ayarla” düğmesi. Hastanın kreatinini, yaşı, kilosu ve cinsiyetinden CrCl / eGFR hesaplanır; dozu ve aralığı değişmesi gereken ilaçlar ayarlanır, eski ve yeni doz ile kaynağı pencerede gösterilir, tek tek ya da topluca geri alınır', 'Kreatinin oynuyorsa (akut böbrek hasarı), 2–3 günlükse, kilo yoksa ya da RRT kaydı belirsizse doz kendiliğinden değişmez, onay beklenir. Kreatinin yoksa ya da 3 günden eskiyse ve CRRT’de doz değiştirilmez. Yükleme dozlarına dokunulmaz', 'Kurallar FDA etiketi / Avrupa KÜB’den; kaynağı doğrulanmayan ilaç değiştirilmez ve listede belirtilir. Order satırındaki renal doz uyarısı aynı kuralları kullanır']],
   ['18.8', '25.12.2026', ['Order: iki parenteral beslenme torbası (ör. Olimel N7E ve Polinuthree) birlikte aktif kalmaz; en son başlanan kalır, diğeri pasife alınır. ▶ ile diğeri açılırsa yer değiştirirler', '“🤖 Tüm hastalar: etken maddeleri çek” düğmesi: bütün hastaların order’larında etken maddesi bilinmeyen ilaçlar tek seferde yapay zekâya sorulur, parantez içinde yazılır. KVKK: yalnız tekrarsız ilaç adları gider; kişi adı ya da numara içerebilecek satır gönderilmez, gidecek adlar pencerede görünür', 'Doğrulanmamış yapay zekâ yanıtı (🤖) nedeniyle ilaç kendiliğinden pasife alınmaz', 'Kesilen ilaçlar varsayılan olarak gizli; başlıktaki “Göster” ile açılır']],
@@ -1211,120 +1212,120 @@ function infEl(k){ return INFD[k] ? h('span', {class:'idr', title:'Referans aral
 /* etken maddeler: order'da ilaç adından sonra parantez içinde gösterilir (yalnız görünüm; kayıtlı ilaç adı değişmez).
    Satır: "etken madde:marka,marka" — markalar acNorm() çıktısıyla, tam sözcük olarak aranır; en uzun marka önce eşlenir.
    Emin olunmayan marka eklenmez: listede yoksa parantez gösterilmez. */
-const ETKEN = `meropenem:meronem,mopem,merosid,merozan
-imipenem + silastatin:tienam,cilapem
-ertapenem:invanz
-tigesiklin:tygacil
-piperasilin + tazobaktam:tazocin,tazoject,tazoper,tazeracin
-teikoplanin:targocid,tekosit
-vankomisin:edicin,vancotek
-seftriakson:rocephin,iesef,equiceft,eqiceft,novosef,forsef,unacefin,desefin
-sefepim:maxipime,unisef
-seftazidim:fortum,iesetum
-sefazolin:cezol,iespor,maksiporin
+const ETKEN = `meropenem:meronem,mopem,merosid,merozan,maxipen,penerem
+imipenem + silastatin:tienam,cilapem,imicil,rivona,silanem
+ertapenem:invanz,ekiperta
+tigesiklin:tygacil,mrsacin,tgixel,tigecid,tigeject,tigenex,tybicid,tygepol,tygex
+piperasilin + tazobaktam:tazocin,tazoject,tazoper,tazeracin,avitaz,tazilix,tipraxin
+teikoplanin:targocid,tekosit,coplanin,enflanis,planicid,repigo,teicoject,teikopol,teiplacid,teklonin,tizoles
+vankomisin:edicin,vancotek,vamocozin,vamycin,vancomax,vankocent,vankomyl,vankopol,vankurais
+seftriakson:rocephin,iesef,equiceft,eqiceft,novosef,forsef,unacefin,desefin,armaseft,avisef,bulsef,ceforce,cefridem,cephaxon,metcef,nevakson,onceft,sefabel,sefbul,sefetki,seftrasim,tregs,vikisef
+sefepim:maxipime,unisef,ekipim,roxipime
+seftazidim:fortum,iesetum,zidim
+sefazolin:cezol,iespor,maksiporin,befazol,cefamezin,eqizolin,ilksef,sefazol,vansef
 sefuroksim:zinnat,cefaks
 sefiksim:suprax
 seftarolin:zinforo
 seftolozan + tazobaktam:zerbaxa
 seftazidim + avibaktam:zavicefta
-sefoperazon + sulbaktam:sulperazon,primasef,sefbaktam,cefperazon
-ampisilin + sulbaktam:duocid,ampisid,sulcid,alfasid,nobecid,combicid,unasyn
-amoksisilin + klavulanik asit:augmentin,amoklavin,klamoks,croxilex
+sefoperazon + sulbaktam:sulperazon,primasef,sefbaktam,cefperazon,sulzon
+ampisilin + sulbaktam:duocid,ampisid,sulcid,alfasid,nobecid,combicid,unasyn,devasid,sulbaksit
+amoksisilin + klavulanik asit:augmentin,amoklavin,klamoks,croxilex,aklav,bioment,klavon,klavunat
 sulbaktam:baksil,b laktam
-kolistimetat sodyum:colimycin
+kolistimetat sodyum:colimycin,cofibcol,colitim,kolisod,kolistate,kolistipol,sodkolis
 polimiksin B:polix
 daptomisin:cubicin
-linezolid:zyvoxid,zyvox,linezone
+linezolid:zyvoxid,zyvox,linezone,limexid,linedor,lineject,lynozid,linezosel,polinoksid
 metronidazol:flagyl,metrosel,polgyl,nidazol
 ornidazol:biteral
 trimetoprim + sülfametoksazol:bactrim
-siprofloksasin:cipro,ciproktan,ciproxin,roxin,ciflosin
-moksifloksasin:avelox,mofelox,moksefen,moxai
-levofloksasin:tavanic,cravit,floxilevo,ravivo,potant,volefloks,voleflok
-klaritromisin:klacid,uniklar
+siprofloksasin:cipro,ciproktan,ciproxin,roxin,ciflosin,baysip,ciprasid,cipronatin,cipropol,flotic,ciprasel,sifloks,siprobel,siproject,siprosan,vonecip
+moksifloksasin:avelox,mofelox,moksefen,moxai,atafloks,emesmox,kinomox,moksilox,moxacin,moxday,moxicum,moxitab,moxitec,moxiflex,pnemox
+levofloksasin:tavanic,cravit,floxilevo,ravivo,potant,volefloks,voleflok,beraxin,ilflox,infecur,lebel,lefox,levoject,levonat,levonidin,levosasin,levoworld,levoxipolin,levozer,lexsan,lexur,levoflex,nevotek
+klaritromisin:klacid,uniklar,claricide,clarol,cleanomisin,deklarit,inclar,klamaxin,klamer,klarimax,klarolid,klaromin,laricid,macrol,maxiclar,oradro
 azitromisin:zitromax,azitro
-klindamisin:cleocin,klindan
+klindamisin:cleocin,klindan,klindaver,meneklin
 doksisiklin:tetradox
-fosfomisin:monurol
+fosfomisin:monurol,dispari,fosday,fosit,phosmycin,urocare,uroday,uromisin,zeronat
 nitrofurantoin:piyeloseptyl
-gentamisin:genta
-amikasin:amikozit
+gentamisin:genta,genmisin,genthaver,getamisin
+amikasin:amikozit,amexot,amijeksin,amikaver,mikasin,ryofel
 rifampisin:rifcap,rifadin
 rifaksimin:normix,colidur
-flukonazol:triflucan,fluzole
+flukonazol:triflucan,fluzole,flukopol
 vorikonazol:vfend
 posakonazol:noxafil
 isavukonazol:cresemba
-kaspofungin:cancidas
+kaspofungin:cancidas,cancas,capifung,casfucide,casfugin,caspobiem,caspopol,claxom,fungidas,funsocol,afundas l
 mikafungin:mycamine
 anidulafungin:eraxis,ecalta
 lipozomal amfoterisin B:ambisome
 amfoterisin B lipid kompleks:abelcet
 amfoterisin B:fungizone
 nistatin:mikostatin
-asiklovir:zovirax
+asiklovir:zovirax,asirax
 valasiklovir:valtrex
 gansiklovir:cymevene
-oseltamivir:tamiflu,oseflu,enfluvir
-pantoprazol:pantpas,pulcet,protonex,zolcer
+oseltamivir:tamiflu,oseflu,enfluvir,cyovel,enzaflu,etamivir,fluselta,fluzavir,novavir,oselmir,ovireflu,reliflu,seltavir,esoeflu
+pantoprazol:pantpas,pulcet,protonex,zolcer,arinna,helicrazol,jectopan,pandev,panocer,panref,pantactive,pantges,panthec,panto,pantonix,pantozol,pasmol,plapant,progas,protaz,protech,protinum,stamic,ulcezol,ulcoreks,ulsepan,zygosis
 esomeprazol:nexium
-lansoprazol:lansor
+lansoprazol:lansor,aprazol,degastrol,helicol,lansazol,lansoprol,lansoter,lanzedin,lapilori,lasotab,opagis,pepticer,peptizol,vogast
 omeprazol:losec,omeprol
-famotidin:famodin
+famotidin:famodin,asitidin,famoser,gasterol,gastrofam,nevofam,proksifam
 sukralfat:antepsin
-metoklopramid:metpamid
+metoklopramid:metpamid,anti nausea
 ondansetron:zofran,zofer
 aprepitant:emend
 domperidon:motilium
 hiyosin-N-butilbromür:buscopan
-laktuloz:duphalac,osmolak
+laktuloz:duphalac,osmolak,lacselac,lactulac,laktilit,laxamot,medulac,oralac,rexlac
 bisakodil:dulcolax,bekunis
-sodyum dihidrojen fosfat + disodyum hidrojen fosfat:bt enema,b.t.enema,b.t enema
+sodyum dihidrojen fosfat + disodyum hidrojen fosfat:bt enema,b.t.enema,b.t enema,e.s. enema,es enema,k.r. enema,rectus enema,zet enema
 simetikon:metsil
-ursodeoksikolik asit:ursofalk
+ursodeoksikolik asit:ursofalk,ursactive,ursodin,ursabay,ursomed
 pankreatin:creon
 Saccharomyces boulardii:reflor
 oktreotid:sandostatin
-enoksaparin:oksapar,clexane,klexane,neoparin,axeparin
+enoksaparin:oksapar,clexane,klexane,neoparin,axeparin,enox
 nadroparin:fraxiparine,fraxiparin,fraxodi
 tinzaparin:innohep
 dalteparin:fragmin
 bemiparin:hibor
 fondaparinuks:arixtra
-heparin sodyum:nevparin,koparin
-varfarin:coumadin,kumadin,orfarin
+heparin sodyum:nevparin,koparin,biemparin,poliparin,heparinum,vasparin
+varfarin:coumadin,kumadin,orfarin,warfmadin
 rivaroksaban:xarelto
-apiksaban:eliquis
+apiksaban:eliquis,apaclot
 dabigatran:pradaxa
 edoksaban:lixiana
 alteplaz:actilyse
 tenekteplaz:metalyse
-tirofiban:aggrastat
+tirofiban:aggrastat,agraban,tirobif,tiroxan,tiroprest
 iloprost:ilomedin
 asetilsalisilik asit:ecopirin,ecoprin,coraspin,aspirin
-klopidogrel:plavix,karum
-tikagrelor:brilinta
+klopidogrel:plavix,karum,atervix
+tikagrelor:brilinta,agrilor
 prasugrel:effient
-traneksamik asit:transamine
-fitomenadion:konakion
-fibrinojen:haemocomplettan
-protrombin kompleks konsantresi:octaplex,cofact
+traneksamik asit:transamine,asitranex,candur,herajit,tranasitil,tranecan,tranexel,transamin
+fitomenadion:konakion,selovita k1,k vit,vit k,k1 vit
+fibrinojen:haemocomplettan,riastap
+protrombin kompleks konsantresi:octaplex,cofact,ocplex
 insan immünglobulini (IVIG):octagam,kiovig,ig vena,privigen
-furosemid:lasix,desal
+furosemid:lasix,desal,furoject,furomid,furoson,furosan,furotab,lasemid,lizik,medisal,uradex,urever,urinat
 spironolakton:aldactone
 spironolakton + hidroklorotiyazid:aldactazide
 eplerenon:inspra
 indapamid:fludex
 asetazolamid:diazomid
-metoprolol:beloc,beloc zok
+metoprolol:beloc,beloc zok,saneloc,problok,betablok,cardovol,mepolex,metloc,normolol
 bisoprolol:concor
 karvedilol:dilatrend,carvexal
 nebivolol:nebilet,vasoxen
 propranolol:dideral
-esmolol:brevibloc
-amlodipin:norvasc
+esmolol:brevibloc,esmoblok,ermoloc,kardoes
+amlodipin:norvasc,norlopin,amlodis,amlokard,dilopin,monovas,nipidol,normopres,vasocard,vazkor
 nifedipin:adalat
-diltiazem:diltizem
+diltiazem:diltizem,tiacard
 verapamil:isoptin
 nimodipin:nimotop
 ramipril:delix
@@ -1336,35 +1337,35 @@ valsartan + hidroklorotiyazid:co diovan
 amlodipin + valsartan:exforge
 telmisartan:micardis
 telmisartan + hidroklorotiyazid:micardis plus
-kandesartan:atacand
+kandesartan:atacand,ayra
 sakubitril + valsartan:entresto
-doksazosin:cardura
+doksazosin:cardura,kardozin,doksura
 urapidil:ebrantil
 nitrogliserin:perlinganit,nitroderm,nitronal
-nitroprussid:nipruss
-isosorbid mononitrat:monoket
+nitroprussid:nipruss,niprid,nipride
+isosorbid mononitrat:monoket,isorat
 isosorbid dinitrat:isordil
-amiodaron:cordarone,kordaron
+amiodaron:cordarone,kordaron,amidovin,cordalin
 propafenon:rytmonorm
 ivabradin:procoralan
-digoksin:lanoxin
-atorvastatin:lipitor,ator,cardyl
+digoksin:lanoxin,digoxin
+atorvastatin:lipitor,ator,cardyl,alvastin,ateroz,avitorel
 rosuvastatin:crestor
 simvastatin:zocor
 ezetimib:ezetrol
 fenofibrat:lipanthyl
 sildenafil:revatio,viagra
-noradrenalin:cardenor,levophed
+noradrenalin:cardenor,levophed,biemefrin,epinor,steradin
 vazopressin:empressin
 terlipressin:glypressin
-dobutamin:dobuject,dobutrex
-milrinon:corotrope,primacor
+dobutamin:dobuject,dobutrex,dobcard,mekerd
+milrinon:corotrope,primacor,corotrop
 levosimendan:simdax
 midodrin:gutron
 fludrokortizon:astonin,astonin h
-hidrokortizon:solu cortef
-metilprednizolon:prednol,medrol,solu medrol
-deksametazon:dekort
+hidrokortizon:solu cortef,hidrozon,hydrocort,genkort
+metilprednizolon:prednol,medrol,solu medrol,cortipol,meticure,precort,predlocort,prednol l,depo medrol,tredison
+deksametazon:dekort,deksamet,dexoject,onadron,deksinject,gadexon
 prednizolon:deltacortril
 deflazakort:flantadin
 levotiroksin:levotiron,euthyrox,euthrox,tefor
@@ -1378,27 +1379,27 @@ bifazik insülin aspart:novomix,novomix 30
 insülin lispro:humalog
 bifazik insülin lispro:humalog mix
 insülin glulisin:apidra
-insülin glarjin:lantus,toujeo,basaglar
+insülin glarjin:lantus,toujeo,basaglar,glarin
 insülin detemir:levemir
 insülin degludek:tresiba
 metformin:glifor,glukofen,matofin,glucophage
 gliklazid:diamicron
 glimepirid:amaryl
-sitagliptin:januvia
+sitagliptin:januvia,arliptin
 sitagliptin + metformin:janumet
 vildagliptin:galvus
 dapagliflozin:forxiga
 empagliflozin:jardiance
-ipratropium + salbutamol:iprasal,combivent
+ipratropium + salbutamol:iprasal,combivent,ipravent,ipraventol,salpotens,pralas,ventopium plus,tropisal
 ipratropium:atrovent
 salbutamol:ventolin
-budesonid:cortair,pulmicort
+budesonid:cortair,pulmicort,budecort,budefix,budenosin,buderat,budoler,inflacort,pulbien
 flutikazon:flixotide
-salmeterol + flutikazon:seretide
+salmeterol + flutikazon:seretide,airplus
 formoterol + budesonid:symbicort
 formoterol + beklometazon:foster
 tiotropium:spiriva
-montelukast:singulair
+montelukast:singulair,airfix,alecast
 terbutalin:bricanyl
 aminofilin:aminocardol
 asetilsistein:mucinac,asist
@@ -1407,30 +1408,30 @@ dornaz alfa:pulmozyme
 feniramin:avil
 setirizin:zyrtec
 desloratadin:aerius
-midazolam:dormicum
-propofol:diprivan
-deksmedetomidin:precedex,dexdor
-ketamin:ketalar
-remifentanil:ultiva
-fentanil:talinat,durogesic
-petidin:aldolan
-tramadol:contramal
-tiyopental:pental
+midazolam:dormicum,dalizom,dilemy,doren,midaject,midolam,sedever,sedozolam,zolamid,demizolam
+propofol:diprivan,paisofol,dormofol
+deksmedetomidin:precedex,dexdor,dekstomid,dinesin,hipnodex,prexodin,provenix,sedadomid,semotidin
+ketamin:ketalar,ketax
+remifentanil:ultiva,opiva,rentanil
+fentanil:talinat,durogesic,abstral,fentanest,fentaver
+petidin:aldolan,aldine,petholan,cedeptin,petisel,dolantin
+tramadol:contramal,contratek,madol,ramadex,tradolex,tramosel,tramturk,ultramex
+tiyopental:pental,ekipental
 etomidat:hypnomidate
 flumazenil:anexate
-rokuronyum:esmeron
+rokuronyum:esmeron,curon,muscobloc,muscuron
 sugammadeks:bridion
 sisatrakuryum:nimbex
-atrakuryum:tracrium
-süksametonyum:lystenon
-diazepam:diazem
+atrakuryum:tracrium,atrasyl,neucurium
+süksametonyum:lystenon,celocurin,celocurine
+diazepam:diazem,diapam
 lorazepam:ativan
-alprazolam:xanax
-haloperidol:norodol
+alprazolam:xanax,anisox
+haloperidol:norodol,haldol
 klorpromazin:largaktil,largactil
-ketiapin:seroquel,cedrina
+ketiapin:seroquel,cedrina,ankep,gyrex,keday,ketap,ketilept,ketya,quelept,quet,quetamin,sequa,serex
 risperidon:risperdal
-olanzapin:zyprexa
+olanzapin:zyprexa,oferta,olaxinn,olfrex,ollafax,olnegis,ozaprin,rexapin,zyzapin
 biperiden:akineton
 essitalopram:cipralex
 sertralin:lustral
@@ -1440,9 +1441,9 @@ venlafaksin:efexor
 duloksetin:cymbalta
 mirtazapin:remeron
 trazodon:desyrel
-levetirasetam:keppra
-lakozamid:vimpat
-fenitoin:epanutin,epdantoin
+levetirasetam:keppra,anlev,epilecure,epilem,epitam,epixx,leptica,lesitam,lev end,levebrain,levemax,levenue,levesto,levetam,netrolex,vetria
+lakozamid:vimpat,benvida,elepsi,lamide
+fenitoin:epanutin,epdantoin,epitoin,toinex
 fenobarbital:luminal,luminaletten
 valproat:depakin,convulex
 karbamazepin:tegretol
@@ -1454,18 +1455,18 @@ pregabalin:lyrica
 levodopa + benserazid:madopar
 pramipeksol:pexola
 amantadin:pk merz
-donepezil:aricept
+donepezil:aricept,alzancer,alzil
 rivastigmin:exelon
-memantin:ebixa
+memantin:ebixa,almenta,alzant,angetin
 pirasetam:nootropil
 piridostigmin:mestinon
-baklofen:lioresal
+baklofen:lioresal,baclorex
 tizanidin:sirdalud
 betahistin:betaserc
-parasetamol:parol,perfalgan,minoset
+parasetamol:parol,perfalgan,minoset,calpol,calpol 6 plus,tylol,tylol 6 plus,calposet,geralgine p,minafen,minamol,minopar,paracerol,paranox,parasedol,parcalm,parcetol,parokan,paroset uno,parsetan,partemol,parteral,piretikol,pirofen,polaminofen,prexibay,rastamol,separmol,setapar,syrpil,tamol,viatal,xfebril
 metamizol:novalgin
 diklofenak:voltaren,dikloron
-deksketoprofen:arveles,deksalgin
+deksketoprofen:arveles,deksalgin,ketavel,metadem
 ibuprofen:brufen
 naproksen:apranax
 flurbiprofen:majezik
@@ -1476,16 +1477,16 @@ parekoksib:dynastat
 allopurinol:zyloric,urikoliz
 kolşisin:colchicum
 rasburikaz:fasturtec
-takrolimus:prograf
+takrolimus:prograf,adoport,advagraf
 siklosporin:sandimmun
 mikofenolat mofetil:cellcept
 azatioprin:imuran
 hidroksiklorokin:plaquenil
-siyanokobalamin:dodex
-folik asit:folbiol
-kolekalsiferol:devit 3,devit,d cure,deltius
+siyanokobalamin:dodex,vi plex b12,vi plex,cobalex,nevra b12
+folik asit:folbiol,foligance,femifol,folas,folbetake,folfull,folinexa,folset,fomibe,tinfol
+kolekalsiferol:devit 3,devit,d cure,deltius,dorevit d3,dorevit,desiferol,coledan d3,coledan,colevitd3,d colefor,d vit,vit d,d3 vit,d3vigen,d3 total,d 3 ferol,d rikets,d rise,d vitanol,destevit,monovit d3,pedia d,selovita d3,solarvit,soliday d3,sundrop d3,tera d3,vin d3,viterol d3,vitoel d3
 kalsitriol:calcijex,rocaltrol
-tiamin + piridoksin + siyanokobalamin:benexol,apikobal
+tiamin + piridoksin + siyanokobalamin:benexol,apikobal,norogrizovim,neurogriseovit
 demir karboksimaltoz:ferinject
 demir sükroz:venofer
 epoetin alfa:eprex
@@ -1519,7 +1520,7 @@ klorheksidin + benzidamin:kloroben
 benzidamin:tantum
 pralidoksim:contrathion
 amino asitler + glukoz + lipid:olimel,polinuthree,polinutree,polinusree,polinu three,oliclinomel,clinomel,smofkabiven,kabiven,nutriflex lipid,nutriflex lipid plus
-amino asitler:aminoven,aminosteril,nephrosteril
+amino asitler:aminoven,aminosteril,nephrosteril,freamine,freselamin,hepaselamin,hepatamin,pedasel,primene,periferamin,procalamine,traumaticamine,nefrasin,nephramine,trofselamin,trophamine
 soya yağı + orta zincirli trigliserit + zeytinyağı + balık yağı:smoflipid
 soya yağı + orta zincirli trigliserit:lipofundin
 balık yağı:omegaven
@@ -1531,7 +1532,64 @@ sodyum klorür + sodyum asetat + sodyum glukonat + potasyum klorür + magnezyum 
 yağda ve suda çözünen vitaminler:infuvit,cernevit,multivitamin
 süt proteini:protifar
 HMB + arjinin + glutamin:abound
-protein + karbonhidrat + yağ:nutrison,nutrison protein plus,fresubin,jevity,jevity plus,isosource,osmolite,peptamen,survimed,peptisorb,diben,glucerna,nepro,pulmocare,novasource,impact enteral,ensure,ensure plus,fortimel,diasip,resource protein`;
+protein + karbonhidrat + yağ:nutrison,nutrison protein plus,fresubin,jevity,jevity plus,isosource,osmolite,peptamen,survimed,peptisorb,diben,glucerna,nepro,pulmocare,novasource,impact enteral,ensure,ensure plus,fortimel,diasip,resource protein
+valgansiklovir:avalcept
+mesalazin:asacol,asazin
+regüler (insan) insülin + NPH (izofan) insülin:humulin m,mixtard
+linagliptin:trajenta,linatin,liniga,elnaglip,rayenta,lintreja
+levosetirizin + montelukast:airpass,arvair
+desloratadin + montelukast:aircomb
+umeklidinyum + vilanterol:anoro
+teofilin:teobag,polteofilin,theocare,bronkolin
+insan albümini:albuman,albiomin,alburex,centbumin,flexbumin,plasbumin,uman albumin,vialebex,zenalb,human albumin
+ampisilin:penbisin
+sefotaksim:claforan,betaksim,deforan,eqitax,sefotak,taksidem
+argatroban:novastan
+bivalirudin:bivacard
+eptakog alfa (rekombinant faktör VIIa):novoseven
+labetalol:trandate
+klonidin:catapres,catapresan
+fenilefrin:neo synephrine
+nikardipin:ninax,nicardipine
+adenozin:adozin
+dopamin:giludop,dopadren,dopasel,dopmin
+remimazolam:byfavo
+sufentanil:sufenta
+alfentanil:rapifen
+hidromorfon:jurnista
+morfin:morfia,m eslon
+adrenalin + lidokain:jetokain,iekain,jetosel,lidofast,onkain
+lidokain:aritmal,lidon,jetmonal
+dekstroz + lidokain:lidosel
+levobupivakain:chirocaine
+prilokain:citanest,pricain,priloc,pricalest
+izofluran:forane
+sevofluran:sevorane,sevluran,sojourn
+desfluran:suprane
+vekuronyum:avecuris,vecublok,bloc l,vecron
+mivakuryum:mivacron
+protamin:pamintu,promin
+oksitosin:oksitosel,postuitrin,synpitan
+fosfenitoin:cerebyx
+klonazepam:rivotril,rivoclon
+klobazam:frisium
+zopiklon:imovane
+aripiprazol:abilify,abizol,arifay,aripa
+rasajilin:azilect,azipar
+levodopa + karbidopa + entakapon:antipar
+irbesartan:arbesta
+febuksostat:adenuric
+zoledronik asit:aclasta,aclabon
+bortezomib:velcade
+rituksimab:mabthera,truxima,redditux
+siklofosfamid:endoxan
+basiliksimab:simulect
+antitimosit immünglobulin:thymoglobuline,grafalon
+iyoheksol:biemexol,omnipaque,opaxol,kopaq
+sodyum aljinat + sodyum bikarbonat + kalsiyum karbonat:gaviscon,gaviscon double action
+sodyum aljinat + potasyum bikarbonat:gaviscon advance
+kalsiyum glukonat + kalsiyum levülinat:calpines,calcium picken,calciles,calciosel
+tiamin + riboflavin + piridoksin + nikotinamid + dekspantenol:bemiks kompoze`;
 /* adında etken maddesi yazan ilaçlar: ETKEN’deki etken maddelere ek olarak tanınan adlar. "gösterilen:başka yazılış,…" (etken madde + ile ayrılabilir) */
 const ETGEN = `adrenalin:epinefrin
 noradrenalin:norepinefrin,nöradrenalin
@@ -1549,6 +1607,7 @@ demir karboksimaltoz:karboksimaltoz demir
 fitomenadion:k vitamini,k1 vitamini
 kolekalsiferol:d vitamini,d3 vitamini
 siyanokobalamin:b12 vitamini,b12
+vazopressin:vasopressin,argipressin,argipresin
 tiamin:b1 vitamini
 piridoksin:b6 vitamini
 askorbik asit:c vitamini
@@ -1573,11 +1632,38 @@ morfin,hidromorfon,oksikodon,buprenorfin,kodein,lidokain,bupivakain,prilokain,ne
 hidroklorotiyazid,torasemid,amilorid,kaptopril,enalapril,lisinopril,losartan,irbesartan,olmesartan,klonidin,metildopa,hidralazin,labetalol,atenolol,sotalol,lerkanidipin,adenozin,trimetazidin,ranolazin,pentoksifilin,silostazol,dipiridamol,pravastatin,gemfibrozil
 ranitidin,loperamid,laktitol,makrogol,granisetron,somatostatin,mesalazin,çinko sülfat,selenyum,levokarnitin,metilen mavisi,hidroksokobalamin,fomepizol,deferoksamin,protamin,metotreksat,siklofosfamid
 klozapin,aripiprazol,sülpirid,amitriptilin,sitalopram,bupropion,klonazepam,klobazam,primidon,zonisamid,brivarasetam,vigabatrin,levodopa,karbidopa,entakapon,rasajilin,galantamin,tiyokolşikosid,zoledronik asit,alendronat,kalsitonin,oksitosin,progesteron
+sefaleksin,sefadroksil,sefaklor,sefprozil,sefdinir,sefpodoksim,sefditoren,seftibuten,sefoksitin,seftizoksim,seftobiprol,sefiderokol,ampisilin,sultamisilin,flukloksasilin,penisilin V,benzatin penisilin G,prokain penisilin G,aztreonam,tetrasiklin,minosiklin,eravasiklin,roksitromisin,spiramisin,linkomisin,netilmisin,norfloksasin,ofloksasin,gemifloksasin,tedizolid,dalbavansin,fidaksomisin,metenamin,rifabutin,sikloserin,etiyonamid,protionamid,delamanid,bedakilin,dapson
+terbinafin,flusitozin,famsiklovir,valgansiklovir,brivudin,foskarnet,sidofovir,letermovir,ribavirin,zanamivir,peramivir,baloksavir,ritonavir,lamivudin,zidovudin,abakavir,emtrisitabin,tenofovir,entekavir,dolutegravir,raltegravir,sofosbuvir
+seftriakson:ceftriaxone
+sefazolin:cefazolin
+sefotaksim:cefotaxime
+seftazidim:ceftazidime
+sefepim:cefepime
+vankomisin:vancomycin
+teikoplanin:teicoplanin
+siprofloksasin:ciprofloxacin
+levofloksasin:levofloxacin
+moksifloksasin:moxifloxacin
+klaritromisin:clarithromycin
+azitromisin:azithromycin
+klindamisin:clindamycin
+amikasin:amikacin
+gentamisin:gentamicin
+flukonazol:fluconazole
+vorikonazol:voriconazole
+kaspofungin:caspofungin
+mikafungin:micafungin
+asiklovir:acyclovir,aciclovir
+gansiklovir:ganciclovir
 febuksostat,ketorolak,tenoksikam,etodolak,indometazin,triamsinolon,betametazon,beklometazon,formoterol,salmeterol,indakaterol,glikopironyum,umeklidinyum,ambroksol,karbosistein,erdostein,levosetirizin,hidroksizin,difenhidramin,klorheksidin,povidon iyot`;
 let ETKM = null;
 const etNorm = s => ' '+acNorm(s).replace(/(\d)[.,](?=\d)/g, '$1_').replace(/[.,%]/g, ' ').replace(/\s+/g, ' ').trim()+' ';
 /* bileşik ürün eki (Plus, Co-, HCT …): yalın marka eşleşmesi eksik etken madde gösterir, bu yüzden gösterilmez */
-const ETKOMB = /^(?:co|plus|comb|combi|kombi|comp|komp|hct|duo)$/, ETENT = 'protein + karbonhidrat + yağ';
+const ETKOMB = /^(?:co|plus|comb|combi|kombi|comp|komp|hct|duo|hot|cold|extra|flu)$/, ETENT = 'protein + karbonhidrat + yağ';
+/* yalnız başka eşleşme yokken bakılan yazılışlar: serumlarda marka (Neofleks, Polifleks …) içeriği göstermez, içerik addaki yüzdeden okunur; “mg nebul” ancak adın başındaysa magnezyumdur (“0,5 mg nebul” değil) */
+const ETYED = [[/^ mg (?:neb|amp|iv|sulf)/, 'magnezyum sülfat'], [/^ nac /, 'asetilsistein'], [/^ fosfat /, 'fosfat'], [/ insulin /, 'insülin'],
+  [/fleks(?=.* 0_9 )(?!.*(?:dek|dext|glu|ringer|izo[lp]))| sod klorur | serum fizyolojik | izotonik | hipertonik salin /, 'sodyum klorür'], [/fleks 5 (?!.*(?:klor|nacl| 0_|ringer|izo[lp]|mann|elektrolit))/, 'dekstroz']];
+const ETDENGE = 'sodyum asetat + sodyum klorür + potasyum klorür + sodyum sitrat + kalsiyum klorür + magnezyum klorür';   /* Neofleks Dengeli Elektrolit (KÜB) */
 const etComp = e => String(e || '').split(/\s*(?:\+|\/|;)\s*/).filter(Boolean);
 /* bu bilgisayarda öğrenilen etken maddeler: s 'el' = elle yazıldı / onaylandı (her şeyin önünde), 'ai' = yapay zekâ yanıtı (yalnız listede yoksa). e boşsa yanıt bulunamadı. Hasta bilgisi tutulmaz */
 const ETA_K = 'yb_etken_arsiv', ETKEY_K = 'yb_ai_anahtar';
@@ -1593,11 +1679,14 @@ function etFind(ad){   /* {e: etken madde, s: 'list' | 'el' | 'ai' | ''} */
     for(const [e] of B) if(e !== ETENT && !/amino asitler|lipid|yağı|vitaminler|elementler|HMB|proteini/.test(e)){ put(e, e, 0); for(const c of etComp(e)) if(c !== 'fosfat') put(c, c, 0); }
     ETKM = [...M.values()].sort((a, b) => b[0].length - a[0].length); }
   const A = etArs()[etKey(ad)]; if(A && A.s === 'el' && A.e) return {e:A.e, s:'el'};
-  const hit = []; let t = etNorm(String(ad).replace(/\s+[—–]\s+[^—–]*protokol[^—–]*$/i, '')), br = 0;   /* “— parasetamol protokolü” ilacın içeriği değildir */
+  const hit = []; let t = etNorm(String(ad).replace(/\s+[—–]\s+[^—–]*protokol[^—–]*$/i, '').replace(/([a-zçğıöşü]{4})(?=\d)/gi, '$1 ')), br = 0; const t0 = t;
+  if(/ neofleks /.test(t0) && / dengeli /.test(t0)) return {e:ETDENGE, s:'list'};
+    /* “— parasetamol protokolü” ilacın içeriği değildir */
   for(const [k, e, b] of ETKM){ const i = t.indexOf(k); if(i < 0) continue; if(!hit.some(h => h.e === e)) hit.push({e, i}); if(b && e !== ETENT) br = 1; t = t.split(k).join(' '+'|'.repeat(k.length - 2)+' '); }
   if(hit.length && !(br && (t.trim().split(' ').some(w => ETKOMB.test(w)) || /\| d /.test(t)))){
     const H = hit.filter(h => !hit.some(o => o !== h && etComp(o.e).length > etComp(h.e).length && etComp(h.e).every(c => etComp(o.e).includes(c)))).sort((a, b) => a.i - b.i);
     return {e:H.map(h => h.e).join(H.length > 1 && /\s\/\s/.test(ad) ? ' / ' : ' + '), s:'list'}; }
+  if(!hit.length) for(const [r, e] of ETYED) if(r.test(t0)) return {e, s:'list'};
   return A && A.e ? {e:A.e, s:'ai'} : {e:'', s:''};
 }
 /* etken maddenin bütün sözcükleri metinde geçiyor mu (yazım farkına karşı ilk 5 harf) */
@@ -1615,7 +1704,7 @@ const etEl = (et, src) => et ? h('small', {class:'etk', title:src === 'ai' ? 'Et
 const etWant = it => hasData(it.ad) && it.yol !== 'Direktif' && !Array.isArray(it._lt) && ordCat(it) !== 'kan' && ordCat(it) !== 'dir' && etKey(it.ad).length > 2;
 const etMiss = L => { const M = new Map(); for(const it of L) if(etWant(it) && !etFind(it.ad).e) M.set(etKey(it.ad), it.ad); return [...M]; };
 /* ---------- aynı etken madde order’da iki kez: fazlası sorulmadan pasife alınır (serumlar, TPN, beslenme ve kan ürünleri hariç) ---------- */
-const ETSER = /^(?:sodyum klorür|dekstroz|mannitol|sodyum laktat|sodyum asetat|amino asitler|lipid|soya yağı|balık yağı|protein|karbonhidrat|insan albümini)$/;
+const ETSER = /^(?:sodyum klorür|dekstroz|mannitol|sodyum laktat|sodyum asetat|amino asitler|lipid|soya yağı|balık yağı|protein|karbonhidrat|insan albümini|insülin)$/;
 function etSet(it){
   if(!etWant(it) || TPN_RE.test(it.ad) || (MAYI_RE.test(it.ad) && !ELE_RE.test(it.ad))) return [];
   const C = etComp(etFind(it.ad).e); return C.some(c => ETSER.test(c.toLocaleLowerCase('tr-TR'))) ? [] : [...new Set(C.map(c => etNorm(c).trim()))];
