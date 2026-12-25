@@ -245,6 +245,13 @@ textarea{resize:vertical;min-height:34px;display:block}
 .ordr.cat-abx{background:#fff4f4}.ordr.cat-kan{background:#fff0f4}.ordr.cat-ele{background:#f7f1fe}.ordr.cat-pro{background:#eff5fe}.ordr.cat-dig{background:#f1f9f2;box-shadow:inset 4px 0 0 #43a047}.ordr.cat-dig .oa b{color:#2e7d32}.ordr.cat-dir{background:#f3f5f7}
 .ordr.cat-abx:hover{background:#ffe9e9}.ordr.cat-kan:hover{background:#ffe3ea}.ordr.cat-ele:hover{background:#efe4fc}.ordr.cat-pro:hover{background:#e3edfc}.ordr.cat-dig:hover{background:#e4f3e6}.ordr.cat-dir:hover{background:#e9edf1}
 .ordgh.cat-abx{background:#ffe7e7}.ordgh.cat-kan{background:#ffe3ea}.ordgh.cat-ele{background:#efe4fc}.ordgh.cat-pro{background:#e2ecfc}.ordgh.cat-dig{background:#dff1e1;color:#2e7d32}.ordgh.cat-dig .ogc{background:#43a047}.ordgh.cat-dir{background:#e9edf1}.ordgh{border-radius:6px 6px 0 0;margin-top:6px}
+/* order: her ilaç grubunun kendi açık tonu; “Diğer” alt gruplarının renkleri ILRENK’ten gelir */
+.ordr.cat-kan{background:#ffdce8}.ordr.cat-kan:hover{background:#ffcfdf}.ordgh.cat-kan{background:#ffc6d9;color:#b0003a}.ordr.cat-kan .oa b{color:#b0003a}
+.ordr.cat-ele{background:#f3eafe}.ordr.cat-pro{background:#e9f1ff}.ordr.cat-dir{background:#e3e8ee}.ordr.cat-dir:hover{background:#d8dfe7}.ordgh.cat-dir{background:#d3dbe4}
+.ordr.cat-dig.gt{background:var(--gb);box-shadow:inset 4px 0 0 var(--gc)}.ordr.cat-dig.gt:hover{background:color-mix(in srgb,var(--gb) 92%,var(--gc))}.ordr.cat-dig.gt .oa b{color:var(--gc)}
+.ordgh.cat-dig.gt{background:var(--gb);background:color-mix(in srgb,var(--gb) 86%,var(--gc));color:var(--gc)}.ordgh.cat-dig.gt .ogc{background:var(--gc)}
+.ordr[class*=" cat-"]{--mut:#46556a;--warn:#8a4700;border-top-color:rgba(22,37,58,.10)}.ordr[class*=" cat-"] .ekn:not(.ek-oto):not(.ek-onay):not(.ek-belge):not(.ek-sek){color:#46556a}
+.ordr[class*=" cat-"] .idr{color:#8a4700}
 .ordr.sel{background:#fff7d6!important}
 .pickh{font-weight:800;font-size:12.5px;color:#5e3591;border-bottom:2px solid #e2d6f1;margin:10px 0 4px;padding-bottom:2px}
 .dchk h4{margin:10px 0 6px}.dchkr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:6px;margin-bottom:5px}.dchkr select{width:auto!important;flex:0 0 auto;min-width:150px}.dchkr input{width:80px!important;flex:0 0 auto}.dchkr label{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto}.dchkr.ok{border-color:#7cc285;box-shadow:inset 0 0 0 1px #7cc285}.dchkr.ok .dchkn::after{content:' ✓';color:#2e7d32}.dchkn{min-width:210px;font-weight:600}.dgks{min-width:80px;color:#1f4f88}.dok{color:#2e7d32;font-weight:700}.ordgh.cat-dir .ogc{background:#78909c}
@@ -772,8 +779,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '19.4';
+const VER = '19.5';
 const VERSIONS = [
+  ['19.5', '25.12.2026', ['Order: her ilaç grubu kendi açık renginde görünür (vazopressör, sedasyon, antiepileptik, diüretik, solunum …); başlık, satır ve ilaç adı aynı tonu kullanır']],
   ['19.4', '25.12.2026', ['Order: Todavit’in etken maddeleri (A, D3, E, C, B1, B2, B6, B12, folik asit, pantotenik asit, biyotin, nikotinamid) ve Bemiks tanınır', 'Eşdeğer markaların ikinci turu: antibiyotik, antifungal, antiviral ve yoğun bakım ilaçlarına yaklaşık 300 marka daha eklendi', 'Çoklu vitamin ürünleri, içlerindeki tek bir vitaminle (ör. folik asit) çift sayılmaz ve pasife alınmaz']],
   ['19.3', '25.12.2026', ['İlaç bilgileri: sefepim, gentamisin, Bactrim (trimetoprim + sülfametoksazol), amoksisilin + klavulanik asit, moksifloksasin, klindamisin, fosfomisin, rifampisin, antifungaller ve tüberküloz ilaçları dahil 34 ilacın kartı eklendi', 'Etiketin üstünde kalan program dozları (ör. amikasin 25 mg/kg yükleme) kartta belirtilir; dozlar değişmedi']],
   ['19.2', '25.12.2026', ['Order: ilaç adının yanındaki ℹ düğmesi ilacın grubunu, ne işe yaradığını, doz sınırını, kontrendikasyonlarını, dikkat edilecekleri, etkileşimlerini, böbrek dozunu ve aynı etken maddeli ilaçları gösterir; internet gerekmez, order’ı değiştirmez', 'Order’daki iki ilaç arasında kontrendike ya da yüksek riskli etkileşim varsa ℹ düğmesi kırmızı olur', '“💊 İlaç bilgileri”: bütün ilaçlar gruplarıyla, aranabilir liste', 'Antibiyotikler markası ne olursa olsun etken maddesinden tanınır ve tek başlıkta toplanır; “Diğer ilaçlar” kendi gruplarına ayrıldı (vazopressör, sedasyon, antiepileptik, solunum …). Grubu bilinmeyen “Diğer ilaçlar”da kalır; 🏷 ile değiştirilebilir']],
@@ -1754,7 +1762,7 @@ ketamin|Dissosiyatif anestezik (NMDA antagonisti)|Anestezi indüksiyonu, sedasyo
 remifentanil|Çok kısa etkili opioid|Analjezi ve sedasyona yardımcı; organ yetmezliğinde birikmez|Etiket (ameliyat sonrası analjezi): 0,1 mcg/kg/dk ile başlanır (0,025–0,2). > 65 yaşta başlangıç % 50 azaltılır|Epidural / intratekal kullanım (glisin içerir); aşırı duyarlılık|Solunum depresyonu, kas rijiditesi, bradikardi, hipotansiyon. Kesilince etki dakikalarda biter: önce başka analjezi planlayın. Kanla aynı hattan vermeyin|Benzodiazepin ve diğer SSS baskılayıcılar: solunum depresyonu. Serotonerjik ilaçlar: serotonin sendromu|F Ultiva
 sufentanil|Güçlü opioid|Anestezi ve analjezi|Etiket: analjeziye 1–2 mcg/kg IV ile başlanır; toplam ≤ 1 mcg/kg/saat (ameliyat süresince). YB sedasyon dozu doğrulanmadı|Sufentanile aşırı duyarlılık|Solunum depresyonu, kas rijiditesi; nalokson hazır bulunsun|CYP3A4 baskılayanlar (azol, makrolid): etki uzar. Benzodiazepin / SSS baskılayıcı: solunum depresyonu|F
 alfentanil|Kısa etkili opioid|Anestezi ve kısa işlem analjezisi|Etiket: spontan solunumda 8–20 mcg/kg, idame 0,5–1 mcg/kg/dk; asiste solunumda 0,5–3 mcg/kg/dk. Yaşlı, düşkün ve obezde azaltın|Alfentanile aşırı duyarlılık|Solunum depresyonu, rijidite; nalokson hazır bulunsun|CYP3A4 baskılayanlar (azol, makrolid): etki uzar. SSS baskılayıcılarla doz azaltılır|F
-fentanil|Güçlü opioid|Analjezi, sedasyona yardımcı|Etiket: anestezi yardımcısı 2–20 mcg/kg; premedikasyon 50–100 mcg IM. YB infüzyonu için programdaki aralığa bakın|Fentanile aşırı duyarlılık|Solunum depresyonu, göğüs rijiditesi|CYP3A4 baskılayanlar: düzey artar. Benzodiazepin: solunum depresyonu. Serotonerjik ilaçlar, linezolid: serotonin sendromu|F
+fentanil,fentanyl|Güçlü opioid|Analjezi, sedasyona yardımcı|Etiket: anestezi yardımcısı 2–20 mcg/kg; premedikasyon 50–100 mcg IM. YB infüzyonu için programdaki aralığa bakın|Fentanile aşırı duyarlılık|Solunum depresyonu, göğüs rijiditesi|CYP3A4 baskılayanlar: düzey artar. Benzodiazepin: solunum depresyonu. Serotonerjik ilaçlar, linezolid: serotonin sendromu|F
 morfin|Opioid|Orta-ağır ağrı|Etiket (hasta kontrollü): 1 mg bolus (0,2–3 mg); opioid almamış hastada en çok 10 mg/saat|Belirgin solunum depresyonu; izlemsiz ortamda akut / ağır astım|Hipotansiyon, solunum depresyonu, ileus. Böbrek yetmezliğinde birikir|Benzodiazepin ve SSS baskılayıcı: solunum depresyonu. Serotonerjik ilaçlarla dikkat|F
 petidin,meperidin|Opioid|Akut ağrı|Etiket: 50–150 mg IM / SC, 3–4 saatte bir; en düşük doz, en kısa süre|Belirgin solunum depresyonu; akut / ağır astım (izlemsiz); MAO inhibitörü (son 14 gün); GİS tıkanıklığı, paralitik ileus; aşırı duyarlılık|Normeperidin birikimi: nöbet (uzun kullanımda). Solunum depresyonu|MAO inhibitörü: KONTRENDİKE, ölümcül reaksiyon (linezolid de MAO baskılar). Benzodiazepin: solunum depresyonu. Serotonerjikler: serotonin sendromu|F Demerol
 tramadol|Zayıf opioid + SNRI|Orta şiddette ağrı|Etiket (tablet): 50–100 mg 4–6 saatte bir, en çok 400 mg/gün; CrCl < 30: 12 saatte bir, en çok 200 mg/gün; siroz: 50 mg 12 saatte bir|Belirgin solunum depresyonu; akut / ağır astım (izlemsiz); GİS tıkanıklığı; MAO inhibitörü (son 14 gün); 12 yaş altı; aşırı duyarlılık|Nöbet eşiğini düşürür; serotonin sendromu; solunum depresyonu|SSRI / SNRI, linezolid: serotonin sendromu, nöbet. CYP2D6 baskılayanlar: etki azalır. Benzodiazepin: solunum depresyonu|F
@@ -2067,6 +2075,37 @@ function ilEt(ad){ const A = etArs()[etKey(ad)], z = A && A.s === 'el' ? A.e : '
 /* “Diğer ilaçlar” içindeki alt grup: elle seçilen ya da etken maddeden; bulunamazsa “Diğer” */
 const ILDIG = ILG.split('\n').map(l => l.split('|')).filter(l => l[0] === 'dig').map(l => l[1]), IL0 = 'Diğer ilaçlar';
 function ilSub(it){ if(ILDIG.includes(it.grp)) return it.grp; if(TPN_RE.test(it.ad)) return 'Beslenme'; const g = ilGrp(ilEt(it.ad)); return g && g.c === 'dig' ? g.t : IL0; }
+/* “Diğer” alt gruplarının order rengi: [açık zemin, koyu yazı / şerit]. Kırmızı, sarı ve gri tonlar uyarı, seçim ve kesilen satırlar için ayrıldı. */
+const ILRENK = {'Vazopressör / inotrop':['#d2e8d2','#156227'],
+  'Sedasyon / anestezi':['#c8e3fd','#075a83'],
+  'Opioid ağrı kesici':['#eef8d5','#425d0c'],
+  'Kas gevşetici ve geri döndürücüler':['#d8fbf8','#0a5f5c'],
+  'Ağrı kesici / ateş düşürücü':['#fde1c5','#784b07'],
+  'Lokal anestezik':['#d9e2d9','#156227'],
+  'Antiepileptik':['#bbeafe','#065c73'],
+  'Psikiyatri':['#dbfce2','#096231'],
+  'Nöroloji (diğer)':['#fbe0fd','#793e80'],
+  'Tansiyon / kalp ilaçları':['#b6eae2','#135f58'],
+  'Kolesterol ilaçları':['#ebddd1','#784b07'],
+  'Diüretik':['#dbf5ff','#005d71'],
+  'Kan sulandırıcı / pıhtı eritici':['#ebf8e2','#30601a'],
+  'Kanama durdurucu / pıhtılaşma':['#d9dff6','#1e549c'],
+  'Solunum':['#c4fbfe','#005f64'],
+  'Alerji':['#e6e1be','#595800'],
+  'Mide / bağırsak / karaciğer':['#e1f1ef','#135f58'],
+  'İnsülin / diyabet':['#c0e9d4','#0d6143'],
+  'Steroid / hormon':['#eadce7','#803a79'],
+  'Vitamin / mineral / kan yapıcı':['#b9e8ee','#175d65'],
+  'Albümin / immünglobulin':['#d6e5c4','#3a5e13'],
+  'Fosfor düşürücü / kalsiyum':['#f0f2e6','#4a5b06'],
+  'Beslenme':['#cefeef','#00614f'],
+  'Bağışıklık / onkoloji':['#cee3f1','#005c7c'],
+  'Antidot':['#fdd8c9','#8a3e20'],
+  'Üroloji':['#dcf7e9','#0d6143'],
+  'Kontrast madde':['#e3dbfd','#534b94'],
+  'Cilt / ağız bakımı / topikal':['#e2e4cd','#4a5b06'],
+  'Diğer ilaçlar':['#c8e5e5','#025f60']};
+const ilRenk = t => { const c = ILRENK[t] || ILRENK[IL0]; return '--gb:'+c[0]+';--gc:'+c[1]; };
 const ilSubIx = t => { const i = ILDIG.indexOf(t); return i < 0 ? 99 : i; };
 /* emilmeyen / yerel antimikrobiyaller sistemik antibiyotik sayılmaz */
 const ilLocal = it => /^(?:nistatin|rifaksimin|fidaksomisin)$/.test(ilNorm(ilEt(it.ad)));
@@ -9705,7 +9744,7 @@ function renderField(f, obj, ctx){
         const stt = ordState(it, ctx.date), cat = hasData(it.ad) ? ordCat(it) : '', sub = cat === 'dig' ? ilSub(it) : '', gk = cat+'|'+sub;
         if(old){ if(!gseen.has('_cut')){ gseen.add('_cut'); g.append(cutHead()); } if(!cutOpen && !S.ordSel) return; }
         else if(cat && !gseen.has(gk)){ gseen.add(gk); const cn = sub ? [cat, sub] : OCAT.find(c => c[0] === cat); const cnt = arr.filter(x => hasData(x.ad) && ordCat(x) === cat && (!sub || ilSub(x) === sub) && !cut.includes(x)).length;
-          g.append(h('div', {class:'ordgh cat-'+cat}, h('span', {class:'ogc'}), cn[1]+' ('+cnt+')')); }
+          g.append(h('div', {class:'ordgh cat-'+cat+(sub ? ' gt' : ''), style:sub ? ilRenk(sub) : null}, h('span', {class:'ogc'}), cn[1]+' ('+cnt+')')); }
         const po = hasData(it.ad) ? pmap.get(low0(it.ad)) : null;
         const dzch = !!(po && stt.k !== 'ks' && ((po.doz||'').trim() !== (it.doz||'').trim() || (po.yol||'') !== (it.yol||'')));
         const open = ORDOPEN.has(it) || !hasData(it.ad);
@@ -9716,7 +9755,7 @@ function renderField(f, obj, ctx){
         const selm = !!S.ordSel, chk = selm ? h('input', {type:'checkbox', title:'Toplu silme için seç'}) : null;
         if(chk){ chk.checked = ORDSEL.has(it); chk.addEventListener('click', e => { e.stopPropagation(); if(chk.checked) ORDSEL.add(it); else ORDSEL.delete(it); const b = document.getElementById('ordSelDel'); if(b) b.textContent = '🗑 Seçilenleri sil ('+arr.filter(x => ORDSEL.has(x)).length+')'; row.classList.toggle('sel', chk.checked); }); }
         const rdz = RDZ && RDZ.get(it);
-        const row = h('div', {class:'ordr ord-'+stt.k+(rdz ? ' rdblink' : '')+(cat && !old ? ' cat-'+cat : '')+(old ? ' cutrow' : '')+(it._lt ? ' labrow' : '')+(open?' op':'')+(yeni?' yeni':'')+(dzch?' dzch':'')+(selm && ORDSEL.has(it) ? ' sel' : ''), title:selm ? 'Seçmek için kutuyu işaretleyin' : 'Düzenlemek için tıklayın', onclick:() => { if(selm){ chk.click(); return; } if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); ctx.rerender(); }},
+        const row = h('div', {class:'ordr ord-'+stt.k+(rdz ? ' rdblink' : '')+(cat && !old ? ' cat-'+cat+(sub ? ' gt' : '') : '')+(old ? ' cutrow' : '')+(it._lt ? ' labrow' : '')+(open?' op':'')+(yeni?' yeni':'')+(dzch?' dzch':'')+(selm && ORDSEL.has(it) ? ' sel' : ''), style:sub && !old ? ilRenk(sub) : null, title:selm ? 'Seçmek için kutuyu işaretleyin' : 'Düzenlemek için tıklayın', onclick:() => { if(selm){ chk.click(); return; } if(ORDOPEN.has(it)) ORDOPEN.delete(it); else ORDOPEN.add(it); ctx.rerender(); }},
           selm ? h('span', {class:'on'}, chk) : h('span', {class:'on', text:String(ix+1)}),
           h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), etEl(et, etS), etQ ? h('button', {type:'button', class:'linkbtn etq', title:'Etken maddesi listede yok — yazmak ya da yapay zekâya sormak için tıklayın', text:'(etken madde ?)', onclick:e => { e.stopPropagation(); openEtken(ctx, arr); }}) : null, hasData(it.ad) ? ilBtn(it, arr, ctx.date) : null, old ? null : infEl(infKey(it)), yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (doz günlük revize edilir); nasıl eklendiği açıklama sütununda', text:(ekOf(it) || {}).k === 'elle' ? '⚙ oto doz' : '⚙ oto'}) : null,
             (VAS && hasData(it.ad) && stt.k !== 'ks' && IVY_RE.test(it.yol||'')) ? (VAS.lv === 'per' && CENT_RE.test(it.ad) ? h('i', {class:'otag vy bad', title:'Santral yol gerektiren ilaç — santral kateter yok; CVP takılması önerilir', text:'⚠ Periferik — santral yol gerekli'}) : h('i', {class:'otag vy '+VAS.lv, title:'Bu ilaç: '+VAS.t, text:'↳ '+VAS.sh})) : null,
