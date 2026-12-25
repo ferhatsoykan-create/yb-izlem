@@ -774,7 +774,7 @@ body.locked>*:not(#loginGate){display:none!important}
    ============================================================ */
 const VER = '19.4';
 const VERSIONS = [
-  ['19.4', '25.12.2026', ['Order: Todavit’in etken maddeleri (A, D3, E, C, B1, B2, B6, B12, folik asit, pantotenik asit, biyotin, nikotinamid) ve Bemiks tanınır', 'Çoklu vitamin ürünleri, içlerindeki tek bir vitaminle (ör. folik asit) çift sayılmaz ve pasife alınmaz']],
+  ['19.4', '25.12.2026', ['Order: Todavit’in etken maddeleri (A, D3, E, C, B1, B2, B6, B12, folik asit, pantotenik asit, biyotin, nikotinamid) ve Bemiks tanınır', 'Eşdeğer markaların ikinci turu: antibiyotik, antifungal, antiviral ve yoğun bakım ilaçlarına yaklaşık 300 marka daha eklendi', 'Çoklu vitamin ürünleri, içlerindeki tek bir vitaminle (ör. folik asit) çift sayılmaz ve pasife alınmaz']],
   ['19.3', '25.12.2026', ['İlaç bilgileri: sefepim, gentamisin, Bactrim (trimetoprim + sülfametoksazol), amoksisilin + klavulanik asit, moksifloksasin, klindamisin, fosfomisin, rifampisin, antifungaller ve tüberküloz ilaçları dahil 34 ilacın kartı eklendi', 'Etiketin üstünde kalan program dozları (ör. amikasin 25 mg/kg yükleme) kartta belirtilir; dozlar değişmedi']],
   ['19.2', '25.12.2026', ['Order: ilaç adının yanındaki ℹ düğmesi ilacın grubunu, ne işe yaradığını, doz sınırını, kontrendikasyonlarını, dikkat edilecekleri, etkileşimlerini, böbrek dozunu ve aynı etken maddeli ilaçları gösterir; internet gerekmez, order’ı değiştirmez', 'Order’daki iki ilaç arasında kontrendike ya da yüksek riskli etkileşim varsa ℹ düğmesi kırmızı olur', '“💊 İlaç bilgileri”: bütün ilaçlar gruplarıyla, aranabilir liste', 'Antibiyotikler markası ne olursa olsun etken maddesinden tanınır ve tek başlıkta toplanır; “Diğer ilaçlar” kendi gruplarına ayrıldı (vazopressör, sedasyon, antiepileptik, solunum …). Grubu bilinmeyen “Diğer ilaçlar”da kalır; 🏷 ile değiştirilebilir']],
   ['19.1', '25.12.2026', ['Order: gönderilen iki ilaç listesindeki adlar ve Türkiye’deki eşdeğer markaları programın kendi listesine eklendi; etken madde internet ya da anahtar olmadan parantez içinde yazılır', 'Norlopin amlodipin olarak yazılır (norepinefrin değil). Semotidin deksmedetomidin, Metadem ve Ketavel deksketoprofen, Devasid ampisilin + sulbaktam, İsorat isosorbid mononitrat olarak tanınır', 'Sistemik antibiyotik, antifungal ve antiviraller etken madde adıyla yazıldığında da tanınır (İngilizce yazılışların çoğu dahil)', 'Neofleks, Polifleks, Turkfleks gibi serum markalarında içerik addaki yüzdeden okunur']],
@@ -1229,8 +1229,8 @@ seftriakson:rocephin,iesef,equiceft,eqiceft,novosef,forsef,unacefin,desefin,arma
 sefepim:maxipime,unisef,ekipim,roxipime
 seftazidim:fortum,iesetum,zidim
 sefazolin:cezol,iespor,maksiporin,befazol,cefamezin,eqizolin,ilksef,sefazol,vansef
-sefuroksim:zinnat,cefaks
-sefiksim:suprax
+sefuroksim:zinnat,cefaks,aksef,avifur,cefrox,enfexia,inceptum,multisef,powercef,seffur,sefuroks,tugens,zannacef
+sefiksim:suprax,cefdia,cefixima,cephix,fixef,molcef,zimaks
 seftarolin:zinforo
 seftolozan + tazobaktam:zerbaxa
 seftazidim + avibaktam:zavicefta
@@ -1240,47 +1240,47 @@ amoksisilin + klavulanik asit:augmentin,amoklavin,klamoks,croxilex,aklav,bioment
 sulbaktam:baksil,b laktam
 kolistimetat sodyum:colimycin,cofibcol,colitim,kolisod,kolistate,kolistipol,sodkolis
 polimiksin B:polix
-daptomisin:cubicin
+daptomisin:cubicin,dapacin,daptocin,daptomax,daptopol,dupcin,xapto
 linezolid:zyvoxid,zyvox,linezone,limexid,linedor,lineject,lynozid,linezosel,polinoksid
-metronidazol:flagyl,metrosel,polgyl,nidazol
-ornidazol:biteral
-trimetoprim + sülfametoksazol:bactrim
+metronidazol:flagyl,metrosel,polgyl,nidazol,azogyl,fladazol,laronium,metrolynx
+ornidazol:biteral,albitrol,daglex,enfexol,entamezol,laudazol,odanazol,orniject,ornisid,ornitop,pronizol,sineral,tibersid
+trimetoprim + sülfametoksazol:bactrim,trimoks
 siprofloksasin:cipro,ciproktan,ciproxin,roxin,ciflosin,baysip,ciprasid,cipronatin,cipropol,flotic,ciprasel,sifloks,siprobel,siproject,siprosan,vonecip
 moksifloksasin:avelox,mofelox,moksefen,moxai,atafloks,emesmox,kinomox,moksilox,moxacin,moxday,moxicum,moxitab,moxitec,moxiflex,pnemox
 levofloksasin:tavanic,cravit,floxilevo,ravivo,potant,volefloks,voleflok,beraxin,ilflox,infecur,lebel,lefox,levoject,levonat,levonidin,levosasin,levoworld,levoxipolin,levozer,lexsan,lexur,levoflex,nevotek
 klaritromisin:klacid,uniklar,claricide,clarol,cleanomisin,deklarit,inclar,klamaxin,klamer,klarimax,klarolid,klaromin,laricid,macrol,maxiclar,oradro
-azitromisin:zitromax,azitro
+azitromisin:zitromax,azitro,azax,azeltin,azomax,azro,tremac,ziromin,zitrasin,zitrocid,zitrotek
 klindamisin:cleocin,klindan,klindaver,meneklin
-doksisiklin:tetradox
+doksisiklin:tetradox,monodoks,rosergol
 fosfomisin:monurol,dispari,fosday,fosit,phosmycin,urocare,uroday,uromisin,zeronat
 nitrofurantoin:piyeloseptyl
 gentamisin:genta,genmisin,genthaver,getamisin
 amikasin:amikozit,amexot,amijeksin,amikaver,mikasin,ryofel
 rifampisin:rifcap,rifadin
 rifaksimin:normix,colidur
-flukonazol:triflucan,fluzole,flukopol
-vorikonazol:vfend
-posakonazol:noxafil
+flukonazol:triflucan,fluzole,flukopol,candidin,candiflu,candimax,candisept,canzolix,flucan,fluject,flukodeks,flukol,flumasin,fluzamed,fungan,kandizol,flukosel,zolax
+vorikonazol:vfend,nobivor,trozasin,viprazol,voranex,vorazyr,vorent,vorifull,vorigen,voriject,vorikandin,vorisper,vorix,vorzol,vzole
+posakonazol:noxafil,fugafyl,posagil,posaksin,posectio
 isavukonazol:cresemba
 kaspofungin:cancidas,cancas,capifung,casfucide,casfugin,caspobiem,caspopol,claxom,fungidas,funsocol,afundas l
-mikafungin:mycamine
-anidulafungin:eraxis,ecalta
+mikafungin:mycamine,mifundex,mikafungus,mixagin,msfungin,myacit,myafung
+anidulafungin:eraxis,ecalta,andulax,anidulais,dulafux,dulagin,figolyz,fuxesin,mufines
 lipozomal amfoterisin B:ambisome
 amfoterisin B lipid kompleks:abelcet
 amfoterisin B:fungizone
 nistatin:mikostatin
-asiklovir:zovirax,asirax
-valasiklovir:valtrex
-gansiklovir:cymevene
+asiklovir:zovirax,asirax,aklovir,asimplex,asiviral,hernovir,herpevis,klovireks l,klovireks,zovalox
+valasiklovir:valtrex,vaxvire,viromed
+gansiklovir:cymevene,gansilor,lotavir,msglovir,sikloford,tamovir
 oseltamivir:tamiflu,oseflu,enfluvir,cyovel,enzaflu,etamivir,fluselta,fluzavir,novavir,oselmir,ovireflu,reliflu,seltavir,esoeflu
 pantoprazol:pantpas,pulcet,protonex,zolcer,arinna,helicrazol,jectopan,pandev,panocer,panref,pantactive,pantges,panthec,panto,pantonix,pantozol,pasmol,plapant,progas,protaz,protech,protinum,stamic,ulcezol,ulcoreks,ulsepan,zygosis
-esomeprazol:nexium
+esomeprazol:nexium,esemeprol,esoblok,esom,esopral,esopro,espovil,essium,eswazol,genium,jectosem,masecris,nexful,nexstep,pompezo,refastil,reflosel,sitarol
 lansoprazol:lansor,aprazol,degastrol,helicol,lansazol,lansoprol,lansoter,lanzedin,lapilori,lasotab,opagis,pepticer,peptizol,vogast
 omeprazol:losec,omeprol
 famotidin:famodin,asitidin,famoser,gasterol,gastrofam,nevofam,proksifam
 sukralfat:antepsin
-metoklopramid:metpamid,anti nausea
-ondansetron:zofran,zofer
+metoklopramid:metpamid,anti nausea,emoject,metoklamide,nastifran,primsel,vomepram
+ondansetron:zofran,zofer,emeset,kemoset,kemotron,kyrons,laufran,nauzex,onaset,ondaren,onzyd,osetron,santis,vocheron,zoltem
 aprepitant:emend
 domperidon:motilium
 hiyosin-N-butilbromür:buscopan
@@ -1288,17 +1288,17 @@ laktuloz:duphalac,osmolak,lacselac,lactulac,laktilit,laxamot,medulac,oralac,rexl
 bisakodil:dulcolax,bekunis
 sodyum dihidrojen fosfat + disodyum hidrojen fosfat:bt enema,b.t.enema,b.t enema,e.s. enema,es enema,k.r. enema,rectus enema,zet enema
 simetikon:metsil
-ursodeoksikolik asit:ursofalk,ursactive,ursodin,ursabay,ursomed
+ursodeoksikolik asit:ursofalk,ursactive,ursodin,ursabay,ursomed,safrax,ursovef
 pankreatin:creon
 Saccharomyces boulardii:reflor
 oktreotid:sandostatin
-enoksaparin:oksapar,clexane,klexane,neoparin,axeparin,enox
+enoksaparin:oksapar,clexane,klexane,neoparin,axeparin,enox,crusia,venaperta
 nadroparin:fraxiparine,fraxiparin,fraxodi
 tinzaparin:innohep
 dalteparin:fragmin
 bemiparin:hibor
 fondaparinuks:arixtra
-heparin sodyum:nevparin,koparin,biemparin,poliparin,heparinum,vasparin
+heparin sodyum:nevparin,koparin,biemparin,poliparin,heparinum,vasparin,heparx,hexarin,seloparin
 varfarin:coumadin,kumadin,orfarin,warfmadin
 rivaroksaban:xarelto
 apiksaban:eliquis,apaclot
@@ -1309,13 +1309,13 @@ tenekteplaz:metalyse
 tirofiban:aggrastat,agraban,tirobif,tiroxan,tiroprest
 iloprost:ilomedin
 asetilsalisilik asit:ecopirin,ecoprin,coraspin,aspirin
-klopidogrel:plavix,karum,atervix
+klopidogrel:plavix,karum,atervix,clogan,clopra,diloxol,klogel,lopigrol,opirel,pingel,planor,plavidol
 tikagrelor:brilinta,agrilor
 prasugrel:effient
 traneksamik asit:transamine,asitranex,candur,herajit,tranasitil,tranecan,tranexel,transamin
 fitomenadion:konakion,selovita k1,k vit,vit k,k1 vit
-fibrinojen:haemocomplettan,riastap
-protrombin kompleks konsantresi:octaplex,cofact,ocplex
+fibrinojen:haemocomplettan,riastap,clottafact
+protrombin kompleks konsantresi:octaplex,cofact,ocplex,prothromplex
 insan immünglobulini (IVIG):octagam,kiovig,ig vena,privigen
 furosemid:lasix,desal,furoject,furomid,furoson,furosan,furotab,lasemid,lizik,medisal,uradex,urever,urinat
 spironolakton:aldactone
@@ -1323,15 +1323,15 @@ spironolakton + hidroklorotiyazid:aldactazide
 eplerenon:inspra
 indapamid:fludex
 asetazolamid:diazomid
-metoprolol:beloc,beloc zok,saneloc,problok,betablok,cardovol,mepolex,metloc,normolol
+metoprolol:beloc,beloc zok,saneloc,problok,betablok,cardovol,mepolex,metloc,normolol,mevopal,tanelor
 bisoprolol:concor
 karvedilol:dilatrend,carvexal
 nebivolol:nebilet,vasoxen
 propranolol:dideral
-esmolol:brevibloc,esmoblok,ermoloc,kardoes
+esmolol:brevibloc,esmoblok,ermoloc,kardoes,esmobloc,esmorate
 amlodipin:norvasc,norlopin,amlodis,amlokard,dilopin,monovas,nipidol,normopres,vasocard,vazkor
 nifedipin:adalat
-diltiazem:diltizem,tiacard
+diltiazem:diltizem,tiacard,diltiarec,durcanem,kafizem,locafen
 verapamil:isoptin
 nimodipin:nimotop
 ramipril:delix
@@ -1349,29 +1349,29 @@ doksazosin:cardura,kardozin,doksura
 urapidil:ebrantil
 nitrogliserin:perlinganit,nitroderm,nitronal
 nitroprussid:nipruss,niprid,nipride
-isosorbid mononitrat:monoket,isorat
+isosorbid mononitrat:monoket,isorat,monodur,monolong
 isosorbid dinitrat:isordil
 amiodaron:cordarone,kordaron,amidovin,cordalin
 propafenon:rytmonorm
 ivabradin:procoralan
 digoksin:lanoxin,digoxin
-atorvastatin:lipitor,ator,cardyl,alvastin,ateroz,avitorel
+atorvastatin:lipitor,ator,cardyl,alvastin,ateroz,avitorel,amvastan,cholvast,colastin l,divator,lipidra,tarden
 rosuvastatin:crestor
 simvastatin:zocor
 ezetimib:ezetrol
 fenofibrat:lipanthyl
 sildenafil:revatio,viagra
-noradrenalin:cardenor,levophed,biemefrin,epinor,steradin
+noradrenalin:cardenor,levophed,biemefrin,epinor,steradin,forefrin,nefrinor,noredrax,noreprin,seladrenalin,stenor
 vazopressin:empressin
 terlipressin:glypressin
-dobutamin:dobuject,dobutrex,dobcard,mekerd
+dobutamin:dobuject,dobutrex,dobcard,mekerd,dobutasel,dobuthaver,mekard
 milrinon:corotrope,primacor,corotrop
-levosimendan:simdax
+levosimendan:simdax,calcicard,leoks,simendan
 midodrin:gutron
 fludrokortizon:astonin,astonin h
 hidrokortizon:solu cortef,hidrozon,hydrocort,genkort
 metilprednizolon:prednol,medrol,solu medrol,cortipol,meticure,precort,predlocort,prednol l,depo medrol,tredison
-deksametazon:dekort,deksamet,dexoject,onadron,deksinject,gadexon
+deksametazon:dekort,deksamet,dexoject,onadron,deksinject,gadexon,inflladox,kordexa
 prednizolon:deltacortril
 deflazakort:flantadin
 levotiroksin:levotiron,euthyrox,euthrox,tefor
@@ -1397,8 +1397,8 @@ vildagliptin:galvus
 dapagliflozin:forxiga
 empagliflozin:jardiance
 ipratropium + salbutamol:iprasal,combivent,ipravent,ipraventol,salpotens,pralas,ventopium plus,tropisal
-ipratropium:atrovent
-salbutamol:ventolin
+ipratropium:atrovent,iprabul,ipratom
+salbutamol:ventolin,astosal,brecur,ronkotol,salres,ventacort,ventosal
 budesonid:cortair,pulmicort,budecort,budefix,budenosin,buderat,budoler,inflacort,pulbien
 flutikazon:flixotide
 salmeterol + flutikazon:seretide,airplus
@@ -1408,7 +1408,7 @@ tiotropium:spiriva
 montelukast:singulair,airfix,alecast
 terbutalin:bricanyl
 aminofilin:aminocardol
-asetilsistein:mucinac,asist
+asetilsistein:mucinac,asist,alles,asetmus,asibrox,bronpax,cinetix,cisteil,cystepol,extal,farmasist,mentonex,mucolator,mucomax,muconex,mucostop,mukolatin,mukozero,nacosel,nacthion,nakout,sistecs,traktus
 bromheksin:bisolvon
 dornaz alfa:pulmozyme
 feniramin:avil
@@ -1418,15 +1418,15 @@ midazolam:dormicum,dalizom,dilemy,doren,midaject,midolam,sedever,sedozolam,zolam
 propofol:diprivan,paisofol,dormofol
 deksmedetomidin:precedex,dexdor,dekstomid,dinesin,hipnodex,prexodin,provenix,sedadomid,semotidin
 ketamin:ketalar,ketax
-remifentanil:ultiva,opiva,rentanil
+remifentanil:ultiva,opiva,rentanil,reksiva,remanest,ultan
 fentanil:talinat,durogesic,abstral,fentanest,fentaver
 petidin:aldolan,aldine,petholan,cedeptin,petisel,dolantin
 tramadol:contramal,contratek,madol,ramadex,tradolex,tramosel,tramturk,ultramex
 tiyopental:pental,ekipental
 etomidat:hypnomidate
-flumazenil:anexate
-rokuronyum:esmeron,curon,muscobloc,muscuron
-sugammadeks:bridion
+flumazenil:anexate,anesed r,denaksat,fluxate,lauzenil,mazenil
+rokuronyum:esmeron,curon,muscobloc,muscuron,antarin,jecron,myocron,rocurex
+sugammadeks:bridion,brimadeks,genmadex,kitodin,reverdeks,sugacent,sugadra,sugalex,sugalive,sugamadon,sugaver,sugawake,sugrino,sumadion
 sisatrakuryum:nimbex
 atrakuryum:tracrium,atrasyl,neucurium
 süksametonyum:lystenon,celocurin,celocurine
@@ -1436,7 +1436,7 @@ alprazolam:xanax,anisox
 haloperidol:norodol,haldol
 klorpromazin:largaktil,largactil
 ketiapin:seroquel,cedrina,ankep,gyrex,keday,ketap,ketilept,ketya,quelept,quet,quetamin,sequa,serex
-risperidon:risperdal
+risperidon:risperdal,ricus,rileptid,ripesil,rixper
 olanzapin:zyprexa,oferta,olaxinn,olfrex,ollafax,olnegis,ozaprin,rexapin,zyzapin
 biperiden:akineton
 essitalopram:cipralex
@@ -1449,9 +1449,9 @@ mirtazapin:remeron
 trazodon:desyrel
 levetirasetam:keppra,anlev,epilecure,epilem,epitam,epixx,leptica,lesitam,lev end,levebrain,levemax,levenue,levesto,levetam,netrolex,vetria
 lakozamid:vimpat,benvida,elepsi,lamide
-fenitoin:epanutin,epdantoin,epitoin,toinex
+fenitoin:epanutin,epdantoin,epitoin,toinex,fenitosel
 fenobarbital:luminal,luminaletten
-valproat:depakin,convulex
+valproat:depakin,convulex,depalex,epilepkin,valprocan
 karbamazepin:tegretol
 okskarbazepin:trileptal
 lamotrijin:lamictal
@@ -1470,9 +1470,9 @@ baklofen:lioresal,baclorex
 tizanidin:sirdalud
 betahistin:betaserc
 parasetamol:parol,perfalgan,minoset,calpol,calpol 6 plus,tylol,tylol 6 plus,calposet,geralgine p,minafen,minamol,minopar,paracerol,paranox,parasedol,parcalm,parcetol,parokan,paroset uno,parsetan,partemol,parteral,piretikol,pirofen,polaminofen,prexibay,rastamol,separmol,setapar,syrpil,tamol,viatal,xfebril
-metamizol:novalgin
+metamizol:novalgin,adepiron,andolor,devaljin,geralgine m,novamizol,novoplan,novopyrine,onpyron,sedoral
 diklofenak:voltaren,dikloron
-deksketoprofen:arveles,deksalgin,ketavel,metadem
+deksketoprofen:arveles,deksalgin,ketavel,metadem,arex,arvepro,berodex,deksolex,dexday,dexiren,dexmol,dexofen,dexpro,dextrome,leodex,rastel,revafen,sepremil,varles,velores
 ibuprofen:brufen
 naproksen:apranax
 flurbiprofen:majezik
@@ -1490,7 +1490,7 @@ azatioprin:imuran
 hidroksiklorokin:plaquenil
 siyanokobalamin:dodex,vi plex b12,vi plex,cobalex,nevra b12
 folik asit:folbiol,foligance,femifol,folas,folbetake,folfull,folinexa,folset,fomibe,tinfol
-kolekalsiferol:devit 3,devit,d cure,deltius,dorevit d3,dorevit,desiferol,coledan d3,coledan,colevitd3,d colefor,d vit,vit d,d3 vit,d3vigen,d3 total,d 3 ferol,d rikets,d rise,d vitanol,destevit,monovit d3,pedia d,selovita d3,solarvit,soliday d3,sundrop d3,tera d3,vin d3,viterol d3,vitoel d3
+kolekalsiferol:devit 3,devit,d cure,deltius,dorevit d3,dorevit,desiferol,coledan d3,coledan,colevitd,d colefor,d vit,vit d,d3 vit,d3vigen,d3 total,d 3 ferol,d rikets,d rise,d vitanol,destevit,monovit d3,pedia d,selovita d3,solarvit,soliday d3,sundrop d3,tera d3,vin d3,viterol d3,vitoel d3
 kalsitriol:calcijex,rocaltrol
 tiamin + piridoksin + siyanokobalamin:benexol,apikobal,norogrizovim,neurogriseovit
 demir karboksimaltoz:ferinject
@@ -1539,7 +1539,7 @@ yağda ve suda çözünen vitaminler:infuvit,cernevit,multivitamin
 süt proteini:protifar
 HMB + arjinin + glutamin:abound
 protein + karbonhidrat + yağ:nutrison,nutrison protein plus,fresubin,jevity,jevity plus,isosource,osmolite,peptamen,survimed,peptisorb,diben,glucerna,nepro,pulmocare,novasource,impact enteral,ensure,ensure plus,fortimel,diasip,resource protein
-valgansiklovir:avalcept
+valgansiklovir:avalcept,citovir,valcyte,valganir
 mesalazin:asacol,asazin
 regüler (insan) insülin + NPH (izofan) insülin:humulin m,mixtard
 linagliptin:trajenta,linatin,liniga,elnaglip,rayenta,lintreja
@@ -1558,7 +1558,7 @@ klonidin:catapres,catapresan
 fenilefrin:neo synephrine
 nikardipin:ninax,nicardipine
 adenozin:adozin
-dopamin:giludop,dopadren,dopasel,dopmin
+dopamin:giludop,dopadren,dopasel,dopmin,sebodop
 remimazolam:byfavo
 sufentanil:sufenta
 alfentanil:rapifen
@@ -1591,12 +1591,29 @@ rituksimab:mabthera,truxima,redditux
 siklofosfamid:endoxan
 basiliksimab:simulect
 antitimosit immünglobulin:thymoglobuline,grafalon
-iyoheksol:biemexol,omnipaque,opaxol,kopaq
+iyoheksol:biemexol,omnipaque,opaxol,kopaq,iyopac,omnipol,oniyonix
 sodyum aljinat + sodyum bikarbonat + kalsiyum karbonat:gaviscon,gaviscon double action
 sodyum aljinat + potasyum bikarbonat:gaviscon advance
 kalsiyum glukonat + kalsiyum levülinat:calpines,calcium picken,calciles,calciosel
 tiamin + riboflavin + piridoksin + nikotinamid + dekspantenol:bemiks kompoze,bemiks
-A vitamini + kolekalsiferol + E vitamini + askorbik asit + tiamin + riboflavin + piridoksin + siyanokobalamin + folik asit + pantotenik asit + biyotin + nikotinamid:todavit`;
+A vitamini + kolekalsiferol + E vitamini + askorbik asit + tiamin + riboflavin + piridoksin + siyanokobalamin + folik asit + pantotenik asit + biyotin + nikotinamid:todavit
+amoksisilin:atoksilin,devamox,largopen
+sefdinir:becefist,cefdifix,ceforist,ceftinex,cempes,clasem,elucef,encef,fullcef,rodinir,tamcef,tricef
+sefpodoksim:infex,podora,sefpodo,sefpotec,sefsidal,seftech,texef
+sefditoren:cefiten
+sefaleksin:maksipor
+sefadroksil:cefradur
+sefaklor:cec,ceclor,cefec,maksisef,sanocef
+sefprozil:cefnor,erasef,prefix,ultracef
+ofloksasin:rofloxan,tarivid
+tobramisin:airfibro,kfibrogen,tobi,toblair
+itrakonazol:funit,itraxyl,sporanox
+benzatin penisilin G:benzapen la,deposilin
+penisilin G:pensilina
+spiramisin:doramycin,rovamycine
+rifamisin:rifocin,rifoxtem
+linkomisin:lincocin,linkokan,linkoles,linkosol
+izoniyazid:i.n.h,inh`;
 /* adında etken maddesi yazan ilaçlar: ETKEN’deki etken maddelere ek olarak tanınan adlar. "gösterilen:başka yazılış,…" (etken madde + ile ayrılabilir) */
 const ETGEN = `adrenalin:epinefrin
 noradrenalin:norepinefrin,nöradrenalin
@@ -1895,7 +1912,7 @@ etambutol|Antitüberküloz|Tüberküloz|Etiket: ilk tedavi 15 mg/kg/gün, yenide
 pirazinamid|Antitüberküloz|Tüberküloz (ilk 2 ay)|Etiket: 15–30 mg/kg günde bir; en çok 2 g/gün (CDC), 3 g/gün aşılmaz|Ağır karaciğer hasarı; akut gut; aşırı duyarlılık|Karaciğer enzimleri ve ürik asit izlenir|Etikette bu kayıt için etkileşim okunmadı|F
 ornidazol|Nitroimidazol|Anaerop enfeksiyonlar, amebiyaz, cerrahi profilaksi|KÜB (IV): 1–1,5 g/gün, en çok 1,5 g/gün; profilaksi 1 g indüksiyonda. Ağır karaciğer yetmezliğinde azaltılır|Nitroimidazol ya da yardımcı maddelere (etanol, propilen glikol) aşırı duyarlılık|Ataksi, konfüzyonda kesin. Karaciğer enzimleri ve lökosit izleyin. Ampul alkol içerir|Varfarin: INR artar. Alkol: son dozdan 3 gün sonrasına kadar yasak. Vekuronyum: etki uzar. Fenitoin, fenobarbital, lityumla dikkat|K Biteral`;
 /* ilaç grupları (yalnız etken maddeden): order ana başlığı | grup adı | etken maddeler. ‘dig’ satırları order’da kendi başlığıyla, bu sırada gösterilir */
-const ILG = `abx|Antibakteriyel|meropenem,imipenem,silastatin,ertapenem,doripenem,tigesiklin,piperasilin,tazobaktam,teikoplanin,vankomisin,seftriakson,sefepim,seftazidim,avibaktam,sefazolin,sefuroksim,sefiksim,seftarolin,seftolozan,sefoperazon,sulbaktam,ampisilin,amoksisilin,klavulanik asit,kolistimetat sodyum,polimiksin b,daptomisin,linezolid,metronidazol,ornidazol,trimetoprim,sülfametoksazol,siprofloksasin,moksifloksasin,levofloksasin,klaritromisin,azitromisin,eritromisin,klindamisin,doksisiklin,fosfomisin,nitrofurantoin,gentamisin,amikasin,tobramisin,streptomisin,kloramfenikol,rifampisin,rifaksimin,penisilin g,izoniyazid,etambutol,pirazinamid,sefaleksin,sefadroksil,sefaklor,sefprozil,sefdinir,sefpodoksim,sefditoren,seftibuten,sefoksitin,seftizoksim,sefotaksim,seftobiprol,sefiderokol,sultamisilin,flukloksasilin,penisilin v,benzatin penisilin g,prokain penisilin g,aztreonam,tetrasiklin,minosiklin,eravasiklin,roksitromisin,spiramisin,linkomisin,netilmisin,norfloksasin,ofloksasin,gemifloksasin,tedizolid,dalbavansin,fidaksomisin,metenamin,rifabutin,sikloserin,etiyonamid,protionamid,delamanid,bedakilin,dapson
+const ILG = `abx|Antibakteriyel|meropenem,imipenem,rifamisin,silastatin,ertapenem,doripenem,tigesiklin,piperasilin,tazobaktam,teikoplanin,vankomisin,seftriakson,sefepim,seftazidim,avibaktam,sefazolin,sefuroksim,sefiksim,seftarolin,seftolozan,sefoperazon,sulbaktam,ampisilin,amoksisilin,klavulanik asit,kolistimetat sodyum,polimiksin b,daptomisin,linezolid,metronidazol,ornidazol,trimetoprim,sülfametoksazol,siprofloksasin,moksifloksasin,levofloksasin,klaritromisin,azitromisin,eritromisin,klindamisin,doksisiklin,fosfomisin,nitrofurantoin,gentamisin,amikasin,tobramisin,streptomisin,kloramfenikol,rifampisin,rifaksimin,penisilin g,izoniyazid,etambutol,pirazinamid,sefaleksin,sefadroksil,sefaklor,sefprozil,sefdinir,sefpodoksim,sefditoren,seftibuten,sefoksitin,seftizoksim,sefotaksim,seftobiprol,sefiderokol,sultamisilin,flukloksasilin,penisilin v,benzatin penisilin g,prokain penisilin g,aztreonam,tetrasiklin,minosiklin,eravasiklin,roksitromisin,spiramisin,linkomisin,netilmisin,norfloksasin,ofloksasin,gemifloksasin,tedizolid,dalbavansin,fidaksomisin,metenamin,rifabutin,sikloserin,etiyonamid,protionamid,delamanid,bedakilin,dapson
 abx|Antifungal|flukonazol,vorikonazol,posakonazol,isavukonazol,itrakonazol,ketokonazol,kaspofungin,mikafungin,anidulafungin,lipozomal amfoterisin b,amfoterisin b lipid kompleks,amfoterisin b,nistatin,terbinafin,flusitozin
 abx|Antiviral|asiklovir,valasiklovir,gansiklovir,valgansiklovir,oseltamivir,favipiravir,remdesivir,famsiklovir,brivudin,foskarnet,sidofovir,letermovir,ribavirin,zanamivir,peramivir,baloksavir,ritonavir,lamivudin,zidovudin,abakavir,emtrisitabin,tenofovir,entekavir,dolutegravir,raltegravir,sofosbuvir
 abx|Antiparaziter|albendazol
