@@ -779,8 +779,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '19.6';
+const VER = '19.7';
 const VERSIONS = [
+  ['19.7', '25.12.2026', ['Order: etken maddesi ve veriliş yolu aynı ilaçlardan, günlük toplam dozu hastaya uygun hesaplanan doza en yakın olan kalır, diğerleri otomatik pasife alınır. Uygun doz ⚖ düğmesindeki hesapla bulunur (CrCl, diyaliz, kilo); dozu böbreğe bağlı olmayan ilaçta düşük dozlu olan pasife alınır', 'PLT, INR, potasyum ve sodyum kısıtı olan ilaçlarda etiket sayısal doz vermediği için seçim yapılmaz, nedeni order altında yazar; aynı kısıtlar ⚖ penceresinde de görünür', 'Kreatinin yoksa, eskiyse ya da oynuyorsa ve dozu okunamayan çiftlerde seçim yapılmaz, uyarı çıkar']],
   ['19.6', '25.12.2026', ['Order: Cetryn (setirizin), Dramamine (dimenhidrinat), Infenil (feniramin), Pridesmo (desmopressin) ve eşdeğerleri tanınır']],
   ['19.5', '25.12.2026', ['Order: her ilaç grubu kendi açık renginde görünür (vazopressör, sedasyon, antiepileptik, diüretik, solunum …); başlık, satır ve ilaç adı aynı tonu kullanır']],
   ['19.4', '25.12.2026', ['Order: Todavit’in etken maddeleri (A, D3, E, C, B1, B2, B6, B12, folik asit, pantotenik asit, biyotin, nikotinamid) ve Bemiks tanınır', 'Eşdeğer markaların ikinci turu: antibiyotik, antifungal, antiviral ve yoğun bakım ilaçlarına yaklaşık 300 marka daha eklendi', 'Çoklu vitamin ürünleri, içlerindeki tek bir vitaminle (ör. folik asit) çift sayılmaz ve pasife alınmaz']],
@@ -2199,6 +2200,60 @@ function etDups(rec, p){
 }
 const etAct = rec => ((rec.data.ord || {}).list || []).filter(x => hasData(x.ad) && ordState(x, rec.date).k === 'ak' && x.durum !== 'Pasif' && !etLoad(x));
 const etYol = y => { y = String(y || ''); return /^IV/i.test(y) ? 'IV' : /^(?:PO|NG|OG)/.test(y) || /enteral|oral/i.test(y) ? 'oral' : y; };
+/* satırın günlük toplam dozu: {v, u} (mg ya da IU). “3×1 g”, “1 g 3×1”, “500 mg 12 saatte bir”, ad “Meronem 1 g” + doz “3×2 flk”. Emin olunmayan yazım (derişim, karma güç, hız, kg başına, “gerekirse”…) null: tahmin edilmez */
+const ETBR = {g:['mg', 1000], gr:['mg', 1000], mg:['mg', 1], mcg:['mg', .001], 'µg':['mg', .001], 'μg':['mg', .001], ug:['mg', .001], miu:['IU', 1e6], iu:['IU', 1], 'ünite':['IU', 1], 'ü':['IU', 1], meq:['mEq', 1]};
+const ET_N = '(\\d+(?:\\.\\d+)?)', ET_U = '(mcg|µg|μg|ug|mg|gr?|miu|iu|ünite|ü|meq)(?![\\p{L}])', ET_SON = '\\s*(?:iv|im|sc|po|ng|oral)?\\.?$';
+const etTx = x => String(x || '').toLocaleLowerCase('tr-TR').replace(/ı/g, 'i').replace(/\([^)]*\)/g, ' ').replace(/milyon\s*(?:iu|ünite|ü)(?!\p{L})/gu, 'miu').replace(/(\d),(\d)/g, '$1.$2').replace(/(?<![\d.])[1-9]\d{0,2}(?:\.\d{3})+(?=\s*(?:iu|ünite|ü)(?!\p{L}))/gu, m => m.replace(/\./g, '')).replace(/(?<![\d.\/])1\/2(?![\d.])|yarim/g, '0.5').replace(/\s+/g, ' ').trim();
+const etGuc = ad => { const a = etTx(ad), K = [...a.matchAll(new RegExp(ET_N+'\\s*'+ET_U+'(\\s*\\/\\s*(\\d+(?:\\.\\d+)?)?\\s*ml)?', 'gu'))];
+  if(K.length !== 1 || (K[0][3] && !(+K[0][4] !== 1 && +K[0][4] > 0)) || /\d\s*[\/+]\s*\d+(?:\.\d+)?\s*(?:mg|g|mcg|iu)/.test(a) || /(?<![\d.])[1-9]\d{0,2}\.\d{3}\s*m?g/.test(a)) return null;
+  return {n:+K[0][1], b:K[0][2]}; };
+function etGun(it){
+  const s = etTx(it.doz), X = ' ?[×x*] ?', mk = (n, b, q) => { const B = ETBR[b]; return B && n > 0 && q > 0 && q <= 24 ? {v:n*B[1]*q, u:B[0]} : null; }; let m;
+  if(!s || /(?<![\d.])[1-9]\d{0,2}\.\d{3}\s*m?g/.test(s)) return null;
+  const R = t => new RegExp('^'+t+ET_SON, 'u');
+  if((m = s.match(R('(\\d+)'+X+ET_N+' ?'+ET_U)))) return mk(+m[2], m[3], +m[1]);
+  if((m = s.match(R(ET_N+' ?'+ET_U+',? ?(?:iv|im|sc|po)? ?(?:günde )?(\\d+)'+X+ET_N)))) return +m[4] <= 10 ? mk(+m[1]*+m[4], m[2], +m[3]) : null;
+  if((m = s.match(R(ET_N+' ?'+ET_U+',? ?(?:iv|im|sc|po)? ?(\\d+) saatte (?:bir|1)')))) return mk(+m[1], m[2], 24/+m[3]);
+  if((m = s.match(R(ET_N+' ?'+ET_U+',? ?(?:iv|im|sc|po)? ?günde (\\d+)(?: kez| defa)?')))) return mk(+m[1], m[2], +m[3]);
+  if((m = s.match(R('(\\d+)'+X+ET_N+' ?(?:flk|flakon|amp|ampul|tb|tab|tablet|kap|kapsül|kps|adet|nebül|saşe|şase|poşet|supp|fitil|draje|puf)?')))){ const g = etGuc(it.ad); return g && +m[2] <= 10 ? mk(g.n*+m[2], g.b, +m[1]) : null; }
+  return null;
+}
+const etGunT = d => { const f = x => String(Math.round(x*1000)/1000).replace('.', ','); return (d.u === 'mg' ? (d.v >= 1000 ? f(d.v/1000)+' g' : d.v < 1 ? f(d.v*1000)+' mcg' : f(d.v)+' mg') : d.u === 'IU' && d.v >= 1e6 ? f(d.v/1e6)+' MIU' : f(d.v)+' '+d.u)+'/gün'; };
+const etGunT0 = x => { const d = etGun(x); return d ? etGunT(d) : String(x.doz || ''); };
+/* birbiriyle karşılaştırılabilen satırlar aynı sınıfta: günlük dozu aynı birimle okunanlar; okunamıyorsa yalnız doz yazısı ve addaki güç birebir aynı olanlar (dozları eşit sayılır) */
+const etSinif = x => { const d = etGun(x); if(d) return d.u; const g = [...etTx(x.ad).matchAll(/\d[\d.\/%]*\s*\p{L}*/gu)].map(m => m[0].replace(/\s/g, '')).join(' '); return '?'+etTx(x.doz).replace(/\s/g, '').replace(/[x*]/g, '×')+'|'+g; };
+/* aynı etken maddeli satırlardan hangisi hastaya uygun hesaplanan doza yakın (kullanıcı kuralı, v19.7). Hesap ⚖ düğmesininkiyle aynıdır (rdEnv, rdEval, enoxCheck, rdLab).
+   null: ilacın dozu böbreğe / tahlile bağlı değil → günlük dozu yüksek olan kalır; {no}: güvenle hesaplanamıyor → seçim yapılmaz; {f, t}: uygun doza uzaklık ve uygun dozun yazısı */
+function etUygun(rec, p, L){
+  const yol = L.map(x => x.yol).find(Boolean) || '', I = L.map(x => x.yol ? x : Object.assign({}, x, {yol})), lb = rdLab(rec, p, I[0]); if(lb.length) return {no:lb.join('; ')};
+  const enox = ENOX_RE.test(I[0].ad) || /enoksaparin/.test(etSet(I[0]).join()), F = rdRule(I[0]), R = F.R, E = rdEnv(rec, p), D = L.map(x => etGun(x));
+  if(!enox && !R){
+    if(/vankomisin|vancomycin/.test(F.nm) && (RD_PO.test(yol) || /oral/.test(F.nm))) return null;
+    const N = RDN.find(x => x[0].test(F.nm)); if(N) return N[2] && !E.dur && !E.sor.length && E.mode === 'auto' && E.v >= N[2] ? null : {no:N[1]};
+    return !F.a || rdEval(I[0], rec.date, E.v, E.mode, E.kg).k === 'ok' ? null : {no:'böbreğe göre doz kuralı resmî ürün bilgisinden doğrulanmadı'}; }
+  if(E.dur) return {no:E.dur.replace(/\.$/, '')};
+  if(E.sor.length) return {no:E.sor.join('; ')};
+  if(E.mode === 'crrt') return {no:'CRRT: etikette kesin doz yok'};
+  const near = (T, v) => T.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a), uq = A => A.filter((x, i) => A.findIndex(y => rdNear(x, y)) === i);
+  const mk = (T, U, w) => ({f:new Map(L.map((x, i) => [x, Math.abs(D[i].v - near(T, D[i].v)) <= D[i].v*.03 ? 0 : Math.abs(D[i].v - near(T, D[i].v))])), t:x => E.t+' için '+(w || 'uygun doz')+' '+etGunT({v:near(T, etGun(x).v), u:U})});
+  if(enox){ if(E.mode === 'hd' || E.v < 15) return {no:'enoksaparin CrCl < 15 / diyalizde önerilmez'};
+    const P = PRM(rec, p); P.kre = E.kre; const c = D[0].u === 'IU' ? 100 : 1, T = uq(I.map((x, i) => { const y = enoxCheck(rec, p, x, P); if(!y) return D[i].v; const z = enoxParse({doz:y.fix}); return z.mg*z.n*c; }));
+    return T.length > 1 ? {no:'biri profilaksi, biri tedavi dozu olabilir'} : mk(T, D[0].u); }
+  if(I.some(x => rdRule(x).id !== F.id)) return {no:'doz kuralı eşleşmedi'};
+  const V = I.map(x => rdEval(x, rec.date, E.v, E.mode, E.kg)), y = V.find(x => x.k === 'yok'); if(y) return {no:y.msg};
+  const U = R.u === 'MIU' ? ['IU', 1e6] : ['mg', 1], g = o => o.u*24/o.q*U[1], top = E.mode === 'auto' && E.v >= (R.g ? R.g[0] : R.f || R.c)[0][0], ok = x => x.k === 'ok' && !/aşmıyor/.test(x.msg);
+  if(R.ask && !top) return {no:R.ask};
+  if(R.c){ const O = V.flatMap(x => x.dir === 'lo' ? [] : x.opts.map(g)); if(!O.length) return null;   /* üst sınırı aşmayan önce gelir */
+    return {f:new Map(L.map((x, i) => [x, V[i].opts.length && V[i].dir !== 'lo' ? D[i].v : 0])), t:() => E.t+' için üst sınır '+etGunT({v:Math.min(...O), u:U[0]})}; }
+  if(R.f){ if(top && V.every(ok)) return null;
+    const T = uq(V.flatMap((x, i) => ok(x) ? [D[i].v] : x.auto ? x.opts.map(g) : [])); return T.length === 1 ? mk(T, U[0]) : {no:E.t+': tam doz bilinmediği için uygun doz hesaplanamadı'}; }
+  const T = V.flatMap((x, i) => ok(x) ? [D[i].v] : x.opts.map(g)); if(!T.length) T.push(g(E.mode === 'hd' ? {u:R.hd[0], q:R.hd[1]} : (z => ({u:z[1], q:z[2]}))(R.g[0].find(z => E.v >= z[0]))));
+  return mk(uq(T), U[0]);
+}
+/* şeritteki neden: etken maddesi ve yolu aynı olduğu hâlde dozu karşılaştırılamayan çift */
+const etNeden = (rec, p, L) => { const lb = rdLab(rec, p, L[0]).join('; '), U = L.every(x => etGun(x)) && new Set(L.map(etSinif)).size < 2 ? etUygun(rec, p, L) : null;
+  return U && U.no ? 'hangisinin uygun olduğu hesaplanamadı: '+U.no : (L.some(x => !etGun(x)) ? 'dozlar karşılaştırılamadı (güç ya da doz okunamıyor)' : new Set(L.map(etSinif)).size > 1 ? 'doz birimleri farklı' : 'elle açık tutulan ilaç var')+(lb ? '; '+lb : ''); };
+const etDozX = L => new Set(L.map(x => etSet(x).slice().sort().join('+'))).size === 1 && new Set(L.map(x => etYol(x.yol)).filter(Boolean)).size < 2;
 /* kendiliğinden pasife alınabilecek çiftler: etken maddeleri tümüyle aynı ve veriliş yolu aynı (IV bolus / infüzyon tek yol, PO / NG tek yol, boş yol engel değil).
    Bileşimi yalnız kısmen aynı olan (İprasal + Ventolin) ya da yolu farklı olan (oral + IV vankomisin) çift ayrı tedavi olabilir: dokunulmaz, order’da şeritte gösterilir. Doğrulanmamış yapay zekâ yanıtı (🤖) da tek başına ilaç pasife aldırmaz */
 function etSame(rec, p){
@@ -2206,12 +2261,17 @@ function etSame(rec, p){
   for(const x of etAct(rec)){ const ai = etFind(x.ad).s === 'ai', S0 = ai ? [] : etSet(x), k = S0.length ? S0.slice().sort().join('+') : etWant(x) && (ai || !etFind(x.ad).e) ? '='+drugKey(x) : ''; if(!k) continue; if(!M.has(k)) M.set(k, []); M.get(k).push(x); }
   for(const [k, A] of M){ const Y = [...new Set(A.map(x => etYol(x.yol)).filter(Boolean))];
     for(const y of Y.length ? Y : ['']){ const L = A.filter(x => etYol(x.yol) === y || (Y.length < 2 && !etYol(x.yol))); if(L.length < 2) continue;
-      const id = k+'#'+L.map(x => drugKey(x)+'|'+(x.yol || '')).sort().join(','); if(!ok.has(id)) R.push({k, id, L, t:etFind(L[0].ad).e || L[0].ad}); } }
+      const id = k+'#'+L.map(x => drugKey(x)+'|'+(x.yol || '')).sort().join(','); if(ok.has(id)) continue;
+      const C = new Map(); for(const x of L){ const c = etSinif(x); if(!C.has(c)) C.set(c, []); C.get(c).push(x); }
+      for(const D of C.values()){ if(D.length < 2) continue; let G = [D], U = null;
+        if(D.some(x => etDc(D[0], x))){ U = etUygun(rec, p, D); if(U && U.no){ U = null; G = []; for(const x of D){ const g = G.find(g => !etDc(g[0], x)); if(g) g.push(x); else G.push([x]); } } }   /* hesaplanamıyorsa yalnız günlük dozu eşit olanlar elenir */
+        for(const g of G) if(g.length > 1 && etRank(g, etAct(rec), U).slice(1).some(x => !x._etK)) R.push({k, id, L:g, U, t:etFind(L[0].ad).e || L[0].ad}); } } }
   return R;
 }
-/* kalacak satır önce gelir: elle açık tutulan, adında etken maddesi yazan, adı uzun olan, sonra başlanan */
+/* kalacak satır önce gelir: hesaplanan uygun doza yakın olan, sonra günlük dozu yüksek olan (kullanıcı kuralı, v19.7); doz eşitse elle açık tutulan, adında etken maddesi yazan, adı uzun olan, sonra başlanan */
 const etNamed = x => { const C = etComp(etFind(x.ad).e); return C.length > 0 && C.every(c => etIn(c, x.ad)) ? 1 : 0; };
-const etRank = (L, all) => L.slice().sort((a, b) => (b._etK ? 1 : 0) - (a._etK ? 1 : 0) || etNamed(b) - etNamed(a) || String(b.ad).trim().length - String(a.ad).trim().length || String(b.bas || '').localeCompare(String(a.bas || '')) || all.indexOf(b) - all.indexOf(a));
+const etDc = (a, b) => { const x = etGun(a), y = etGun(b); return x && y && x.u === y.u && Math.abs(x.v - y.v) > Math.max(x.v, y.v)*.005 ? y.v - x.v : 0; };
+const etRank = (L, all, U) => L.slice().sort((a, b) => (U ? U.f.get(a) - U.f.get(b) : 0) || etDc(a, b) || (b._etK ? 1 : 0) - (a._etK ? 1 : 0) || etNamed(b) - etNamed(a) || String(b.ad).trim().length - String(a.ad).trim().length || String(b.bas || '').localeCompare(String(a.bas || '')) || all.indexOf(b) - all.indexOf(a));
 const etNote = (it, t) => { if(!it.ek){ const e = ekOf(it); if(e) it.ek = [e.k, e.n, ''].join('|'); } const base = String(it.acik || '').replace(/\s*(?:·\s*)?⚙ Otomatik pasif: (?:aynı etken madde|tek TPN)[^·]*/g, '').replace(/^\s*·\s*/, '').trim(); it.acik = [t && '⚙ '+t, base].filter(Boolean).join(' · '); };
 /* kullanıcı geri açtı / geri aldı: bu çift bu hastada bir daha pasife alınmaz */
 function etKeep(rec, p, only){
@@ -2233,11 +2293,12 @@ function etAutoPas(rec, p){
   for(const x of all) if(x._etP && x.durum === 'Pasif' && !/Otomatik pasif: aynı etken madde/.test(String(x.acik || ''))){ etNote(x, x._etP); ch = true; }
   if(etKeep(rec, p, x => x._etP)){ ch = true; bedToast('✓ Geri açılan ilaç aktif kalacak'); }
   for(const x of all) if(x._etP && x.durum !== 'Pasif'){ delete x._etP; etNote(x, ''); ch = true; }
-  for(const g of etSame(rec, p)){ const R = etRank(g.L, all), keep = R[0];
+  for(const g of etSame(rec, p)){ const R = etRank(g.L, all, g.U), keep = R[0];
     for(const x of R.slice(1)){ if(x._etK) continue;
-      x.durum = 'Pasif'; x._etP = 'Otomatik pasif: aynı etken madde ('+g.t+') — '+String(keep.ad).replace(/·/g, ' ')+' '+String(keep.doz || '').replace(/·/g, ' ')+' devam ediyor'; etNote(x, x._etP);
+      const dz = etGunT0(x)+', kalan '+etGunT0(keep), dd = !etDc(keep, x) ? '' : g.U && g.U.f.get(x) > g.U.f.get(keep) ? ', uygun doza daha uzak ('+dz+'; '+g.U.t(keep)+')' : ', düşük doz ('+dz+(g.U ? '; ikisi de hesaplanan uygun doza aynı uzaklıkta' : '')+')';
+      x.durum = 'Pasif'; x._etP = 'Otomatik pasif: aynı etken madde ('+g.t+')'+dd+' — '+String(keep.ad).replace(/·/g, ' ')+' '+String(keep.doz || '').replace(/·/g, ' ')+' devam ediyor'; etNote(x, x._etP);
       if(drugKey(x) === drugKey(keep) && x.bas && (!keep.bas || x.bas < keep.bas)) keep.bas = x.bas;   /* aynı ilaç: ilk başlangıç günü korunur */
-      alog(rec, 'etp:'+(x._id || x.ad), 'Pasife alındı: '+[x.ad, x.doz, x.yol].filter(hasData).join(' ')+' — aynı etken madde ('+g.t+'), devam eden: '+[keep.ad, keep.doz, keep.yol].filter(hasData).join(' ')); say.push(x.ad); ch = true; } }
+      alog(rec, 'etp:'+(x._id || x.ad), 'Pasife alındı: '+[x.ad, x.doz, x.yol].filter(hasData).join(' ')+' — aynı etken madde ('+g.t+')'+dd+', devam eden: '+[keep.ad, keep.doz, keep.yol].filter(hasData).join(' ')); say.push(x.ad); ch = true; } }
   if(say.length) bedToast('⏸ Aynı etken madde, pasife alındı: '+say.join(', '));
   return ch;
 }
@@ -7621,6 +7682,35 @@ RDR['abx.tei'] = RDR['abx.tei6'];
 const RDN = [[/vankomisin|vancomycin|amikasin|gentamisin|tobramisin|streptomisin/, 'serum düzeyine göre ayarlanır'], [/digoksin|digoxin/, 'serum düzeyi ve klinikle ayarlanır'], [/lityum/, 'serum düzeyiyle ayarlanır'],
   [/rivaroksaban|apiksaban|edoksaban|dabigatran|fondaparin/, 'doz endikasyona bağlıdır; böbrek yetmezliğinde azaltılabilir ya da kontrendike olabilir'], [/metformin/, 'eGFR < 30’da kontrendikedir (FDA etiketi); kesilmesi gerekebilir', 30],
   [/baklofen|kolşisin|kolsisin|morfin|milrinon/, 'böbrek yetmezliğinde birikir; doz elle değerlendirilmeli']];
+/* PLT / INR / potasyum / sodyum kısıtları (FDA etiketleri, openFDA, 25.12.2026’da bakıldı). Etiketler bu durumda sayısal doz vermiyor (kes / kontrendike / izle): doz üretilmez, aynı etken maddeli çiftte seçim yapılmaz, neden yazılır.
+   [etken madde, tahlil, kısıt koşulu, ne diyor]. Etiketin sayı vermediği yerde (metinde “eşik yok”) koşul olağan aralığın dışıdır: PLT < 150, K > 5 / < 3,5, Na < 135 / > 145. ACE inh. / ARB’de sınır 5,5 bizim seçimimiz */
+const RDT = {plt:['trf', 'PLT', '×10³/µL'], inr:['trf', 'INR', ''], k:['lab', 'potasyum', 'mmol/L'], na:['lab', 'sodyum', 'mmol/L']};
+const RDL = [
+  [/^heparin|enoksaparin|fondaparin/, 'plt', v => v < 100, 'PLT 100 binin altına inerse kesilmesi önerilir'],
+  [/tirofiban/, 'plt', v => v < 90, 'PLT 90 binin altındaysa doğrulanıp kesilmesi önerilir'], [/eptifibatid/, 'plt', v => v < 100, 'PLT 100 binin altındaysa kesilmesi önerilir'],
+  [/gansiklovir/, 'plt', v => v < 25, 'PLT 25 binin altındaysa önerilmez'],
+  [/linezolid/, 'plt', v => v < 150, 'kemik iliği baskılanması gelişirse kesilmesi düşünülmeli (etikette sayısal eşik yok)'],
+  [/valpro/, 'plt', v => v < 150, 'trombosit düşüklüğü doza bağlıdır, izlenmeli (etikette sayısal eşik yok)'], [/^karbamazepin/, 'plt', v => v < 150, 'trombosit düşükse yakın izlem ister (etikette sayısal eşik yok)'],
+  [/varfarin/, 'inr', () => true, 'doz INR’ye göre ayarlanır; hedef çoğu durumda 2–3, INR 4 üstünde kanama riski artar'],
+  [/^potasyum (?:klorur|sitrat|bikarbonat|fosfat)/, 'k', v => v > 5, 'hiperkalemide kontrendikedir (etikette sayısal eşik yok)'],
+  [/spironolakton/, 'k', v => v > 5, 'hiperkalemide kontrendikedir, potasyum 5,0 ya da altındayken başlanır'], [/eplerenon/, 'k', v => v >= 5.5, 'potasyum 5,5–5,9 ise doz azaltılır, 6,0 ve üstünde ara verilir'],
+  [/amilorid/, 'k', v => v > 5.5, 'potasyum 5,5 üstündeyse kullanılmamalı'], [/triamteren/, 'k', v => v >= 5.5, 'potasyum 5,5 ve üstündeyse kullanılmamalı'],
+  [/^trimetoprim/, 'k', v => v > 5, 'potasyumu yükseltir; düşürmek için kesilmesi önerilir (etikette sayısal eşik yok)'],
+  [/ramipril|enalapril|perindopril|lisinopril|kaptopril|losartan|valsartan|kandesartan|irbesartan|telmisartan|olmesartan/, 'k', v => v > 5.5, 'potasyumu yükseltebilir, izlenmeli (etikette sayısal eşik yok)'],
+  [/digoksin/, 'k', v => v < 3.5, 'hipokalemide zehirlenme riski artar (etikette sayısal eşik yok)'],
+  [/desmopressin/, 'na', v => v < 135, 'sodyum normal olmadan başlanmamalı, hiponatremide kesilmesi gerekebilir'],
+  [/karbazepin/, 'na', v => v < 135, 'hiponatremi yapabilir, sodyum izlenmeli (etikette sayısal eşik yok)'], [/hidroklorotiyazid|indapamid/, 'na', v => v < 135, 'hiponatremi yapabilir, elektrolit izlenmeli (etikette sayısal eşik yok)'],
+  [/^sodyum klorur/, 'na', v => v > 145, 'hipernatremide kaçınılmalı'], [/^sodyum bikarbonat/, 'na', v => v > 145, 'sodyum yükü yüksektir, dikkatli kullanılmalı (etikette sayısal eşik yok)']];
+function rdLab(rec, p, it){
+  const f = etFind(it.ad) || {}, C = f.e && f.s !== 'ai' ? etComp(f.e).map(c => etNorm(c).trim()) : [], O = [];
+  if(!C.length || (it.yol && !RD_SYS.test(it.yol))) return O;
+  for(const [re, k, bad, t] of RDL){ if(!C.some(c => re.test(c))) continue;
+    const [src, l, u] = RDT[k], c = num(getAt(rec, src, k)), o = isNaN(c) ? prevVal(rec, src, k) : {v:c, date:rec.date}, g = o ? dayDiff(o.date, rec.date) : 99;
+    if(!o){ O.push(l+' sonucu yok; etiket: '+t); continue; }
+    if(g > 3){ O.push('son '+l+' '+g+' gün önceki ('+trDate(o.date).slice(0, 5)+'), güncel sonuç gerekli; etiket: '+t); continue; }
+    const v = k === 'plt' && o.v > 2000 ? o.v/1000 : o.v; if(bad(v)) O.push(l+' '+fx2(v)+(u ? ' '+u : '')+(g ? ' ('+trDate(o.date).slice(0, 5)+')' : '')+'; etiket: '+t); }
+  return O;
+}
 const rdNear = (a, b) => Math.abs(a - b) <= Math.max(a, b)*0.03;
 /* order satırından tek doz ve aralık: “3×1 g”, “1 g 3×1”, “500 mg 48 saatte bir”, ad “Meronem 1 g” + doz “3×1”. Emin olunmayan yazım null */
 function rdParse(it){
@@ -7724,11 +7814,12 @@ function rdEnv(rec, p){
   E.t = E.mode === 'crrt' ? 'CRRT' : E.mode === 'hd' ? 'Hemodiyaliz' : E.l+' '+E.v+' mL/dk'; return E;
 }
 function rdPlan(rec, p){
-  const E = rdEnv(rec, p), L = []; if(E.dur) return {E, L};
+  const E = rdEnv(rec, p), L = [];
   for(const it of (rec.data.ord || {}).list || []){
     if(!hasData(it.ad) || it._lt || it.yol === 'Direktif' || it.durum === 'Pasif' || ordState(it, rec.date).k !== 'ak') continue;
-    if(it.yuk === 'Yükleme' || /— yükleme$/.test(it.ad) || /yükleme/i.test(it.doz || '')){ L.push({it, r:{k:'ok', msg:'yükleme dozu böbreğe göre azaltılmaz', opts:[]}}); continue; }
-    if(String(it.sure) === '1'){ L.push({it, r:{k:'ok', msg:'tek günlük order; değiştirilmedi', opts:[]}}); continue; }
+    const lb = rdLab(rec, p, it).join('; '); if(E.dur){ if(lb) L.push({it, r:{k:'yok', dik:1, msg:lb, opts:[]}}); continue; }
+    if(it.yuk === 'Yükleme' || /— yükleme$/.test(it.ad) || /yükleme/i.test(it.doz || '')){ L.push({it, r:lb ? {k:'yok', dik:1, msg:lb, opts:[]} : {k:'ok', msg:'yükleme dozu böbreğe göre azaltılmaz', opts:[]}}); continue; }
+    if(String(it.sure) === '1'){ L.push({it, r:lb ? {k:'yok', dik:1, msg:lb, opts:[]} : {k:'ok', msg:'tek günlük order; değiştirilmedi', opts:[]}}); continue; }
     let r;
     if(ENOX_RE.test(it.ad)){ const P = PRM(rec, p); P.kre = E.kre; const x = E.mode === 'crrt' ? null : enoxCheck(rec, p, it, P), s = 'Avrupa KÜB (Clexane)';
       r = E.mode === 'crrt' || E.v < 15 || E.mode === 'hd' ? {k:'yok', dik:1, msg:'enoksaparin CrCl < 15 / diyalizde önerilmez (Avrupa KÜB); antikoagülan seçimini değerlendirin', opts:[]}
@@ -7736,6 +7827,7 @@ function rdPlan(rec, p){
     } else r = rdEval(it, rec.date, E.v, E.mode, E.kg);
     for(const o of r.opts) if(!o.doz) o.doz = rdDoz(o.u, o.q, rdRule(it).R);
     if(r.auto && E.sor.length){ r.auto = false; r.k = 'sor'; }
+    if(lb) r = Object.assign({}, r, {auto:false, k:r.opts.length ? 'sor' : 'yok', dik:1, msg:[lb, r.k === 'ok' ? '' : r.msg].filter(Boolean).join('; '), s:r.opts.length ? r.s : ''});
     L.push({it, r}); }
   return {E, L};
 }
@@ -9726,7 +9818,7 @@ function renderField(f, obj, ctx){
       if(ctx.rec && ctx.p && isLatest(ctx.rec, ctx.p)) try{ const DU = etDups(ctx.rec, ctx.p);
         const W = etSame(ctx.rec, ctx.p).length > 0 || tpnAct(ctx.rec).length > 1 || arr.some(x => x._etP && x.durum !== 'Pasif');
         if(W){ clearTimeout(S._etT); S._etT = setTimeout(etCheck, 400); }
-        else for(const x of DU) g.append(h('div', {class:'vasln etdl'}, h('b', {text:'⚠ Ortak etken madde: '}), x.t+(x.L.some(y => etFind(y.ad).s === 'ai') ? ' — 🤖 yanıtı henüz doğrulanmadı, pasife alınmadı ' : ' — veriliş yolu ya da bileşimi farklı, pasife alınmadı '),
+        else for(const x of DU) g.append(h('div', {class:'vasln etdl'}, h('b', {text:'⚠ Ortak etken madde: '}), x.t+(x.L.some(y => etFind(y.ad).s === 'ai') ? ' — 🤖 yanıtı henüz doğrulanmadı, pasife alınmadı ' : etDozX(x.L) ? ' — '+etNeden(ctx.rec, ctx.p, x.L)+', pasife alınmadı ' : ' — veriliş yolu ya da bileşimi farklı, pasife alınmadı '),
           x.L.map(y => h('button', {type:'button', class:'btn sm', text:'⏸ '+y.ad+(y.yol ? ' ('+y.yol+')' : ''), title:'Bu satırı pasife al', onclick:() => { y.durum = 'Pasif'; ctx.changed(); ctx.rerender(); }})),
           h('button', {type:'button', class:'btn sm', text:'✓ Devam', title:'Bu uyarı bu hastada bir daha gösterilmez', onclick:() => { (ctx.p.etOk || (ctx.p.etOk = {}))[x.k] = ctx.date; touchP(ctx.p); ctx.rerender(); }})));
         etAuto(); }catch(e){ console.error(e); }
