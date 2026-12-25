@@ -769,8 +769,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '18.9';
+const VER = '19.0';
 const VERSIONS = [
+  ['19.0', '25.12.2026', ['Temel laboratuvar değerleri: BUN ile Na arasına BUN/Kreatinin oranı eklendi; üre ve kreatinin girilince kendiliğinden hesaplanır']],
   ['18.9', '25.12.2026', ['Order: “⚖ Dozları kreatinin / GFR’ye göre ayarla” düğmesi. Hastanın kreatinini, yaşı, kilosu ve cinsiyetinden CrCl / eGFR hesaplanır; dozu ve aralığı değişmesi gereken ilaçlar ayarlanır, eski ve yeni doz ile kaynağı pencerede gösterilir, tek tek ya da topluca geri alınır', 'Kreatinin oynuyorsa (akut böbrek hasarı), 2–3 günlükse, kilo yoksa ya da RRT kaydı belirsizse doz kendiliğinden değişmez, onay beklenir. Kreatinin yoksa ya da 3 günden eskiyse ve CRRT’de doz değiştirilmez. Yükleme dozlarına dokunulmaz', 'Kurallar FDA etiketi / Avrupa KÜB’den; kaynağı doğrulanmayan ilaç değiştirilmez ve listede belirtilir. Order satırındaki renal doz uyarısı aynı kuralları kullanır']],
   ['18.8', '25.12.2026', ['Order: iki parenteral beslenme torbası (ör. Olimel N7E ve Polinuthree) birlikte aktif kalmaz; en son başlanan kalır, diğeri pasife alınır. ▶ ile diğeri açılırsa yer değiştirirler', '“🤖 Tüm hastalar: etken maddeleri çek” düğmesi: bütün hastaların order’larında etken maddesi bilinmeyen ilaçlar tek seferde yapay zekâya sorulur, parantez içinde yazılır. KVKK: yalnız tekrarsız ilaç adları gider; kişi adı ya da numara içerebilecek satır gönderilmez, gidecek adlar pencerede görünür', 'Doğrulanmamış yapay zekâ yanıtı (🤖) nedeniyle ilaç kendiliğinden pasife alınmaz', 'Kesilen ilaçlar varsayılan olarak gizli; başlıktaki “Göster” ile açılır']],
   ['18.7', '24.12.2026', ['Tahlil yapıştırma: metnin en üstünde protokol numarası ve hasta adı aranır. Biri yoksa ya da seçili hastayla uyuşmuyorsa “Hasta verileri uyumsuz” uyarısı çıkar; onaylanmadan hiçbir değer işlenmez', 'Kısa tahlil metinleri de denetlenir; hastanın adı ya da numarası boşsa metinden doldurulmaya devam eder']],
@@ -5569,7 +5570,7 @@ const SECS = [
     {k:'hem', t:'ta', l:'Hematoloji tahlil metni (yapıştırın)', rows:2, parse:1},
     {k:'ext', t:'extlab', l:'Ek / sıra dışı tahliller'},
     {k:'tlab', t:'grp', one:1, seg:1, l:'Temel laboratuvar değerleri', hint:'Bu değerler skalaları ve akıllı uyarıları otomatik besler. 🔗 işaretli olanlar formun başka bölümleriyle ortaktır (birini değiştirince diğeri de değişir).', fields:[
-      {k:'kre', t:'num', l:'Kreatinin', u:'mg/dL', w:'xs'},{k:'gfr', t:'calc', l:'eGFR', title:'CKD-EPI 2021, mL/dk/1,73 m² (evre)', nl:'eGFR ', fn:(o, c) => gfrTxt(o, c, false)},{k:'ure', t:'num', l:'Üre', u:'mg/dL', w:'xs'},{k:'bun', t:'calc', l:'BUN', u:'mg/dL', nl:'BUN ', fn:bunTxt},
+      {k:'kre', t:'num', l:'Kreatinin', u:'mg/dL', w:'xs'},{k:'gfr', t:'calc', l:'eGFR', title:'CKD-EPI 2021, mL/dk/1,73 m² (evre)', nl:'eGFR ', fn:(o, c) => gfrTxt(o, c, false)},{k:'ure', t:'num', l:'Üre', u:'mg/dL', w:'xs'},{k:'bun', t:'calc', l:'BUN', u:'mg/dL', nl:'BUN ', fn:bunTxt},{k:'bunkr', t:'calc', l:'BUN/Kreatinin', title:'BUN (üre ÷ 2,14) ÷ kreatinin', nl:'BUN/kreatinin ', fn:bunKreTxt},
       {k:'na', t:'num', l:'Na', u:'mmol/L', w:'xs', nl:'Na '},{k:'cna', t:'calc', l:'Düz. Na (KŞ)', u:'mmol/L', nl:'düzeltilmiş Na ', fn:cnaTxt},{k:'k', t:'num', l:'K', u:'mmol/L', w:'xs', nl:'K '},{k:'cl', t:'num', l:'Cl', u:'mmol/L', w:'xs', nl:'Cl '},
       {k:'ca', t:'num', l:'Ca', u:'mg/dL', w:'xs', nl:'Ca '},{k:'cca', t:'calc', l:'Düz. Ca (Alb)', u:'mg/dL', nl:'düzeltilmiş Ca ', fn:ccaTxt},{k:'mg', t:'num', l:'Mg', u:'mg/dL', w:'xs', nl:'Mg '},{k:'fos', t:'num', l:'Fosfor', u:'mg/dL', w:'xs'},
       {k:'alb', t:'num', l:'Albümin', u:'g/dL', w:'xs'},{k:'tprot', t:'num', l:'T. protein', u:'g/dL', w:'xs', nl:'total protein '},{k:'tbil', t:'num', l:'T. bilirubin', u:'mg/dL', w:'xs', nl:'total bilirubin '},
@@ -6869,6 +6870,7 @@ function egfrCKD(age, cr, kadin){ age = num(age); cr = num(cr); if(isNaN(age) ||
   return Math.round(142 * Math.pow(Math.min(r, 1), a) * Math.pow(Math.max(r, 1), -1.2) * Math.pow(0.9938, age) * (kadin ? 1.012 : 1)); }
 const gfrEvre = g => g >= 90 ? 'G1' : g >= 60 ? 'G2' : g >= 45 ? 'G3a' : g >= 30 ? 'G3b' : g >= 15 ? 'G4' : 'G5';
 function gfrTxt(o, c, long){ const p = c && c.p; if(!p) return ''; const g = egfrCKD(p.yas, o.kre, p.cins === 'Kadın'); if(g === null) return hasData(o.kre) ? 'yaş girilmemiş' : ''; return long ? g+' mL/dk/1,73 m² ('+gfrEvre(g)+')' : g+' ('+gfrEvre(g)+')'; }
+function bunKreTxt(o){ const u = num(o.ure), k = num(o.kre); return isNaN(u) || !(k > 0) ? '' : fx2(Math.round(u/2.14/k*10)/10); }
 function bunTxt(o){ const u = num(o.ure); return isNaN(u) ? '' : fx2(Math.round(u/2.14*10)/10); };
 function ccaTxt(o){ const ca = num(o.ca), al = num(o.alb); if(isNaN(ca) || isNaN(al)) return ''; return fx2(Math.round((ca + 0.8*(4 - al))*10)/10); };
 function cnaTxt(o){ const na = num(o.na), g = num(o.glu); if(isNaN(na) || isNaN(g)) return ''; return g <= 100 ? fx2(na) : fx2(Math.round((na + 1.6*(g - 100)/100)*10)/10); };
