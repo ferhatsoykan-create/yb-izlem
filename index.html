@@ -772,8 +772,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '19.2';
+const VER = '19.3';
 const VERSIONS = [
+  ['19.3', '25.12.2026', ['Order: Todavit’in etken maddeleri (A, D3, E, C, B1, B2, B6, B12, folik asit, pantotenik asit, biyotin, nikotinamid) ve Bemiks tanınır', 'Çoklu vitamin ürünleri, içlerindeki tek bir vitaminle (ör. folik asit) çift sayılmaz ve pasife alınmaz']],
   ['19.2', '25.12.2026', ['Order: ilaç adının yanındaki ℹ düğmesi ilacın grubunu, ne işe yaradığını, doz sınırını, kontrendikasyonlarını, dikkat edilecekleri, etkileşimlerini, böbrek dozunu ve aynı etken maddeli ilaçları gösterir; internet gerekmez, order’ı değiştirmez', 'Order’daki iki ilaç arasında kontrendike ya da yüksek riskli etkileşim varsa ℹ düğmesi kırmızı olur', '“💊 İlaç bilgileri”: bütün ilaçlar gruplarıyla, aranabilir liste', 'Antibiyotikler markası ne olursa olsun etken maddesinden tanınır ve tek başlıkta toplanır; “Diğer ilaçlar” kendi gruplarına ayrıldı (vazopressör, sedasyon, antiepileptik, solunum …). Grubu bilinmeyen “Diğer ilaçlar”da kalır; 🏷 ile değiştirilebilir']],
   ['19.1', '25.12.2026', ['Order: gönderilen iki ilaç listesindeki adlar ve Türkiye’deki eşdeğer markaları programın kendi listesine eklendi; etken madde internet ya da anahtar olmadan parantez içinde yazılır', 'Norlopin amlodipin olarak yazılır (norepinefrin değil). Semotidin deksmedetomidin, Metadem ve Ketavel deksketoprofen, Devasid ampisilin + sulbaktam, İsorat isosorbid mononitrat olarak tanınır', 'Sistemik antibiyotik, antifungal ve antiviraller etken madde adıyla yazıldığında da tanınır (İngilizce yazılışların çoğu dahil)', 'Neofleks, Polifleks, Turkfleks gibi serum markalarında içerik addaki yüzdeden okunur']],
   ['19.0', '25.12.2026', ['Temel laboratuvar değerleri: BUN ile Na arasına BUN/Kreatinin oranı eklendi; üre ve kreatinin girilince kendiliğinden hesaplanır']],
@@ -1593,7 +1594,8 @@ iyoheksol:biemexol,omnipaque,opaxol,kopaq
 sodyum aljinat + sodyum bikarbonat + kalsiyum karbonat:gaviscon,gaviscon double action
 sodyum aljinat + potasyum bikarbonat:gaviscon advance
 kalsiyum glukonat + kalsiyum levülinat:calpines,calcium picken,calciles,calciosel
-tiamin + riboflavin + piridoksin + nikotinamid + dekspantenol:bemiks kompoze`;
+tiamin + riboflavin + piridoksin + nikotinamid + dekspantenol:bemiks kompoze,bemiks
+A vitamini + kolekalsiferol + E vitamini + askorbik asit + tiamin + riboflavin + piridoksin + siyanokobalamin + folik asit + pantotenik asit + biyotin + nikotinamid:todavit`;
 /* adında etken maddesi yazan ilaçlar: ETKEN’deki etken maddelere ek olarak tanınan adlar. "gösterilen:başka yazılış,…" (etken madde + ile ayrılabilir) */
 const ETGEN = `adrenalin:epinefrin
 noradrenalin:norepinefrin,nöradrenalin
@@ -1636,6 +1638,7 @@ morfin,hidromorfon,oksikodon,buprenorfin,kodein,lidokain,bupivakain,prilokain,ne
 hidroklorotiyazid,torasemid,amilorid,kaptopril,enalapril,lisinopril,losartan,irbesartan,olmesartan,klonidin,metildopa,hidralazin,labetalol,atenolol,sotalol,lerkanidipin,adenozin,trimetazidin,ranolazin,pentoksifilin,silostazol,dipiridamol,pravastatin,gemfibrozil
 ranitidin,loperamid,laktitol,makrogol,granisetron,somatostatin,mesalazin,çinko sülfat,selenyum,levokarnitin,metilen mavisi,hidroksokobalamin,fomepizol,deferoksamin,protamin,metotreksat,siklofosfamid
 klozapin,aripiprazol,sülpirid,amitriptilin,sitalopram,bupropion,klonazepam,klobazam,primidon,zonisamid,brivarasetam,vigabatrin,levodopa,karbidopa,entakapon,rasajilin,galantamin,tiyokolşikosid,zoledronik asit,alendronat,kalsitonin,oksitosin,progesteron
+iomeprol,ketoprofen,izotretinoin
 sefaleksin,sefadroksil,sefaklor,sefprozil,sefdinir,sefpodoksim,sefditoren,seftibuten,sefoksitin,seftizoksim,seftobiprol,sefiderokol,ampisilin,sultamisilin,flukloksasilin,penisilin V,benzatin penisilin G,prokain penisilin G,aztreonam,tetrasiklin,minosiklin,eravasiklin,roksitromisin,spiramisin,linkomisin,netilmisin,norfloksasin,ofloksasin,gemifloksasin,tedizolid,dalbavansin,fidaksomisin,metenamin,rifabutin,sikloserin,etiyonamid,protionamid,delamanid,bedakilin,dapson
 terbinafin,flusitozin,famsiklovir,valgansiklovir,brivudin,foskarnet,sidofovir,letermovir,ribavirin,zanamivir,peramivir,baloksavir,ritonavir,lamivudin,zidovudin,abakavir,emtrisitabin,tenofovir,entekavir,dolutegravir,raltegravir,sofosbuvir
 seftriakson:ceftriaxone
@@ -1883,7 +1886,7 @@ dig|Alerji|feniramin,setirizin,levosetirizin,desloratadin,difenhidramin,siprohep
 dig|Mide / bağırsak / karaciğer|metoklopramid,ondansetron,granisetron,aprepitant,domperidon,hiyosin-n-butilbromür,laktuloz,laktitol,makrogol,bisakodil,sodyum dihidrojen fosfat + disodyum hidrojen fosfat,sodyum dihidrojen fosfat,simetikon,ursodeoksikolik asit,pankreatin,saccharomyces boulardii,oktreotid,somatostatin,loperamid,mesalazin,gliserol,l-ornitin l-aspartat,sodyum aljinat
 dig|İnsülin / diyabet|regüler insülin,insülin,nph insülin,insülin aspart,bifazik insülin aspart,insülin lispro,bifazik insülin lispro,insülin glulisin,insülin glarjin,insülin detemir,insülin degludek,metformin,gliklazid,glimepirid,sitagliptin,vildagliptin,linagliptin,dapagliflozin,empagliflozin
 dig|Steroid / hormon|fludrokortizon,hidrokortizon,metilprednizolon,deksametazon,prednizolon,deflazakort,triamsinolon,betametazon,levotiroksin,propiltiyourasil,tiyamazol,desmopressin,sinakalset,parikalsitol,kalsitonin,oksitosin,progesteron,zoledronik asit,alendronat
-dig|Vitamin / mineral / kan yapıcı|siyanokobalamin,hidroksokobalamin,folik asit,kolekalsiferol,kalsitriol,tiamin,piridoksin,riboflavin,nikotinamid,askorbik asit,demir karboksimaltoz,demir sükroz,epoetin alfa,epoetin beta,darbepoetin alfa,filgrastim,çinko sülfat,selenyum,levokarnitin,suda çözünen vitaminler,yağda çözünen vitaminler,yağda ve suda çözünen vitaminler,eser elementler
+dig|Vitamin / mineral / kan yapıcı|siyanokobalamin,hidroksokobalamin,folik asit,kolekalsiferol,kalsitriol,A vitamini,E vitamini,pantotenik asit,biyotin,tiamin,piridoksin,riboflavin,nikotinamid,askorbik asit,demir karboksimaltoz,demir sükroz,epoetin alfa,epoetin beta,darbepoetin alfa,filgrastim,çinko sülfat,selenyum,levokarnitin,suda çözünen vitaminler,yağda çözünen vitaminler,yağda ve suda çözünen vitaminler,eser elementler
 dig|Albümin / immünglobulin|insan albümini,insan immünglobulini
 dig|Fosfor düşürücü / kalsiyum|sevelamer,lantan karbonat,kalsiyum asetat,kalsiyum karbonat
 dig|Beslenme|amino asitler,lipid,glukoz,soya yağı,orta zincirli trigliserit,zeytinyağı,balık yağı,alanil-glutamin,süt proteini,hmb,arjinin,glutamin,protein,karbonhidrat,yağ
@@ -2088,7 +2091,7 @@ function etSet(it){
 const etLoad = x => x.yuk === 'Yükleme' || /— yükleme$/.test(String(x.ad || '')) || /yükleme|yukleme|loading|ilk doz|başlangıç dozu/i.test(String(x.acik || '')+' '+String(x.doz || ''));
 function etDups(rec, p){
   const day = rec.date, A = ((rec.data.ord || {}).list || []).filter(x => hasData(x.ad) && ordState(x, day).k === 'ak' && x.durum !== 'Pasif' && !etLoad(x)), M = new Map(), G = new Map();
-  for(const x of A){ const S = etSet(x); if(S.length) for(const c of S){ if(!M.has(c)) M.set(c, []); M.get(c).push(x); } else if(etWant(x) && !etFind(x.ad).e){ const c = '='+drugKey(x); if(!M.has(c)) M.set(c, []); M.get(c).push(x); } }
+  for(const x of A){ let S = etSet(x); if(S.length > 4) S = ['='+S.slice().sort().join('+')];   /* çoklu vitamin: içindeki tek vitaminle (ör. folik asit) çift sayılmaz */ if(S.length) for(const c of S){ if(!M.has(c)) M.set(c, []); M.get(c).push(x); } else if(etWant(x) && !etFind(x.ad).e){ const c = '='+drugKey(x); if(!M.has(c)) M.set(c, []); M.get(c).push(x); } }
   for(const [c, L] of M){ if(L.length < 2) continue; const id = L.map(x => A.indexOf(x)).join(','), g = G.get(id); if(g) g.c.push(c); else G.set(id, {c:[c], L}); }
   const ok = p.etOk || {};
   return [...G.values()].map(g => { const nm = g.c.map(c => { for(const x of g.L){ const f = etComp(etFind(x.ad).e).find(y => etNorm(y).trim() === c); if(f) return f; } return g.L[0].ad; });
