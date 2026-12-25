@@ -470,6 +470,9 @@ table.txm td.g{text-align:center;color:#5a6577}.txleg{margin-top:6px;font-size:1
 .tstats small{display:block;color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px}.tstats b{font-size:19px;display:block}.tstats span{font-size:11px;color:var(--mut)}
 .tstats .last{border-color:var(--teal)}.tstats .mn b{color:#1f5fbf}.tstats .mx b{color:#b3261e}
 .tchart{width:100%;height:auto;display:block}
+.rdzbtn{font-weight:700;border-color:#3c8dbc}.otag.rdt{background:#e3f1fb;color:#1d5f8a}
+.rdzk{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.rdzk b{font-size:17px}
+.rdzr{display:flex;gap:10px;justify-content:space-between;align-items:center;border:1px solid var(--line,#d5dce3);border-radius:8px;padding:7px 10px;margin:5px 0}.rdzr.ok{border-left:4px solid #2e9e5b}.rdzr.ask{border-left:4px solid #e0a020}.rdzr.sm{border:0;padding:1px 2px;margin:0}.rdzr small{opacity:.75}.rdzd{margin:2px 0}.rdzb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .undob{font-weight:700}.undob:disabled{opacity:.45;cursor:default}
 /* bölüm içi 14 günlük mini grafik paneli (sağ taraf) */
 .pchart{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,46%);gap:14px;align-items:start}
@@ -766,8 +769,9 @@ body.locked>*:not(#loginGate){display:none!important}
    Veri: IndexedDB (yb_gunluk_izlem) + localStorage aynası + isteğe
    bağlı JSON veri dosyası. Sunucuya hiçbir şey gitmez.
    ============================================================ */
-const VER = '18.8';
+const VER = '18.9';
 const VERSIONS = [
+  ['18.9', '25.12.2026', ['Order: “⚖ Dozları kreatinin / GFR’ye göre ayarla” düğmesi. Hastanın kreatinini, yaşı, kilosu ve cinsiyetinden CrCl / eGFR hesaplanır; dozu ve aralığı değişmesi gereken ilaçlar ayarlanır, eski ve yeni doz ile kaynağı pencerede gösterilir, tek tek ya da topluca geri alınır', 'Kreatinin oynuyorsa (akut böbrek hasarı), 2–3 günlükse, kilo yoksa ya da RRT kaydı belirsizse doz kendiliğinden değişmez, onay beklenir. Kreatinin yoksa ya da 3 günden eskiyse ve CRRT’de doz değiştirilmez. Yükleme dozlarına dokunulmaz', 'Kurallar FDA etiketi / Avrupa KÜB’den; kaynağı doğrulanmayan ilaç değiştirilmez ve listede belirtilir. Order satırındaki renal doz uyarısı aynı kuralları kullanır']],
   ['18.8', '25.12.2026', ['Order: iki parenteral beslenme torbası (ör. Olimel N7E ve Polinuthree) birlikte aktif kalmaz; en son başlanan kalır, diğeri pasife alınır. ▶ ile diğeri açılırsa yer değiştirirler', '“🤖 Tüm hastalar: etken maddeleri çek” düğmesi: bütün hastaların order’larında etken maddesi bilinmeyen ilaçlar tek seferde yapay zekâya sorulur, parantez içinde yazılır. KVKK: yalnız tekrarsız ilaç adları gider; kişi adı ya da numara içerebilecek satır gönderilmez, gidecek adlar pencerede görünür', 'Doğrulanmamış yapay zekâ yanıtı (🤖) nedeniyle ilaç kendiliğinden pasife alınmaz', 'Kesilen ilaçlar varsayılan olarak gizli; başlıktaki “Göster” ile açılır']],
   ['18.7', '24.12.2026', ['Tahlil yapıştırma: metnin en üstünde protokol numarası ve hasta adı aranır. Biri yoksa ya da seçili hastayla uyuşmuyorsa “Hasta verileri uyumsuz” uyarısı çıkar; onaylanmadan hiçbir değer işlenmez', 'Kısa tahlil metinleri de denetlenir; hastanın adı ya da numarası boşsa metinden doldurulmaya devam eder']],
   ['18.6', '24.12.2026', ['Order: aynı etken madde iki kez varsa artık sorulmaz, fazlası kendiliğinden pasife alınır (silinmez). Önce adında etken maddesi yazmayan, eşitse adı kısa olan pasif olur; nedeni satırında yazar', 'Pasife alınan ilaç ▶ ile ya da “↶ Geri al” ile geri açılırsa program onu yeniden pasife almaz', 'Veriliş yolu farklı (ör. oral ve IV vankomisin) ya da bileşimi yalnız kısmen aynı (ör. İprasal ve Ventolin) olan ilaçlara dokunulmaz, order’ın üstünde uyarı çıkar. Serumlar, beslenme, kan ürünleri ve yükleme dozları hariç']],
@@ -6943,6 +6947,11 @@ function renalDoseCheck(rec, p){
     if(!a){ const m = rxMatch(it.ad); if(m){ cfg = m.cfg; a = m.a; } }
     if(!a) continue;
     const v = rnVal(cfg, st); if(v === null && mode === 'auto') continue;
+    /* resmî etiket kuralı olan ilaçta satır uyarısı da “Dozları ayarla” düğmesiyle aynı kuralı kullanır */
+    if(mode === 'auto' && it.yol && !RD_SYS.test(it.yol)) continue;
+    if(mode === 'auto'){ const cg = crclCG(+String(st.age||'').replace(',', '.'), kg, num(st.cr), st.kadin), z = cg === null ? null : rdEval(it, rec.date, Math.max(0, cg), mode, kg);
+      if(z && z.s && z.k === 'ok') continue;
+      if(z && z.auto){ const nd = rdDoz(z.opts[0].u, z.opts[0].q, rdRule(it).R); out.set(it, {k:z.k, fix:nd, o:Object.assign({doz:nd}, z.opts[0]), msg:a.ad+': CrCl '+cg+' mL/dk — order “'+it.doz+'” '+(z.k === 'hi' ? 'yüksek' : 'düşük kaldı (böbrek fonksiyonu düzeldi)')+'; önerilen “'+nd+'” ('+z.s+')'}); continue; } }
     const per = perOf(a.m({cr:mode === 'crrt' ? 40 : (v === null ? 100 : v), mode, kg}));
     const lbl = mode === 'hd' ? 'hemodiyaliz' : mode === 'crrt' ? 'CRRT' : rnLbl(cfg)+' '+v+' mL/dk';
     const R = dayAmt(per), N = dayAmt(perOf(a.m({cr:120, mode:'auto', kg}))), O = dayAmt(it.doz, it.ad);
@@ -6990,11 +6999,210 @@ function renalAuto(rec, p, gate){
   if(!isLatest(rec, p)) return false; let ch = false;
   for(const [it, r] of renalDoseCheck(rec, p)){ if(!r.fix || r.fix === it.doz) continue;
     const key = 'rdoz:'+ordNm(it.ad).slice(0, 40)+':'+r.fix, old = it.doz || '';
-    if(gate(key, String(it.ad).trim()+': renal doz güncellendi “'+old+'” → “'+r.fix+'”', () => { it.doz = r.fix; it._rdoz = {from:old, d:rec.date}; }, r.msg+' — order dozu “'+r.fix+'” olarak değiştirilsin mi?')) ch = true; }
+    if(gate(key, String(it.ad).trim()+': renal doz güncellendi “'+old+'” → “'+r.fix+'”', () => { rdApply(it, r.o || {doz:r.fix}, rec.date, rdEnv(rec, p)); }, r.msg+' — order dozu “'+r.fix+'” olarak değiştirilsin mi?')) ch = true; }
   return ch;
 }
 function renalDoseAlerts(rec, p, add){
   for(const [, r] of renalDoseCheck(rec, p)) add(r.k === 'hi' ? 'bad' : 'warn', 'td', r.msg);
+}
+/* ---------- “Dozları kreatinin / GFR’ye göre ayarla” düğmesi ----------
+   Kurallar resmî ürün bilgilerinden (FDA etiketi / Avrupa KÜB, 25.12.2026’da bakıldı). Kaynağı doğrulanmayan ilacın dozu değiştirilmez.
+   g: şemalar — her biri [en düşük CrCl, tek doz (mg ya da MIU), kaç saatte bir]; ilk satır normal doz, ilk şema olağan olan. o’daki doz null = etikette doz yok.
+   f: order’daki tek dozu koruyan / kesirle azaltan şema [en düşük CrCl, çarpan, saat (0 = aynı aralık)], nq: normal aralıklar, full: dozun azaltılmamış olduğunu gösteren koşul.
+   c: üst sınır [en düşük CrCl, en çok tek doz, en sık aralık] — yalnız aşılıyorsa düşürülür.
+   hd: [doz ya da çarpan, saat, not]; hdA: hemodiyaliz dozu onaysız uygulanabilir. ask: her zaman sorulur (nedeni). y: geçerli yol. ilk: etikette ilk dozun azaltılmadığı yazar. */
+const RD_IV = /^(?:IV|IM)/, RD_PO = /^(?:PO|NG)/, RD_SYS = /^(?:IV|IM|SC|PO|NG|SL|PR)/;
+const RDR = {
+  'abx.mer':{y:RD_IV, s:'FDA etiketi (meropenem)', g:[[[51,1000,8],[26,1000,12],[10,500,12],[0,500,24]], [[51,2000,8],[26,2000,12],[10,1000,12],[0,1000,24]], [[51,500,8],[26,500,12],[10,250,12],[0,250,24]]], hd:[500,24,'HD sonrası; etikette HD için kesin doz yok']},
+  'abx.taz':{y:RD_IV, s:'FDA etiketi (piperasilin-tazobaktam)', g:[[[41,4500,6],[20,3375,6],[0,2250,6]], [[41,3375,6],[20,2250,6],[0,2250,8]]], hd:[2250,8,'HD günü HD sonrası ek 0,75 g'], hdA:1},
+  'abx.fep':{y:RD_IV, ilk:1, s:'FDA etiketi (sefepim)', g:[[[61,2000,8],[30,2000,12],[11,2000,24],[0,1000,24]], [[61,2000,12],[30,2000,24],[11,1000,24],[0,500,24]], [[61,1000,12],[30,1000,24],[11,500,24],[0,250,24]]], hd:[1000,24,'HD sonrası; etikette febril nötropeni dışında 1. gün 1 g, sonra 500 mg']},
+  'abx.taz2':{y:RD_IV, ilk:1, s:'FDA etiketi (seftazidim)', g:[[[51,2000,8],[31,1000,12],[16,1000,24],[6,500,24],[0,500,48]], [[51,1000,8],[31,1000,12],[16,1000,24],[6,500,24],[0,500,48]]], ask:'etiket ağır enfeksiyonda bu dozun % 50 artırılabileceğini yazar; antibiyotik penceresindeki şablon da daha yüksektir'},
+  'abx.cip':{y:RD_IV, s:'FDA etiketi (siprofloksasin IV)', g:[[[30,400,12],[5,400,24]], [[30,400,8],[5,400,24]], [[30,200,12],[5,200,24]]]},
+  'abx.cip.po':{y:RD_PO, s:'FDA etiketi (siprofloksasin oral)', g:[[[30,500,12],[5,500,24]], [[51,750,12],[30,500,12],[5,500,24]], [[30,250,12],[5,250,24]]], hd:[500,24,'HD sonrası'], ask:'etiket CrCl < 30’da 18 saatte bir der; en yakın pratik aralık 24 saat'},
+  'abx.lev':{y:/^(?:IV|PO|NG)/, ilk:1, s:'FDA etiketi (levofloksasin)', g:[[[50,750,24],[20,750,48],[10,500,48]], [[50,500,24],[20,250,24],[10,250,48]], [[20,250,24],[10,250,48]]], hd:[500,48,'HD (750 mg şeması)']},
+  'abx.dap':{y:RD_IV, s:'FDA etiketi (daptomisin)', nq:[24], f:[[30,1,0],[0,1,48]], hd:[1,48,'HD günü HD sonrası'], hdA:1},
+  'abx.col':{y:RD_IV, u:'MIU', ilk:1, s:'Avrupa KÜB (kolistimetat sodyum)', g:[[[50,4.5,12],[30,3.25,12],[10,2.5,12],[0,1.75,12]], [[50,3,8],[30,3.25,12],[10,2.5,12],[0,1.75,12]]], hd:[1.125,12,'HD günü toplam 3 MIU, HD sonrası; KÜB “kesin doz önerilemez” der']},
+  'abx.tei6':{y:RD_IV, gun:4, s:'Avrupa KÜB (Targocid)', g:[[[81,600,24],[30,600,48],[0,600,72]], [[81,400,24],[30,400,48],[0,400,72]]], hd:[600,72,'']},
+  'abx.kla':{y:/^(?:IV|PO|NG)/, s:'FDA etiketi (klaritromisin)', nq:[12], full:u => u >= 500, r:250, f:[[30,1,0],[0,0.5,0]]},
+  'abx.ose':{y:RD_PO, s:'FDA etiketi (oseltamivir)', g:[[[61,75,12],[31,30,12],[11,30,24]], [[61,75,24],[31,30,24],[11,30,48]]], hd:[30,48,'her HD seansı sonrası']},
+  'abx.duo':{y:RD_IV, s:'FDA etiketi (ampisilin-sulbaktam)', nq:[6,8], f:[[30,1,0],[15,1,12],[5,1,24]]},
+  'abx.imi':{y:RD_IV, s:'FDA etiketi (imipenem-silastatin)', g:[[[90,500,6],[60,400,6],[30,300,6],[15,200,6]], [[90,1000,8],[60,500,6],[30,500,8],[15,500,12]], [[90,1000,6],[60,750,8],[30,500,6],[15,500,12]]], hd:[200,6,'HD sonrası; 500 mg 4×1 şeması için']},
+  'abx.ert':{y:RD_IV, s:'FDA etiketi (ertapenem)', g:[[[31,1000,24],[0,500,24]]], hd:[500,24,'HD’den ≤ 6 saat önce verildiyse HD sonrası 150 mg ek'], hdA:1},
+  'abx.cza':{y:RD_IV, s:'FDA etiketi (Avycaz)', g:[[[51,2500,8],[31,1250,8],[16,940,12],[6,940,24],[0,940,48]]], hd:[940,48,'HD günü HD sonrası; CrCl 6–15 ise 24 saatte bir']},
+  'abx.czt':{y:RD_IV, s:'FDA etiketi (Zerbaxa)', g:[[[51,3000,8],[30,1500,8],[15,750,8]], [[51,1500,8],[30,750,8],[15,375,8]]], hd:[450,8,'pnömoni şeması; önce tek 2,25 g yükleme, HD günü HD sonrası']},
+  'abx.cfz':{y:RD_IV, ilk:1, s:'FDA etiketi (sefazolin)', nq:[6,8], f:[[35,1,0],[11,0.5,12],[0,0.5,24]]},
+  'abx.cxm':{y:RD_IV, s:'FDA etiketi (sefuroksim IV)', g:[[[21,1500,8],[10,750,12],[0,750,24]], [[21,750,8],[10,750,12],[0,750,24]]], hd:[750,24,'HD sonunda ek doz']},
+  'abx.cpt':{y:RD_IV, s:'FDA etiketi (seftarolin)', g:[[[51,600,12],[31,400,12],[15,300,12],[0,200,12]]], hd:[200,12,'HD günü HD sonrası'], hdA:1},
+  'abx.tmp':{y:/^(?:IV|PO|NG)/, sx:' TMP', s:'FDA etiketi (trimetoprim-sülfametoksazol)', nq:[6,8,12], r:10, f:[[31,1,0],[15,0.5,0]], full:() => false},
+  'abx.flu':{y:/^(?:IV|PO|NG)/, ilk:1, s:'FDA etiketi (flukonazol)', nq:[24], full:u => u >= 400, r:50, f:[[51,1,0],[0,0.5,0]], hd:[1,48,'her HD sonrası tam doz']},
+  'abx.acv':{y:RD_IV, s:'FDA etiketi (asiklovir IV)', nq:[8], r:50, f:[[51,1,0],[25,1,12],[10,1,24],[0,0.5,24]], hd:[0.5,24,'HD sonrası']},
+  'abx.gcv':{y:RD_IV, s:'FDA etiketi (gansiklovir, indüksiyon)', nq:[12], r:25, full:(u, kg) => kg > 0 && u / kg >= 4, f:[[70,1,0],[50,0.5,12],[25,0.5,24],[10,0.25,24]]},
+  'aed.lev':{y:/^(?:IV|PO|NG)/, s:'FDA etiketi (levetirasetam)', c:[[80,1500,12],[50,1000,12],[30,750,12],[0,500,12]], hd:[1000,24,'en çok; HD sonrası ek 250–500 mg']},
+  'aed.lcm':{y:/^(?:IV|PO|NG)/, s:'FDA etiketi (lakozamid)', c:[[30,200,12],[0,150,12]], hd:[150,12,'en çok; HD sonrası % 50’ye kadar ek doz']},
+  gab:{re:/gabapentin|neurontin/, ad:'Gabapentin', y:RD_PO, s:'FDA etiketi (gabapentin)', g:[[300,200,200],[400,300,300],[600,400,400],[800,500,500],[1200,700,700]].map(x => [[60,x[0],8],[30,x[1],12],[15,x[2],24]])},
+  pgb:{re:/pregabalin|lyrica/, ad:'Pregabalin', y:RD_PO, s:'FDA etiketi (pregabalin)', nq:[8,12], r:25, full:() => false, f:[[60,1,0],[30,0.5,0],[15,0.25,0],[0,0.125,24]]},
+  fam:{re:/famotidin|famodin/, ad:'Famotidin', y:RD_PO, s:'FDA etiketi (famotidin tablet)', c:[[60,40,12],[30,20,24],[0,20,48]]},
+  mtc:{re:/metoklopramid|metpamid/, ad:'Metoklopramid', y:/^(?:IV|IM|PO|NG)/, s:'Avrupa KÜB; CrCl ≤ 15 için FDA etiketi (metoklopramid)', g:[[[61,10,8],[16,5,8],[0,5,12]]], hd:[5,12,''], hdA:1},
+  alo:{re:/allopurinol|[üu]rikoliz/, ad:'Allopurinol', y:RD_PO, s:'FDA etiketi (allopurinol)', c:[[21,800,8],[10,200,24],[0,100,24]]},
+  trm:{re:/tramadol|contramal/, ad:'Tramadol', y:RD_PO, s:'FDA etiketi (tramadol tablet)', c:[[30,100,6],[0,100,12]], cq:1}
+};
+RDR['abx.tei'] = RDR['abx.tei6'];
+/* dozu bu düğmeyle değiştirilmeyen, böbrekten etkilenen ilaçlar */
+const RDN = [[/vankomisin|vancomycin|amikasin|gentamisin|tobramisin|streptomisin/, 'serum düzeyine göre ayarlanır'], [/digoksin|digoxin/, 'serum düzeyi ve klinikle ayarlanır'], [/lityum/, 'serum düzeyiyle ayarlanır'],
+  [/rivaroksaban|apiksaban|edoksaban|dabigatran|fondaparin/, 'doz endikasyona bağlıdır; böbrek yetmezliğinde azaltılabilir ya da kontrendike olabilir'], [/metformin/, 'eGFR < 30’da kontrendikedir (FDA etiketi); kesilmesi gerekebilir', 30],
+  [/baklofen|kolşisin|kolsisin|morfin|milrinon/, 'böbrek yetmezliğinde birikir; doz elle değerlendirilmeli']];
+const rdNear = (a, b) => Math.abs(a - b) <= Math.max(a, b)*0.03;
+/* order satırından tek doz ve aralık: “3×1 g”, “1 g 3×1”, “500 mg 48 saatte bir”, ad “Meronem 1 g” + doz “3×1”. Emin olunmayan yazım null */
+function rdParse(it){
+  const T = x => String(x || '').replace(/(\d),(\d)/g, '$1.$2').toLowerCase().replace(/ı/g, 'i'), s = T(it.doz).replace(/\([^)]*\)/g, ' ').trim(), U = {g:1000, gr:1000, mg:1, miu:1};
+  if(!s || /\/\s*(?:kg|saat|dk|st|h\b)|\d\s*[\/+]\s*\d|\d\s*[-–]\s*\d/.test(s)) return null;
+  const N = '(\\d+(?:\\.\\d+)?)', UN = '(miu|mg|gr?)(?![a-z])', X = '\\s*[×x*]\\s*', mk = (u, un, q) => u > 0 && q >= 4 && q <= 96 ? {u:u*U[un], q, un:un === 'miu' ? 'MIU' : 'mg'} : null, nq = n => +n >= 1 && +n <= 6 ? 24/+n : 0;
+  let m;
+  if((s.match(new RegExp(N+'\\s*'+UN, 'g')) || []).length > 1) return null;
+  if((m = s.match(new RegExp('^(\\d+)'+X+N+'\\s*'+UN)))) return /saatte/.test(s) ? null : mk(+m[2], m[3], nq(m[1]));
+  if((m = s.match(new RegExp('^'+N+'\\s*'+UN+'\\s*,?\\s*(?:iv|po)?\\s*(\\d+)'+X+N+'\\s*$')))) return mk(+m[1]*+m[4], m[2], nq(m[3]));
+  if((m = s.match(new RegExp('^'+N+'\\s*'+UN+'[^\\d]*(\\d+)\\s*saatte\\s*(?:bir|1)?')))) return mk(+m[1], m[2], +m[3]);
+  if((m = s.match(new RegExp('^'+N+'\\s*'+UN+'\\s*(?:günde|gunde)\\s*(\\d+)')))) return mk(+m[1], m[2], nq(m[3]));
+  if((m = s.match(new RegExp('^(\\d+)'+X+N+'\\s*(?:flk|flakon|amp|ampul|tb|tablet|kap|kapsül|adet)?\\.?\\s*(?:iv|po)?$')))){
+    const a = T(it.ad), k = [...a.matchAll(new RegExp(N+'\\s*'+UN+'(\\s*\\/\\s*ml)?', 'g'))]; if(k.length !== 1 || k[0][3] || /\d\s*(?:mg|g)?\s*[\/+]\s*\d+(?:\.\d+)?\s*(?:mg|g)\b/.test(a)) return null;
+    return mk(+k[0][1]*+m[2], k[0][2], nq(m[1])); }
+  return null;
+}
+const rdDoz = (u, q, R) => { const v = R.u === 'MIU' ? fx2(Math.round(u*1000)/1000)+' MIU' : (u >= 1000 ? String(Math.round(u)/1000).replace('.', ',')+' g' : String(Math.round(u*10)/10).replace('.', ',')+' mg')+(R.sx || ''); return q <= 24 ? Math.round(24/q)+'×'+v : v+' '+QTXT(q); };
+/* satırın kuralı: marka / etken madde adından; yapay zekâdan gelen doğrulanmamış etken madde kullanılmaz */
+function rdRule(it){
+  const f = etFind(it.ad) || {}, e = f.e && f.s !== 'ai' ? String(f.e) : '', nm = trLow(it.ad+' '+e);
+  for(const k of ['gab','pgb','fam','mtc','alo','trm']) if(RDR[k].re.test(nm)) return {id:k, R:RDR[k], ad:RDR[k].ad, nm};
+  let a = null, c = null; if(it.rt && RCFG[it.rt.s]){ c = RCFG[it.rt.s]; a = c.L().find(x => x.id === it.rt.id); }
+  if(!a){ const m = rxMatch(it.ad) || (e ? rxMatch(e) : null); if(m){ a = m.a; c = m.cfg; } }
+  if(!a) return {nm}; let id = c.id+'.'+a.id; if(id === 'abx.cip' && RD_PO.test(it.yol || '')) id = 'abx.cip.po';
+  return {id, R:RDR[id], ad:a.ad, a, nm};
+}
+/* tek satır: k = ok | hi | lo | sor | yok; opts = önerilen dozlar; auto = onaysız uygulanabilir */
+function rdEval(it, date, v, mode, kg){
+  const F = rdRule(it), R = F.R, out = (k, msg, o) => Object.assign({k, msg, ad:F.ad, s:R && R.s, opts:[]}, o);
+  if(!R){ if(/vankomisin|vancomycin/.test(F.nm) && (RD_PO.test(it.yol || '') || /oral/.test(F.nm))) return out('ok', 'oral vankomisin emilmez; böbrek ayarı gerekmez');
+    for(const [re, t, lim] of RDN) if(re.test(F.nm)) return out('yok', t, {dik:!lim || v < lim || mode !== 'auto'});
+    if(F.a && /renal (?:\/ hepatik )?doz ayarı gerekmez/.test(F.a.m({cr:20, mode:'auto', kg}).n || '')) return out('ok', 'böbrek için doz ayarı gerekmez');
+    return out('yok', F.a ? 'doz kuralı resmî ürün bilgisinden doğrulanmadı' : ''); }
+  if(!it.yol) return out('yok', 'veriliş yolu yazılı değil', {dik:1});
+  if(!R.y.test(it.yol)) return out('yok', 'bu veriliş yolu ('+it.yol+') için kural yok', {dik:RD_SYS.test(it.yol)});
+  if(mode === 'crrt') return out('yok', 'CRRT: etikette kesin doz yok; doz elle / farmakoloji ile belirlenmeli', {dik:1});
+  const P0 = rdParse(it); if(!P0 || P0.un !== (R.u || 'mg')) return out('yok', 'doz okunamadı (“'+(it.doz || '—')+'”); “3×1 g” ya da “500 mg 48 saatte bir” gibi yazın', {dik:1});
+  if(R.gun && dayDiff(it.bas || date, date)+1 < R.gun) return out('ok', 'ilk '+(R.gun-1)+' gün tam doz verilir; ayar '+R.gun+'. günden itibaren');
+  const D = isObj(it._rdoz) && it._rdoz.n && it._rdoz.to === it.doz ? it._rdoz : null, B = D ? D.n : P0, day = x => x.u*24/x.q, same = (a, b) => rdNear(a.u, b.u) && a.q === b.q;
+  const rd = x => R.r ? Math.max(R.r, Math.round(x/R.r)*R.r) : x, tier = t => t.find(x => v >= x[0]);
+  let T = [], sure = true, why = '';   /* T: {u, q, r (şema), n} */
+  if(mode === 'hd'){
+    if(!R.hd) return out('yok', 'hemodiyaliz: etikette kesin doz yok; elle belirlenmeli', {dik:1});
+    let u = R.hd[0], q = R.hd[1];
+    if(R.f){ if(!D && !R.nq.includes(P0.q)) return P0.q === q ? out('ok', 'HD aralığıyla uyumlu') : out('sor', 'dozun azaltılıp azaltılmadığı anlaşılamadı; HD için dozu elle kontrol edin'); u = rd(B.u*u); }
+    if(R.c){ if(day(P0) <= u*24/q*1.03) return out('ok', 'HD üst sınırının altında'); }
+    if(R === RDR['abx.tei6']) u = B.u; T = [{u, q}]; sure = !!R.hdA; why = R.hd[2];
+    if(R.g && !sure && day(P0) <= u*24/q*1.03) return out('ok', 'HD dozunu aşmıyor');
+  } else if(R.c){ const t = tier(R.c), u = Math.min(B.u, t[1]), q = Math.max(B.q, t[2]), mx = t[1]*24/t[2];
+    if(day(B) <= mx*1.03 && !(R.cq && B.q < t[2])) T = [{u:B.u, q:B.q}]; else T = [{u:!R.cq && q > B.q ? Math.min(B.u*q/B.q, t[1]) : u, q}];
+  } else if(R.f){ const t = tier(R.f); if(!t) return out('yok', 'CrCl '+v+': etikette bu düzey için doz yok / önerilmez', {dik:1});
+    const nor = R.nq.includes(B.q), q = t[2] || B.q;
+    if(!D && !nor){ if(t[2] && P0.q === q) return out('ok', 'aralık CrCl ile uyumlu'); const w = R.f.find(x => x[2] === P0.q);
+      return w ? (P0.q > q || t[2] === 0 ? out('sor', 'aralık (“'+it.doz+'”) CrCl '+v+' için gerekenden seyrek olabilir; normal şema '+R.nq.map(QTXT).join(' / ')) : w[1] === t[1] ? out('hi', '', {opts:[{u:P0.u, q, n:P0}], auto:true}) : out('sor', 'aralık gerekenden sık; tam doz bilinmediği için elle kontrol edin'))
+        : out('sor', 'standart şemada değil; elle kontrol edin'); }
+    if(!D && t !== R.f[0] && R.full && !R.full(P0.u, kg)){ sure = false; why = 'order dozunun önceden azaltılıp azaltılmadığı bilinmiyor; yalnız tam dozsa uygulayın'; }
+    T = [{u:t[1] === 1 ? B.u : rd(B.u*t[1]), q}];
+  } else { const G = R.g, cur = G.map(tier);
+    if(!cur[0]) return out('yok', 'CrCl '+v+': etikette bu düzey için doz yok / önerilmez', {dik:1});
+    const st = (g, x) => same({u:g[1], q:g[2]}, x); let C = D && D.r !== undefined ? [D.r] : [];
+    if(!C.length) C = G.map((g, i) => i).filter(i => st(G[i][0], P0) || (i === 0 && G[0].some(x => st(x, P0))));
+    if(!C.length && (C = G.map((g, i) => i).filter(i => rdNear(G[i][0][1]*24/G[i][0][2], day(P0)))).length){ sure = false; why = 'aralık standart şemadan farklı (günlük miktar aynı)'; }
+    if(!C.length) C = G.map((g, i) => i).filter(i => cur[i] && st(cur[i], P0));
+    if(!C.length){ sure = false; const t = cur[0]; if(day(P0) <= t[1]*24/t[2]*1.03) return out('ok', 'standart şemada değil ama CrCl '+v+' için önerilen günlük dozu aşmıyor');
+      why = 'order dozu standart şemalardan biri değil'; T = [{u:t[1], q:t[2], r:0}]; }
+    else { T = C.filter(i => cur[i]).map(i => ({u:cur[i][1], q:cur[i][2], r:i})).filter((x, i, A) => A.findIndex(y => same(x, y)) === i);
+      if(T.length > 1){ sure = false; why = 'doz birden çok endikasyon şemasına uyuyor; enfeksiyona göre seçin'; } }
+  }
+  /* aynı günlük miktar, farklı bölünme (ör. 4×500 mg yerine 2×1 g) değişiklik sayılmaz */
+  const eq = x => same(x, P0) || (rdNear(day(x), day(P0)) && !(R.f && !same(x, P0)));
+  if(T.length === 1 && eq(T[0])) return out('ok', mode === 'hd' ? 'doz hemodiyalize uygun' : 'doz CrCl '+v+' ile uyumlu', {opts:[]});
+  T = T.filter(x => !eq(x) || T.length > 1); const lo = T.every(x => day(x) > day(P0)*1.03 || eq(x));
+  if(lo && !D){ if((R.g || []).some(g => { const t = tier(g); return t && same({u:t[1], q:t[2]}, P0); })) return out('ok', 'doz CrCl '+v+' ile uyumlu'); why = why || 'dozu bu program azaltmadı; doz bilerek düşük verilmiş olabilir'; }
+  if(R.ask){ sure = false; why = why || R.ask; }
+  const nt = (R.ilk && it.bas === date ? 'ilk doz azaltılmadan verilir' : ''), Z = T.map(x => Object.assign(x, {n:B}));
+  return out(sure && (!lo || !!D) ? (lo ? 'lo' : 'hi') : 'sor', [why, nt].filter(Boolean).join('; '), {opts:Z, auto:sure && (!lo || !!D), dir:lo ? 'lo' : 'hi'});
+}
+/* hastanın böbrek durumu: hangi değerle hesaplandı, onaysız uygulanabilir mi */
+function rdEnv(rec, p){
+  const P = PRM(rec, p), E = {dur:'', sor:[], bil:[]}, rr = rec.data.rrt || {}, tur = [].concat(rr.tur || []), pv = P.kre === undefined ? prevVal(rec, 'lab', 'kre') : null;
+  E.kg = P.kg || 0; E.mode = rr.rrt ? (tur.includes('CRRT') ? 'crrt' : 'hd') : 'auto';
+  if(E.mode === 'hd' && !tur.includes('HD')) E.sor.push('RRT işaretli ama HD seçilmemiş');
+  if(E.mode === 'auto'){ const r = daysOf(p.id).filter(r => r.date < rec.date && r.date >= addDays(rec.date, -7) && (r.data.rrt || {}).rrt).pop(), dx = dxOf(p).includes('Son dönem böbrek yetmezliği (HD)');
+    if(r || dx){ E.mode = r && [].concat(r.data.rrt.tur || []).includes('CRRT') ? 'crrt' : 'hd'; E.sor.push(r ? 'bugün RRT işaretli değil ama '+trDate(r.date).slice(0, 5)+' tarihinde RRT almış' : 'tanısı son dönem böbrek yetmezliği (HD), bugün RRT işaretli değil'); } }
+  E.kre = P.kre !== undefined ? P.kre : pv ? pv.v : undefined; E.kd = P.kre !== undefined ? rec.date : pv ? pv.date : ''; const gun = E.kd ? dayDiff(E.kd, rec.date) : 99;
+  if(E.mode === 'auto'){
+    const ek = []; if(P.age === undefined) ek.push('yaş'); if(P.sex === undefined) ek.push('cinsiyet');
+    if(E.kre === undefined) ek.push('kreatinin'); if(ek.length){ E.dur = 'Hesap için eksik: '+ek.join(', ')+'.'; return E; }
+    if(P.age < 18){ E.dur = 'Hasta 18 yaşından küçük; kurallar yalnız erişkin içindir.'; return E; }
+    if(!(E.kre >= 0.1 && E.kre <= 30)){ E.dur = 'Kreatinin '+fx2(E.kre)+' mg/dL olağan dışı; değeri ve birimini kontrol edin.'; return E; }
+    if(gun > 3){ E.dur = 'Son kreatinin '+trDate(E.kd)+' tarihli ('+gun+' gün önce); güncel sonuç girilmeden doz değiştirilmez.'; return E; }
+    if(gun > 1) E.sor.push('son kreatinin '+gun+' gün önceki ('+trDate(E.kd).slice(0, 5)+')'); else if(gun === 1) E.bil.push('bugünün kreatinini yok, dünkü kullanıldı');
+  }
+  E.egfr = egfrCKD(P.age, E.kre, P.sex === 1); E.v = crclCG(P.age, P.kg, E.kre, P.sex === 1); E.l = 'CrCl';
+  if(E.v === null && E.mode === 'auto'){ E.v = E.egfr; E.l = 'eGFR'; E.sor.push('kilo girilmemiş; CrCl yerine eGFR kullanıldı'); }
+  if(E.v !== null) E.v = Math.max(0, E.v);
+  if(E.mode === 'auto'){ const S7 = labSeries(p, 'lab', 'kre').filter(x => x.d <= E.kd && x.d >= addDays(E.kd, -7)), o = S7.filter(x => x.d < E.kd);
+    const w = o.find(x => (x.d >= addDays(E.kd, -2) && Math.abs(E.kre - x.v) >= 0.299) || E.kre >= x.v*1.5 || x.v >= E.kre*1.5);
+    if(w) E.sor.push('kreatinin oynuyor ('+trDate(w.d).slice(0, 5)+' '+fx2(w.v)+' → '+trDate(E.kd).slice(0, 5)+' '+fx2(E.kre)+'); akut böbrek hasarı / düzelme döneminde CrCl yanıltır'); else if(!o.length) E.bil.push('son 7 günde tek kreatinin var, değişim bilinmiyor'); }
+  E.t = E.mode === 'crrt' ? 'CRRT' : E.mode === 'hd' ? 'Hemodiyaliz' : E.l+' '+E.v+' mL/dk'; return E;
+}
+function rdPlan(rec, p){
+  const E = rdEnv(rec, p), L = []; if(E.dur) return {E, L};
+  for(const it of (rec.data.ord || {}).list || []){
+    if(!hasData(it.ad) || it._lt || it.yol === 'Direktif' || it.durum === 'Pasif' || ordState(it, rec.date).k !== 'ak') continue;
+    if(it.yuk === 'Yükleme' || /— yükleme$/.test(it.ad) || /yükleme/i.test(it.doz || '')){ L.push({it, r:{k:'ok', msg:'yükleme dozu böbreğe göre azaltılmaz', opts:[]}}); continue; }
+    if(String(it.sure) === '1'){ L.push({it, r:{k:'ok', msg:'tek günlük order; değiştirilmedi', opts:[]}}); continue; }
+    let r;
+    if(ENOX_RE.test(it.ad)){ const P = PRM(rec, p); P.kre = E.kre; const x = E.mode === 'crrt' ? null : enoxCheck(rec, p, it, P), s = 'Avrupa KÜB (Clexane)';
+      r = E.mode === 'crrt' || E.v < 15 || E.mode === 'hd' ? {k:'yok', dik:1, msg:'enoksaparin CrCl < 15 / diyalizde önerilmez (Avrupa KÜB); antikoagülan seçimini değerlendirin', opts:[]}
+        : x && x.fix ? {k:x.k === 'hi' ? 'hi' : 'sor', auto:x.k === 'hi', dir:x.k, s, msg:x.k === 'hi' ? '' : 'doz artışı; kanama riskini değerlendirin', opts:[{doz:x.fix}]} : enoxParse(it).mg === null ? {k:'yok', dik:1, msg:'doz okunamadı', opts:[]} : {k:'ok', msg:'doz '+E.t+' ile uyumlu', s, opts:[]};
+    } else r = rdEval(it, rec.date, E.v, E.mode, E.kg);
+    for(const o of r.opts) if(!o.doz) o.doz = rdDoz(o.u, o.q, rdRule(it).R);
+    if(r.auto && E.sor.length){ r.auto = false; r.k = 'sor'; }
+    L.push({it, r}); }
+  return {E, L};
+}
+function rdApply(it, o, date, E){
+  const old = {doz:it.doz || '', saat:it.saat || '', r:it._rdoz};
+  it._rdoz = {from:isObj(it._rdoz) && it._rdoz.to === it.doz && it._rdoz.from ? it._rdoz.from : it.doz || '', d:date, to:o.doz, t:E.t+(E.kre !== undefined ? ', kreatinin '+fx2(E.kre) : '')};
+  if(o.n) it._rdoz.n = {u:o.n.u, q:o.n.q}; if(o.r !== undefined) it._rdoz.r = o.r;
+  it.doz = o.doz; if(hasData(it.saat) && o.q) it.saat = QSAAT(o.q); else if(hasData(it.saat)){ const n = +(o.doz.match(/^(\d)×/) || [])[1]; if(n) it.saat = QSAAT(24/n); }
+  return old;
+}
+function openRenalDoz(ctx){
+  const rec = ctx.rec, p = ctx.p; if(!rec || !p) return;
+  if(!isLatest(rec, p)){ bedToast('Doz ayarı yalnız hastanın en son gününde yapılır'); return; }
+  const {E, L} = rdPlan(rec, p), old = new Map(), did = new Map();
+  for(const x of L) if(x.r.auto){ did.set(x, x.r.opts[0]); old.set(x, rdApply(x.it, x.r.opts[0], rec.date, E)); }
+  if(did.size){ ctx.changed(); ctx.rerender(); }
+  openModal(api => { api.box.classList.add('xwide'); const body = h('div', {class:'mb rdz'}), foot = h('div', {class:'mf'});
+    const set = (x, o) => { old.set(x, rdApply(x.it, o, rec.date, E)); did.set(x, o); ctx.changed(); ctx.rerender(); draw(); };
+    const back = x => { const q = old.get(x); if(x.it.doz === did.get(x).doz){ x.it.doz = q.doz; x.it.saat = q.saat; if(q.r) x.it._rdoz = q.r; else delete x.it._rdoz; } old.delete(x); did.delete(x); };
+    const nm = it => h('b', {text:it.ad+(it.yol ? ' · '+it.yol : '')}), sub = (...t) => h('small', {text:t.filter(Boolean).join(' · ')});
+    const draw = () => { body.innerHTML = ''; foot.innerHTML = '';
+      const H = (t, n) => body.append(h('div', {class:'subh', text:t+' ('+n+')'}));
+      body.append(h('div', {class:'rdzk'}, h('b', {text:E.dur ? 'Doz değiştirilmedi' : E.t}), h('span', {text:[E.kre !== undefined ? 'kreatinin '+fx2(E.kre)+' mg/dL ('+trDate(E.kd).slice(0, 5)+')' : '', E.egfr ? 'eGFR '+E.egfr+' mL/dk/1,73 m²' : '', E.kg ? E.kg+' kg' : ''].filter(Boolean).join(' · ')})));
+      if(E.dur) body.append(h('div', {class:'alert warn', text:E.dur}));
+      if(E.sor.length) body.append(h('div', {class:'alert warn', text:'Hiçbir doz kendiliğinden değiştirilmedi: '+E.sor.join('; ')+'. Önerileri tek tek uygulayabilirsiniz.'}));
+      if(E.bil.length) body.append(h('div', {class:'hint', text:E.bil.join('; ')+'.'}));
+      const A = L.filter(x => did.has(x)), S0 = L.filter(x => !did.has(x) && x.r.k !== 'ok' && x.r.k !== 'yok'), W = L.filter(x => x.r.k === 'yok' && x.r.dik), O = L.filter(x => x.r.k === 'ok'), N = L.filter(x => x.r.k === 'yok' && !x.r.dik);
+      if(A.length){ H('✓ Değiştirilen dozlar', A.length); for(const x of A) body.append(h('div', {class:'rdzr ok'}, h('div', null, nm(x.it), h('div', {class:'rdzd'}, h('s', {text:old.get(x).doz || '—'}), ' → ', h('b', {text:did.get(x).doz})), sub(E.t, x.r.msg, x.r.s)), h('button', {type:'button', class:'btn sm', text:'↶ Eski doza dön', onclick:() => { back(x); ctx.changed(); ctx.rerender(); draw(); }}))); }
+      if(S0.length){ H('Onayınızı bekleyenler', S0.length); for(const x of S0) body.append(h('div', {class:'rdzr ask'}, h('div', null, nm(x.it), h('div', {class:'rdzd', text:'order: '+(x.it.doz || '—')+(x.r.opts.length ? ' → öneri: '+x.r.opts.map(o => o.doz).join(' ya da ') : '')}), sub(E.t, x.r.msg, x.r.s)), h('span', {class:'rdzb'}, x.r.opts.filter(o => o.doz !== x.it.doz).map(o => h('button', {type:'button', class:'btn sm pri', text:'Uygula: '+o.doz, onclick:() => set(x, o)}))))); }
+      if(W.length){ H('⚠ Elle değerlendirin (doz değişmedi)', W.length); for(const x of W) body.append(h('div', {class:'rdzr'}, h('div', null, nm(x.it), h('div', {class:'rdzd', text:x.it.doz || '—'}), sub(x.r.msg, x.r.s)))); }
+      if(O.length){ H('Değişiklik gerekmeyenler', O.length); for(const x of O) body.append(h('div', {class:'rdzr sm'}, h('div', null, nm(x.it), ' ', x.it.doz || '', ' ', sub(x.r.msg, x.r.s)))); }
+      if(N.length){ H('Kontrol edilmeyenler: kaynaklı böbrek dozu kuralı tanımlı değil, dozları değişmedi', N.length); body.append(h('div', {class:'hint', text:N.map(x => x.it.ad).join(' · ')})); }
+      if(!E.dur && !L.length) body.append(h('div', {class:'hint', text:'Order’da aktif ilaç yok.'}));
+      foot.append(h('span', {class:'hint', text:'Erişkin dozlarıdır; enfeksiyon odağı, MIC, düzey ve klinik duruma göre hekim onayı gerekir.'}), h('span', {class:'sp'}),
+        A.length ? h('button', {type:'button', class:'btn', text:'↶ Tümünü geri al', onclick:() => { for(const x of [...did.keys()]) back(x); ctx.changed(); ctx.rerender(); draw(); }}) : null, h('button', {type:'button', class:'btn pri', text:'Tamam', onclick:() => api.close()}));
+      [...foot.childNodes].forEach(n => { if(n.nodeType === 3) n.remove(); }); };
+    api.box.append(h('div', {class:'mh'}, h('div', {class:'st', text:'⚖ Dozlar kreatinin / GFR’ye göre'}), h('div', {class:'tt', text:(p.ad || 'Hasta')+' · '+trDate(rec.date)})), body, foot); draw(); });
 }
 /* basit seçmeli order şablonları */
 const PICK_TPL = {
@@ -8980,7 +9188,7 @@ function renderField(f, obj, ctx){
           selm ? h('span', {class:'on'}, chk) : h('span', {class:'on', text:String(ix+1)}),
           h('span', {class:'oa'}, h('b', {text:nm, title:yeni?'Bugün başlanan yeni ilaç':null}), etEl(et, etS), etQ ? h('button', {type:'button', class:'linkbtn etq', title:'Etken maddesi listede yok — yazmak ya da yapay zekâya sormak için tıklayın', text:'(etken madde ?)', onclick:e => { e.stopPropagation(); openEtken(ctx, arr); }}) : null, old ? null : infEl(infKey(it)), yeni ? h('i', {class:'otag yn', text:'yeni'}) : null, dzch ? h('i', {class:'otag dz', title:'Önceki gün: '+[po.doz, po.yol].filter(hasData).join(' '), text:'doz değişti'}) : null, it._rx ? h('i', {class:'otag ax', title:'Otomatik replasman (doz günlük revize edilir); nasıl eklendiği açıklama sütununda', text:(ekOf(it) || {}).k === 'elle' ? '⚙ oto doz' : '⚙ oto'}) : null,
             (VAS && hasData(it.ad) && stt.k !== 'ks' && IVY_RE.test(it.yol||'')) ? (VAS.lv === 'per' && CENT_RE.test(it.ad) ? h('i', {class:'otag vy bad', title:'Santral yol gerektiren ilaç — santral kateter yok; CVP takılması önerilir', text:'⚠ Periferik — santral yol gerekli'}) : h('i', {class:'otag vy '+VAS.lv, title:'Bu ilaç: '+VAS.t, text:'↳ '+VAS.sh})) : null,
-            RDC.has(it) ? h('i', {class:'otag rn '+RDC.get(it).k, title:RDC.get(it).msg, text:RDC.get(it).k === 'lo' ? '⬆ GFR düzeldi — doz' : RDC.get(it).k === 'hi' ? '⚠ renal doz yüksek' : '⚠ renal doz'}) : null, it.kendi ? h('i', {class:'okendi', title:'Hastanın kendi ilacı', text:'🏠 Kendi ilacı'}) : null, it.yuk === 'Yükleme' ? h('i', {class:'otag yk', title:'Yükleme dozu — yalnız bu gün; ertesi güne aktarılmaz', text:'⚡ yükleme'}) : null),
+            RDC.has(it) ? h('i', {class:'otag rn '+RDC.get(it).k, title:RDC.get(it).msg, text:RDC.get(it).k === 'lo' ? '⬆ GFR düzeldi — doz' : RDC.get(it).k === 'hi' ? '⚠ renal doz yüksek' : '⚠ renal doz'}) : null, isObj(it._rdoz) && it._rdoz.to && it._rdoz.to === it.doz ? h('i', {class:'otag rdt', title:'Böbreğe göre ayarlandı ('+trDate(it._rdoz.d)+(it._rdoz.t ? ', '+it._rdoz.t : '')+'). Önceki doz: '+(it._rdoz.from || '—'), text:'⚖ GFR dozu (önce '+(it._rdoz.from || '—')+')'}) : null, it.kendi ? h('i', {class:'okendi', title:'Hastanın kendi ilacı', text:'🏠 Kendi ilacı'}) : null, it.yuk === 'Yükleme' ? h('i', {class:'otag yk', title:'Yükleme dozu — yalnız bu gün; ertesi güne aktarılmaz', text:'⚡ yükleme'}) : null),
           h('span', {class:'od'}, it.doz||'', multiT && tm ? h('small', {text:' · '+tm}) : null),
           h('span', null, it.yol ? h('i', {class:'oy', text:YOLK[it.yol]||it.yol}) : null),
           hasData(it.ad) ? ordDates(it.bas, it.kes, ctx.date, {kt:it.kt, ks:old, sd:stt.k === 'sd', pas:it.durum === 'Pasif'}) : h('span', {class:'odt'}),
@@ -9024,6 +9232,7 @@ function renderField(f, obj, ctx){
         h('button', {type:'button', class:'add', text:'+ İlaç ekle', onclick:() => { const n0 = {bas:ctx.date, durum:'Aktif', ek:ekY('elle')}; arr.push(n0); ORDOPEN.add(n0); ctx.changed(); ctx.rerender(); }}),
         ctx.p && ctx.rec ? h('button', {type:'button', class:'btn txpkb', text:'🧩 Hazır tedavi paketleri', title:'Tanıya göre hazır tedavi paketleri — hastanın tanıları, kilosu, böbrek fonksiyonu, alerjisi ve mevcut order’ına göre uyarlanır; eklemeden önce seçilir', onclick:() => openTxPkg(ctx, arr)}) : null,
         h('button', {type:'button', class:'btn', text:'💊 Antibiyotik ekle', title:'Antibiyotik seçimi; yükleme dozu ve renal doz ayarı (Cockcroft-Gault CrCl / HD / CRRT) otomatik', onclick:() => openAbx(ctx, arr)}),
+        ctx.p && ctx.rec ? h('button', {type:'button', class:'btn rdzbtn', text:'⚖ Dozları kreatinin / GFR’ye göre ayarla', title:'Bu hastanın kreatinini, yaşı, kilosu ve cinsiyetinden hesaplanan CrCl / eGFR’ye (ya da hemodiyalize) göre order’daki dozları ayarlar; eski ve yeni doz gösterilir, geri alınabilir', onclick:() => openRenalDoz(ctx)}) : null,
         h('button', {type:'button', class:'btn', text:'🧠 Antiepileptik', title:'Levetirasetam, fenitoin, valproat, lakozamid, fenobarbital, midazolam, diazepam, lorazepam — yükleme ve günlük eGFR’ye göre renal doz', onclick:() => openAbx(ctx, arr, RCFG.aed)}),
         h('button', {type:'button', class:'btn', text:'🫁 KOAH', title:'İprasal nebül 4×1, Cortair nebül 0,5 mg 2×1', onclick:() => openPick(ctx, arr, 'koah')}),
         h('button', {type:'button', class:'btn', text:'😴 Sedasyon', title:'Dormicum, propofol, Precedex, ketamin, fentanil, remifentanil IV infüzyon', onclick:() => openPick(ctx, arr, 'sed')}),
